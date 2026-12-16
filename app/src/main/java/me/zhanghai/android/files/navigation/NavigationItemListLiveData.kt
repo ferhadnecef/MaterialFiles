@@ -17,6 +17,11 @@ object NavigationItemListLiveData : MediatorLiveData<List<NavigationItem?>>() {
         addSource(StorageVolumeListLiveData) { loadValue() }
         addSource(StandardDirectoriesLiveData) { loadValue() }
         addSource(Settings.BOOKMARK_DIRECTORIES) { loadValue() }
+        addSource(Settings.DRAWER_SHOW_INSTALLED_APPS) { loadValue() }
+        addSource(Settings.DRAWER_SHOW_FTP_SERVER) { loadValue() }
+        addSource(Settings.DRAWER_SHOW_ADD_STORAGE) { loadValue() }
+        addSource(Settings.DRAWER_SHOW_STANDARD_DIRECTORIES) { loadValue() }
+        addSource(Settings.DRAWER_SHOW_BOOKMARKS) { loadValue() }
     }
 
     private fun loadValue() {

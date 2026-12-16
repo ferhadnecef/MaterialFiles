@@ -727,6 +727,50 @@
     <string name="settings_show_pdf_thumbnail_pre_28_title">Показывать миниатюры для документов PDF</string>
     <string name="settings_show_pdf_thumbnail_pre_28_summary">Приложение может стать нестабильным на старых версиях Android</string>
     <string name="settings_read_remote_files_for_thumbnail_title">Показывать миниатюры для сетевых файлов</string>
+    <string name="settings_glass_theme_title">Стеклянная тема</string>
+    <string name="settings_glass_theme_summary">Полупрозрачный стеклянный интерфейс</string>
+    <string name="settings_file_list_dividers_title">Разделители в списке файлов</string>
+    <string name="settings_drawer_customize_title">Настроить боковую панель</string>
+    <string name="settings_drawer_customize_summary">Скрытие и добавление вкладок панели</string>
+
+    <string name="navigation_installed_apps">Установленные приложения</string>
+    <string name="navigation_customize_drawer">Настроить панель</string>
+
+    <string name="installed_apps_title">Установленные приложения</string>
+    <string name="installed_apps_search_hint">Поиск приложений…</string>
+    <string name="installed_apps_show_system">Системные приложения</string>
+    <string name="installed_apps_system_badge">Системное</string>
+    <string name="installed_apps_copy_apk">Копировать APK в Загрузки</string>
+    <string name="installed_apps_share_apk">Поделиться APK</string>
+    <string name="installed_apps_uninstall">Удалить</string>
+    <string name="installed_apps_app_info">О приложении</string>
+    <string name="installed_apps_copied_to">Скопировано в %s</string>
+    <string name="installed_apps_copy_failed">Не удалось скопировать APK: %s</string>
+    <string name="installed_apps_empty">Приложения не найдены</string>
+
+    <string name="drawer_editor_title">Боковая панель</string>
+    <string name="drawer_editor_section_tabs">Вкладки боковой панели</string>
+    <string name="drawer_editor_show_installed_apps">Установленные приложения</string>
+    <string name="drawer_editor_show_ftp_server">FTP-сервер</string>
+    <string name="drawer_editor_show_add_storage">Добавить хранилище</string>
+    <string name="drawer_editor_show_standard_directories">Стандартные папки</string>
+    <string name="drawer_editor_show_bookmarks">Закладки</string>
+    <string name="drawer_editor_manage_storages">Управление хранилищами</string>
+    <string name="drawer_editor_manage_standard_directories">Выбор стандартных папок</string>
+    <string name="drawer_editor_manage_bookmarks">Управление закладками</string>
+
+    <string name="media_viewer_title">Медиапросмотрщик</string>
+    <string name="media_viewer_open_external">Открыть с помощью…</string>
+    <string name="media_viewer_error">Не удалось воспроизвести файл</string>
+
+    <string name="html_viewer_title">Просмотр HTML</string>
+    <string name="html_viewer_mode_source">Исходный код</string>
+    <string name="html_viewer_mode_render">Просмотр</string>
+    <string name="html_viewer_open_external">Открыть в браузере</string>
+
+    <string name="text_editor_format_json">Форматировать JSON</string>
+    <string name="text_editor_json_formatted">JSON отформатирован</string>
+    <string name="text_editor_json_invalid">Некорректный JSON: %s</string>
 
     <string name="about_title">О программе</string>
     <string name="about_version_title">Версия</string>

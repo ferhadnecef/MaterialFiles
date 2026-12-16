@@ -17,6 +17,7 @@ import java8.nio.file.Path
 import java8.nio.file.Paths
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.about.AboutActivity
+import me.zhanghai.android.files.apps.InstalledAppsActivity
 import me.zhanghai.android.files.compat.getDescriptionCompat
 import me.zhanghai.android.files.compat.isPrimaryCompat
 import me.zhanghai.android.files.compat.pathCompat
@@ -47,16 +48,22 @@ val navigationItems: List<NavigationItem?>
                 // to avoid confusion.
                 addAll(storageVolumeItems)
             }
-            add(AddStorageItem())
-            val standardDirectoryItems = standardDirectoryItems
-            if (standardDirectoryItems.isNotEmpty()) {
-                add(null)
-                addAll(standardDirectoryItems)
+            if (Settings.DRAWER_SHOW_ADD_STORAGE.valueCompat) {
+                add(AddStorageItem())
             }
-            val bookmarkDirectoryItems = bookmarkDirectoryItems
-            if (bookmarkDirectoryItems.isNotEmpty()) {
-                add(null)
-                addAll(bookmarkDirectoryItems)
+            if (Settings.DRAWER_SHOW_STANDARD_DIRECTORIES.valueCompat) {
+                val standardDirectoryItems = standardDirectoryItems
+                if (standardDirectoryItems.isNotEmpty()) {
+                    add(null)
+                    addAll(standardDirectoryItems)
+                }
+            }
+            if (Settings.DRAWER_SHOW_BOOKMARKS.valueCompat) {
+                val bookmarkDirectoryItems = bookmarkDirectoryItems
+                if (bookmarkDirectoryItems.isNotEmpty()) {
+                    add(null)
+                    addAll(bookmarkDirectoryItems)
+                }
             }
             add(null)
             addAll(menuItems)
@@ -354,21 +361,42 @@ private class BookmarkDirectoryItem(
 }
 
 private val menuItems: List<NavigationItem>
-    @Size(3)
-    get() = listOf(
-        IntentMenuItem(
-            R.drawable.shared_directory_icon_white_24dp, R.string.navigation_ftp_server,
-            FtpServerActivity::class.createIntent()
-        ),
-        IntentMenuItem(
-            R.drawable.settings_icon_white_24dp, R.string.navigation_settings,
-            SettingsActivity::class.createIntent()
-        ),
-        IntentMenuItem(
-            R.drawable.about_icon_white_24dp, R.string.navigation_about,
-            AboutActivity::class.createIntent()
+    get() = mutableListOf<NavigationItem>().apply {
+        if (Settings.DRAWER_SHOW_INSTALLED_APPS.valueCompat) {
+            add(
+                IntentMenuItem(
+                    R.drawable.apps_icon_white_24dp, R.string.navigation_installed_apps,
+                    InstalledAppsActivity::class.createIntent()
+                )
+            )
+        }
+        if (Settings.DRAWER_SHOW_FTP_SERVER.valueCompat) {
+            add(
+                IntentMenuItem(
+                    R.drawable.shared_directory_icon_white_24dp, R.string.navigation_ftp_server,
+                    FtpServerActivity::class.createIntent()
+                )
+            )
+        }
+        add(
+            IntentMenuItem(
+                R.drawable.edit_icon, R.string.navigation_customize_drawer,
+                DrawerCustomizationActivity::class.createIntent()
+            )
         )
-    )
+        add(
+            IntentMenuItem(
+                R.drawable.settings_icon_white_24dp, R.string.navigation_settings,
+                SettingsActivity::class.createIntent()
+            )
+        )
+        add(
+            IntentMenuItem(
+                R.drawable.about_icon_white_24dp, R.string.navigation_about,
+                AboutActivity::class.createIntent()
+            )
+        )
+    }
 
 private abstract class MenuItem(
     @DrawableRes override val iconRes: Int,

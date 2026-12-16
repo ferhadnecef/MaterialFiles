@@ -181,4 +181,46 @@ object Settings {
             R.string.pref_key_read_remote_files_for_thumbnail,
             R.bool.pref_default_value_read_remote_files_for_thumbnail
         )
+
+    val GLASS_THEME: SettingLiveData<Boolean> =
+        BooleanSettingLiveData(
+            R.string.pref_key_glass_theme,
+            R.bool.pref_default_value_glass_theme
+        )
+
+    val FILE_LIST_DIVIDERS: SettingLiveData<Boolean> =
+        BooleanSettingLiveData(
+            R.string.pref_key_file_list_dividers,
+            R.bool.pref_default_value_file_list_dividers
+        )
+
+    val DRAWER_SHOW_INSTALLED_APPS: SettingLiveData<Boolean> =
+        BooleanSettingLiveData(
+            R.string.pref_key_drawer_show_installed_apps,
+            R.bool.pref_default_value_drawer_show_installed_apps
+        )
+
+    val DRAWER_SHOW_FTP_SERVER: SettingLiveData<Boolean> =
+        BooleanSettingLiveData(
+            R.string.pref_key_drawer_show_ftp_server,
+            R.bool.pref_default_value_drawer_show_ftp_server
+        )
+
+    val DRAWER_SHOW_ADD_STORAGE: SettingLiveData<Boolean> =
+        BooleanSettingLiveData(
+            R.string.pref_key_drawer_show_add_storage,
+            R.bool.pref_default_value_drawer_show_add_storage
+        )
+
+    val DRAWER_SHOW_STANDARD_DIRECTORIES: SettingLiveData<Boolean> =
+        BooleanSettingLiveData(
+            R.string.pref_key_drawer_show_standard_directories,
+            R.bool.pref_default_value_drawer_show_standard_directories
+        )
+
+    val DRAWER_SHOW_BOOKMARKS: SettingLiveData<Boolean> =
+        BooleanSettingLiveData(
+            R.string.pref_key_drawer_show_bookmarks,
+            R.bool.pref_default_value_drawer_show_bookmarks
+        )
 }

@@ -130,7 +130,9 @@ import me.zhanghai.android.files.util.takeIfNotEmpty
 import me.zhanghai.android.files.util.valueCompat
 import me.zhanghai.android.files.util.viewModels
 import me.zhanghai.android.files.util.withChooser
+import me.zhanghai.android.files.viewer.html.HtmlViewerActivity
 import me.zhanghai.android.files.viewer.image.ImageViewerActivity
+import me.zhanghai.android.files.viewer.media.MediaViewerActivity
 
 class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.Listener,
     ConfirmReplaceFileDialogFragment.Listener, OpenApkDialogFragment.Listener,
@@ -180,6 +182,7 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
     private lateinit var layoutManager: GridLayoutManager
 
     private lateinit var adapter: FileListAdapter
+    private var dividerDecoration: FileListDividerItemDecoration? = null
 
     private val debouncedSearchRunnable = DebouncedRunnable(Handler(Looper.getMainLooper()), 1000) {
         if (!isResumed || !viewModel.isSearchViewExpanded) {
@@ -364,6 +367,7 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
         viewModel.selectedFilesLiveData.observe(viewLifecycleOwner) { onSelectedFilesChanged(it) }
         viewModel.pasteStateLiveData.observe(viewLifecycleOwner) { onPasteStateChanged(it) }
         Settings.FILE_NAME_ELLIPSIZE.observe(viewLifecycleOwner) { onFileNameEllipsizeChanged(it) }
+        Settings.FILE_LIST_DIVIDERS.observe(viewLifecycleOwner) { onFileListDividersChanged(it) }
         viewModel.fileListLiveData.observe(viewLifecycleOwner) { onFileListChanged(it) }
         Settings.FILE_LIST_SHOW_HIDDEN_FILES.observe(viewLifecycleOwner) {
             onShowHiddenFilesChanged(it)
@@ -1185,6 +1189,20 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
         adapter.nameEllipsize = fileNameEllipsize
     }
 
+    private fun onFileListDividersChanged(showDividers: Boolean) {
+        val existing = dividerDecoration
+        if (showDividers) {
+            if (existing == null) {
+                val deco = FileListDividerItemDecoration(requireContext())
+                dividerDecoration = deco
+                binding.recyclerView.addItemDecoration(deco)
+            }
+        } else if (existing != null) {
+            binding.recyclerView.removeItemDecoration(existing)
+            dividerDecoration = null
+        }
+    }
+
     override fun clearSelectedFiles() {
         viewModel.clearSelectedFiles()
     }
@@ -1263,6 +1281,26 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
         if (path.isArchivePath) {
             FileJobService.open(path, mimeType, withChooser, requireContext())
         } else {
+            val mime = mimeType.value.lowercase()
+            val ext = path.fileName?.toString()?.substringAfterLast('.', "")?.lowercase() ?: ""
+            if (!withChooser && (mime.startsWith("video/") || mime.startsWith("audio/"))) {
+                val mediaIntent = Intent(requireContext(), MediaViewerActivity::class.java).apply {
+                    setDataAndType(path.fileProviderUri, mimeType.value)
+                    addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                    extraPath = path
+                }
+                startActivitySafe(mediaIntent)
+                return
+            }
+            if (!withChooser && (mime == "text/html" || mime == "application/xhtml+xml" || ext == "html" || ext == "htm")) {
+                val htmlIntent = Intent(requireContext(), HtmlViewerActivity::class.java).apply {
+                    setDataAndType(path.fileProviderUri, mimeType.value)
+                    addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                    extraPath = path
+                }
+                startActivitySafe(htmlIntent)
+                return
+            }
             val intent = path.fileProviderUri.createViewIntent(mimeType)
                 .addFlags(Intent.FLAG_GRANT_WRITE_URI_PERMISSION)
                 .apply {

@@ -42,6 +42,17 @@
             android:defaultValue="@bool/pref_default_value_black_night_mode" />
 
         <SwitchPreferenceCompat
+            android:key="@string/pref_key_glass_theme"
+            android:title="@string/settings_glass_theme_title"
+            android:summary="@string/settings_glass_theme_summary"
+            android:defaultValue="@bool/pref_default_value_glass_theme" />
+
+        <SwitchPreferenceCompat
+            android:key="@string/pref_key_file_list_dividers"
+            android:title="@string/settings_file_list_dividers_title"
+            android:defaultValue="@bool/pref_default_value_file_list_dividers" />
+
+        <SwitchPreferenceCompat
             android:key="@string/pref_key_file_list_animation"
             android:title="@string/settings_file_list_animation_title"
             android:defaultValue="@bool/pref_default_value_file_list_animation" />
@@ -61,6 +72,11 @@
             android:key="@string/pref_key_file_list_default_directory"
             android:title="@string/settings_default_directory_title"
             app:useSimpleSummaryProvider="true" />
+
+        <Preference
+            android:key="drawer_customize"
+            android:title="@string/settings_drawer_customize_title"
+            android:summary="@string/settings_drawer_customize_summary" />
 
         <me.zhanghai.android.files.settings.StoragesPreference
             android:title="@string/settings_storages_title"

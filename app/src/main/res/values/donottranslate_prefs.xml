@@ -82,4 +82,18 @@
     <bool name="pref_visible_show_pdf_thumbnail_pre_28">true</bool>
     <string name="pref_key_read_remote_files_for_thumbnail">key_read_remote_files_for_thumbnail</string>
     <bool name="pref_default_value_read_remote_files_for_thumbnail">true</bool>
+    <string name="pref_key_glass_theme">key_glass_theme</string>
+    <bool name="pref_default_value_glass_theme">false</bool>
+    <string name="pref_key_file_list_dividers">key_file_list_dividers</string>
+    <bool name="pref_default_value_file_list_dividers">false</bool>
+    <string name="pref_key_drawer_show_installed_apps">key_drawer_show_installed_apps</string>
+    <bool name="pref_default_value_drawer_show_installed_apps">true</bool>
+    <string name="pref_key_drawer_show_ftp_server">key_drawer_show_ftp_server</string>
+    <bool name="pref_default_value_drawer_show_ftp_server">true</bool>
+    <string name="pref_key_drawer_show_add_storage">key_drawer_show_add_storage</string>
+    <bool name="pref_default_value_drawer_show_add_storage">true</bool>
+    <string name="pref_key_drawer_show_bookmarks">key_drawer_show_bookmarks</string>
+    <bool name="pref_default_value_drawer_show_bookmarks">true</bool>
+    <string name="pref_key_drawer_show_standard_directories">key_drawer_show_standard_directories</string>
+    <bool name="pref_default_value_drawer_show_standard_directories">true</bool>
 </resources>

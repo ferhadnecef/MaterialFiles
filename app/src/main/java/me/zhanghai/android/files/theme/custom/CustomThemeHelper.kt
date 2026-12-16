@@ -8,6 +8,7 @@ package me.zhanghai.android.files.theme.custom
 import android.app.Activity
 import android.app.Application
 import android.content.Context
+import android.os.Build
 import android.os.Bundle
 import androidx.annotation.StyleRes
 import androidx.appcompat.app.AppCompatActivity
@@ -22,6 +23,7 @@ import me.zhanghai.android.files.util.valueCompat
 
 object CustomThemeHelper {
     private val activityBaseThemes = mutableMapOf<Activity, Int>()
+    private val activityGlassApplied = mutableMapOf<Activity, Boolean>()
 
     fun initialize(application: Application) {
         application.registerActivityLifecycleCallbacks(object : SimpleActivityLifecycleCallbacks {
@@ -33,6 +35,7 @@ object CustomThemeHelper {
 
             override fun onActivityDestroyed(activity: Activity) {
                 activityBaseThemes.remove(activity)
+                activityGlassApplied.remove(activity)
             }
         })
     }
@@ -42,25 +45,40 @@ object CustomThemeHelper {
         activityBaseThemes[activity] = baseThemeRes
         val customThemeRes = getCustomThemeRes(baseThemeRes, activity)
         activity.setThemeCompat(customThemeRes)
+        val applyGlass = shouldApplyGlass(baseThemeRes, activity)
+        activityGlassApplied[activity] = applyGlass
+        if (applyGlass) {
+            activity.theme.applyStyle(R.style.ThemeOverlay_MaterialFiles_Glass, true)
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                activity.window?.setBackgroundBlurRadius(40)
+            }
+        }
     }
 
     fun sync() {
         for ((activity, baseThemeRes) in activityBaseThemes) {
             val currentThemeRes = activity.themeResIdCompat
             val customThemeRes = getCustomThemeRes(baseThemeRes, activity)
-            if (currentThemeRes != customThemeRes) {
+            val glassChanged = activityGlassApplied[activity] != shouldApplyGlass(baseThemeRes, activity)
+            if (currentThemeRes != customThemeRes || glassChanged) {
                 // Ignore ".Black" theme changes when not in night mode.
-                if (!NightModeHelper.isInNightMode(activity as AppCompatActivity)
+                if (!glassChanged && !NightModeHelper.isInNightMode(activity as AppCompatActivity)
                     && isBlackThemeChange(currentThemeRes, customThemeRes, activity)) {
                     continue
                 }
-                if (activity is OnThemeChangedListener) {
+                if (!glassChanged && activity is OnThemeChangedListener) {
                     (activity as OnThemeChangedListener).onThemeChanged(customThemeRes)
                 } else {
                     activity.recreateCompat()
                 }
             }
         }
+    }
+
+    private fun shouldApplyGlass(@StyleRes baseThemeRes: Int, context: Context): Boolean {
+        if (!Settings.GLASS_THEME.valueCompat) return false
+        val name = context.resources.getResourceEntryName(baseThemeRes)
+        return !name.contains("Translucent") && !name.contains("Immersive")
     }
 
     private fun getCustomThemeRes(@StyleRes baseThemeRes: Int, context: Context): Int {

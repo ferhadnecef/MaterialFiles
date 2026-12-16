@@ -157,6 +157,10 @@ class TextEditorFragment : Fragment(), ConfirmReloadDialogFragment.Listener,
                 onReload()
                 true
             }
+            R.id.action_format_json -> {
+                formatJson()
+                true
+            }
             Menu.FIRST -> {
                 viewModel.encoding.value = Charset.forName(item.titleCondensed!!.toString())
                 true
@@ -242,6 +246,22 @@ class TextEditorFragment : Fragment(), ConfirmReloadDialogFragment.Listener,
                 R.string.text_editor_title_format
             }, fileName
         )
+    }
+
+    private fun formatJson() {
+        val raw = binding.textEdit.text?.toString()?.trim() ?: return
+        if (raw.isEmpty()) return
+        try {
+            val formatted = if (raw.startsWith("[")) {
+                org.json.JSONArray(raw).toString(2)
+            } else {
+                org.json.JSONObject(raw).toString(2)
+            }
+            binding.textEdit.setText(formatted)
+            showToast(R.string.text_editor_json_formatted)
+        } catch (e: Exception) {
+            showToast(getString(R.string.text_editor_json_invalid, e.localizedMessage ?: ""))
+        }
     }
 
     private fun onReload() {

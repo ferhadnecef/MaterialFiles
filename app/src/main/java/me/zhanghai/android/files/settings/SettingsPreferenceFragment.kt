@@ -7,12 +7,16 @@ package me.zhanghai.android.files.settings
 
 import android.os.Build
 import android.os.Bundle
+import androidx.preference.Preference
 import me.zhanghai.android.files.R
+import me.zhanghai.android.files.navigation.DrawerCustomizationActivity
 import me.zhanghai.android.files.theme.custom.CustomThemeHelper
 import me.zhanghai.android.files.theme.custom.ThemeColor
 import me.zhanghai.android.files.theme.night.NightMode
 import me.zhanghai.android.files.theme.night.NightModeHelper
 import me.zhanghai.android.files.ui.PreferenceFragmentCompat
+import me.zhanghai.android.files.util.createIntent
+import me.zhanghai.android.files.util.startActivitySafe
 
 class SettingsPreferenceFragment : PreferenceFragmentCompat() {
     private lateinit var localePreference: LocalePreference
@@ -21,6 +25,10 @@ class SettingsPreferenceFragment : PreferenceFragmentCompat() {
         addPreferencesFromResource(R.xml.settings)
 
         localePreference = preferenceScreen.findPreference(getString(R.string.pref_key_locale))!!
+        findPreference<Preference>("drawer_customize")?.setOnPreferenceClickListener {
+            startActivitySafe(DrawerCustomizationActivity::class.createIntent())
+            true
+        }
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
             localePreference.setApplicationLocalesPre33 = { locales ->
                 val activity = requireActivity() as SettingsActivity
@@ -46,6 +54,7 @@ class SettingsPreferenceFragment : PreferenceFragmentCompat() {
         Settings.MATERIAL_DESIGN_3.observe(viewLifecycleOwner, this::onMaterialDesign3Changed)
         Settings.NIGHT_MODE.observe(viewLifecycleOwner, this::onNightModeChanged)
         Settings.BLACK_NIGHT_MODE.observe(viewLifecycleOwner, this::onBlackNightModeChanged)
+        Settings.GLASS_THEME.observe(viewLifecycleOwner, this::onGlassThemeChanged)
     }
 
     private fun onThemeColorChanged(themeColor: ThemeColor) {
@@ -61,6 +70,10 @@ class SettingsPreferenceFragment : PreferenceFragmentCompat() {
     }
 
     private fun onBlackNightModeChanged(blackNightMode: Boolean) {
+        CustomThemeHelper.sync()
+    }
+
+    private fun onGlassThemeChanged(glassTheme: Boolean) {
         CustomThemeHelper.sync()
     }
 

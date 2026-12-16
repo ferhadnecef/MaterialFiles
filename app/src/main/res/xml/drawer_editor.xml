@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<PreferenceScreen
+    xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <PreferenceCategory android:title="@string/drawer_editor_section_tabs">
+
+        <SwitchPreferenceCompat
+            android:key="@string/pref_key_drawer_show_installed_apps"
+            android:title="@string/drawer_editor_show_installed_apps"
+            android:defaultValue="@bool/pref_default_value_drawer_show_installed_apps" />
+
+        <SwitchPreferenceCompat
+            android:key="@string/pref_key_drawer_show_ftp_server"
+            android:title="@string/drawer_editor_show_ftp_server"
+            android:defaultValue="@bool/pref_default_value_drawer_show_ftp_server" />
+
+        <SwitchPreferenceCompat
+            android:key="@string/pref_key_drawer_show_add_storage"
+            android:title="@string/drawer_editor_show_add_storage"
+            android:defaultValue="@bool/pref_default_value_drawer_show_add_storage" />
+
+        <SwitchPreferenceCompat
+            android:key="@string/pref_key_drawer_show_standard_directories"
+            android:title="@string/drawer_editor_show_standard_directories"
+            android:defaultValue="@bool/pref_default_value_drawer_show_standard_directories" />
+
+        <SwitchPreferenceCompat
+            android:key="@string/pref_key_drawer_show_bookmarks"
+            android:title="@string/drawer_editor_show_bookmarks"
+            android:defaultValue="@bool/pref_default_value_drawer_show_bookmarks" />
+    </PreferenceCategory>
+
+    <PreferenceCategory android:title="@string/settings_behavior_title">
+
+        <me.zhanghai.android.files.settings.StoragesPreference
+            android:title="@string/drawer_editor_manage_storages"
+            android:summary="@string/settings_storages_summary_empty" />
+
+        <me.zhanghai.android.files.settings.StandardDirectoriesPreference
+            android:title="@string/drawer_editor_manage_standard_directories"
+            android:summary="@string/settings_standard_directories_summary_empty" />
+
+        <me.zhanghai.android.files.settings.BookmarkDirectoriesPreference
+            android:title="@string/drawer_editor_manage_bookmarks"
+            android:summary="@string/settings_bookmark_directories_summary_empty" />
+    </PreferenceCategory>
+</PreferenceScreen>

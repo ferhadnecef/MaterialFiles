@@ -793,6 +793,50 @@
     <string name="settings_show_pdf_thumbnail_pre_28_title">Show thumbnail for PDF documents</string>
     <string name="settings_show_pdf_thumbnail_pre_28_summary">Might make the app unstable on older versions of Android</string>
     <string name="settings_read_remote_files_for_thumbnail_title">Read remote files for thumbnail</string>
+    <string name="settings_glass_theme_title">Glass theme</string>
+    <string name="settings_glass_theme_summary">Translucent frosted glass surfaces</string>
+    <string name="settings_file_list_dividers_title">Show list dividers</string>
+    <string name="settings_drawer_customize_title">Customize navigation drawer</string>
+    <string name="settings_drawer_customize_summary">Show, hide, or configure sidebar tabs</string>
+
+    <string name="navigation_installed_apps">Installed apps</string>
+    <string name="navigation_customize_drawer">Edit sidebar</string>
+
+    <string name="installed_apps_title">Installed apps</string>
+    <string name="installed_apps_search_hint">Search apps…</string>
+    <string name="installed_apps_show_system">Show system apps</string>
+    <string name="installed_apps_system_badge">System</string>
+    <string name="installed_apps_copy_apk">Copy APK to Downloads</string>
+    <string name="installed_apps_share_apk">Share APK</string>
+    <string name="installed_apps_uninstall">Uninstall</string>
+    <string name="installed_apps_app_info">App info</string>
+    <string name="installed_apps_copied_to">Copied to %s</string>
+    <string name="installed_apps_copy_failed">Failed to copy APK: %s</string>
+    <string name="installed_apps_empty">No apps found</string>
+
+    <string name="drawer_editor_title">Edit sidebar</string>
+    <string name="drawer_editor_section_tabs">Sidebar tabs</string>
+    <string name="drawer_editor_show_installed_apps">Installed apps</string>
+    <string name="drawer_editor_show_ftp_server">FTP server</string>
+    <string name="drawer_editor_show_add_storage">Add storage</string>
+    <string name="drawer_editor_show_standard_directories">Standard directories</string>
+    <string name="drawer_editor_show_bookmarks">Bookmarks</string>
+    <string name="drawer_editor_manage_storages">Manage storages</string>
+    <string name="drawer_editor_manage_standard_directories">Select standard directories</string>
+    <string name="drawer_editor_manage_bookmarks">Manage bookmarks</string>
+
+    <string name="media_viewer_title">Media viewer</string>
+    <string name="media_viewer_open_external">Open with…</string>
+    <string name="media_viewer_error">Cannot play this media file</string>
+
+    <string name="html_viewer_title">HTML viewer</string>
+    <string name="html_viewer_mode_source">Source</string>
+    <string name="html_viewer_mode_render">Preview</string>
+    <string name="html_viewer_open_external">Open in browser</string>
+
+    <string name="text_editor_format_json">Format JSON</string>
+    <string name="text_editor_json_formatted">JSON formatted</string>
+    <string name="text_editor_json_invalid">Invalid JSON: %s</string>
 
     <string name="about_title">About</string>
     <string name="about_version_title">Version</string>
