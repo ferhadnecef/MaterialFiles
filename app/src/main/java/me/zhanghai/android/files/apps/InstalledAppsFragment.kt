@@ -3,7 +3,6 @@ package me.zhanghai.android.files.apps
 import android.content.Intent
 import android.content.pm.ApplicationInfo
 import android.content.pm.PackageManager
-import android.graphics.drawable.Drawable
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
@@ -26,8 +25,11 @@ import androidx.fragment.app.Fragment
 import androidx.lifecycle.Lifecycle
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
+import coil.dispose
+import coil.load
 import java8.nio.file.Paths
 import me.zhanghai.android.files.R
+import me.zhanghai.android.files.coil.AppIconPackageName
 import me.zhanghai.android.files.databinding.InstalledAppItemBinding
 import me.zhanghai.android.files.databinding.InstalledAppsFragmentBinding
 import me.zhanghai.android.files.file.fileProviderUri
@@ -42,9 +44,13 @@ class InstalledAppsFragment : Fragment() {
         val versionName: String,
         val sourcePath: String,
         val apkSize: Long,
-        val isSystem: Boolean,
-        val icon: Drawable
+        val isSystem: Boolean
     )
+
+    companion object {
+        @Volatile
+        private var cachedApps: List<AppEntry>? = null
+    }
 
     private lateinit var binding: InstalledAppsFragmentBinding
     private val executor = Executors.newSingleThreadExecutor()
@@ -110,6 +116,10 @@ class InstalledAppsFragment : Fragment() {
             }
         }, viewLifecycleOwner, Lifecycle.State.RESUMED)
 
+        cachedApps?.let { cached ->
+            allApps.addAll(cached)
+            applyFilter()
+        }
         loadApps()
     }
 
@@ -130,32 +140,23 @@ class InstalledAppsFragment : Fragment() {
         binding.progressBar.isVisible = allApps.isEmpty()
         executor.execute {
             val pm = ctx.packageManager
-            val apps = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                pm.getInstalledApplications(PackageManager.ApplicationInfoFlags.of(0))
+            val packages = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                pm.getInstalledPackages(PackageManager.PackageInfoFlags.of(0))
             } else {
                 @Suppress("DEPRECATION")
-                pm.getInstalledApplications(0)
+                pm.getInstalledPackages(0)
             }
-            val list = apps.mapNotNull { info ->
+            val list = packages.mapNotNull { pkgInfo ->
+                val info = pkgInfo.applicationInfo ?: return@mapNotNull null
                 val src = info.sourceDir ?: return@mapNotNull null
-                val label = info.loadLabel(pm).toString().ifBlank { info.packageName }
-                val pkgInfo = try {
-                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                        pm.getPackageInfo(info.packageName, PackageManager.PackageInfoFlags.of(0))
-                    } else {
-                        @Suppress("DEPRECATION")
-                        pm.getPackageInfo(info.packageName, 0)
-                    }
-                } catch (_: Exception) {
-                    null
-                }
-                val ver = pkgInfo?.versionName ?: ""
+                val label = info.loadLabel(pm).toString().ifBlank { pkgInfo.packageName }
+                val ver = pkgInfo.versionName ?: ""
                 val size = try { File(src).length() } catch (_: Exception) { 0L }
                 val isSys = (info.flags and ApplicationInfo.FLAG_SYSTEM) != 0
-                val icon = try { info.loadIcon(pm) } catch (_: Exception) { pm.defaultActivityIcon }
-                AppEntry(label, info.packageName, ver, src, size, isSys, icon)
+                AppEntry(label, pkgInfo.packageName, ver, src, size, isSys)
             }.sortedBy { it.label.lowercase() }
 
+            cachedApps = list
             activity?.runOnUiThread {
                 if (!isAdded) return@runOnUiThread
                 binding.progressBar.isVisible = false
@@ -207,7 +208,6 @@ class InstalledAppsFragment : Fragment() {
         name.replace(Regex("[\\\\/:*?\"<>|]"), "_").trim().ifEmpty { "app" }
 
     private fun copyApkToDownloads(app: AppEntry) {
-        val ctx = requireContext().applicationContext
         executor.execute {
             try {
                 @Suppress("DEPRECATION")
@@ -305,7 +305,8 @@ class InstalledAppsFragment : Fragment() {
         override fun onBindViewHolder(holder: ViewHolder, position: Int) {
             val app = filteredApps[position]
             val b = holder.itemBinding
-            b.iconImage.setImageDrawable(app.icon)
+            b.iconImage.dispose()
+            b.iconImage.load(AppIconPackageName(app.packageName))
             b.nameText.text = app.label
             b.packageText.text = app.packageName
             val sizeStr = Formatter.formatShortFileSize(b.root.context, app.apkSize)

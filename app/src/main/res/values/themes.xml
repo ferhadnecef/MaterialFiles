@@ -93,9 +93,16 @@
 
     <style name="ThemeOverlay.MaterialFiles.Glass" parent="">
         <item name="colorSurface">@color/glass_surface</item>
+        <item name="colorSurfaceContainerLowest">@color/glass_surface</item>
+        <item name="colorSurfaceContainerLow">@color/glass_surface</item>
+        <item name="colorSurfaceContainer">@color/glass_surface</item>
+        <item name="colorSurfaceContainerHigh">@color/glass_appbar_surface</item>
+        <item name="colorSurfaceContainerHighest">@color/glass_appbar_surface</item>
+        <item name="colorBackgroundFloating">@color/glass_appbar_surface</item>
         <item name="android:colorBackground">@color/glass_surface</item>
         <item name="colorAppBarSurface">@color/glass_appbar_surface</item>
         <item name="android:windowShowWallpaper">true</item>
+        <item name="android:windowIsTranslucent">false</item>
         <item name="android:windowBackground">@color/glass_surface</item>
     </style>
 </resources>

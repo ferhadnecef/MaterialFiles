@@ -3,11 +3,12 @@ package me.zhanghai.android.files.theme.custom
 import android.app.Activity
 import android.content.res.Configuration
 import android.graphics.Color
+import android.graphics.PixelFormat
 import android.graphics.drawable.ColorDrawable
 import android.graphics.drawable.GradientDrawable
 import android.os.Build
 import android.view.View
-import androidx.core.view.isVisible
+import android.view.WindowManager
 import me.zhanghai.android.files.settings.Settings
 import me.zhanghai.android.files.util.valueCompat
 
@@ -18,6 +19,8 @@ object GlassThemeHelper {
 
     fun applyWindowGlass(activity: Activity) {
         val window = activity.window ?: return
+        window.addFlags(WindowManager.LayoutParams.FLAG_SHOW_WALLPAPER)
+        window.setFormat(PixelFormat.TRANSLUCENT)
         val alphaPct = Settings.GLASS_ALPHA.valueCompat.coerceIn(40, 95)
         val alpha = (alphaPct * 255) / 100
         val isDark = (activity.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) ==
