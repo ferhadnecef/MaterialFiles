@@ -30,7 +30,7 @@ import java8.nio.file.Paths
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.databinding.InstalledAppItemBinding
 import me.zhanghai.android.files.databinding.InstalledAppsFragmentBinding
-import me.zhanghai.android.files.util.fileProviderUri
+import me.zhanghai.android.files.file.fileProviderUri
 import me.zhanghai.android.files.util.startActivitySafe
 import java.io.File
 import java.util.concurrent.Executors
