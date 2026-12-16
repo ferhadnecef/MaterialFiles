@@ -50,6 +50,13 @@ abstract class SimpleAdapter<T, VH : RecyclerView.ViewHolder> : RecyclerView.Ada
         return item
     }
 
+    fun move(fromPosition: Int, toPosition: Int) {
+        if (fromPosition !in _list.indices || toPosition !in _list.indices) return
+        val item = _list.removeAt(fromPosition)
+        _list.add(toPosition, item)
+        notifyItemMoved(fromPosition, toPosition)
+    }
+
     fun clear() {
         val oldSize = _list.size
         _list.clear()

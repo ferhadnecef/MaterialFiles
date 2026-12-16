@@ -13,7 +13,9 @@ import android.graphics.drawable.Drawable
 import android.graphics.drawable.InsetDrawable
 import android.graphics.drawable.RippleDrawable
 import android.util.TypedValue
+import android.view.MotionEvent
 import android.view.ViewGroup
+import androidx.core.view.isVisible
 import androidx.annotation.Px
 import androidx.annotation.StyleRes
 import androidx.core.content.res.ResourcesCompat
@@ -213,9 +215,45 @@ class NavigationListAdapter(
         }
     }
 
+    var isDragMode: Boolean = false
+        set(value) {
+            if (field != value) {
+                field = value
+                notifyDataSetChanged()
+            }
+        }
+
+    var onEnterDragMode: (() -> Unit)? = null
+    var onExitDragMode: (() -> Unit)? = null
+    var onStartDrag: ((RecyclerView.ViewHolder) -> Unit)? = null
+
+    fun swapItems(fromPos: Int, toPos: Int) {
+        move(fromPos, toPos)
+    }
+
+    fun getOrderedKeys(): List<String> = list.filterNotNull().map { it.stableKey }
+
     override fun onBindViewHolder(holder: RecyclerView.ViewHolder, position: Int) {
         throw UnsupportedOperationException()
     }
+
+    var isDragMode: Boolean = false
+        set(value) {
+            if (field != value) {
+                field = value
+                notifyDataSetChanged()
+            }
+        }
+
+    var onEnterDragMode: (() -> Unit)? = null
+    var onExitDragMode: (() -> Unit)? = null
+    var onStartDrag: ((RecyclerView.ViewHolder) -> Unit)? = null
+
+    fun swapItems(fromPos: Int, toPos: Int) {
+        move(fromPos, toPos)
+    }
+
+    fun getOrderedKeys(): List<String> = list.filterNotNull().map { it.stableKey }
 
     override fun onBindViewHolder(
         holder: RecyclerView.ViewHolder,
@@ -230,8 +268,32 @@ class NavigationListAdapter(
                 if (payloads.isNotEmpty()) {
                     return
                 }
-                binding.itemLayout.setOnClickListener { item.onClick(listener) }
-                binding.itemLayout.setOnLongClickListener { item.onLongClick(listener) }
+                binding.itemLayout.setOnClickListener {
+                    if (isDragMode) {
+                        isDragMode = false
+                        onExitDragMode?.invoke()
+                    } else {
+                        item.onClick(listener)
+                    }
+                }
+                binding.itemLayout.setOnLongClickListener {
+                    if (!isDragMode) {
+                        isDragMode = true
+                        onEnterDragMode?.invoke()
+                        true
+                    } else {
+                        isDragMode = false
+                        onExitDragMode?.invoke()
+                        true
+                    }
+                }
+                binding.dragHandleImage.isVisible = isDragMode
+                binding.dragHandleImage.setOnTouchListener { _, event ->
+                    if (event.actionMasked == MotionEvent.ACTION_DOWN) {
+                        onStartDrag?.invoke(holder)
+                    }
+                    false
+                }
                 binding.iconImage.setImageDrawable(item.getIcon(binding.iconImage.context))
                 binding.titleText.text = item.getTitle(binding.titleText.context)
                 binding.subtitleText.text = item.getSubtitle(binding.subtitleText.context)

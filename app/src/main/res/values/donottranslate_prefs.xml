@@ -103,4 +103,5 @@
     <bool name="pref_default_value_drawer_show_bookmarks">true</bool>
     <string name="pref_key_drawer_show_standard_directories">key_drawer_show_standard_directories</string>
     <bool name="pref_default_value_drawer_show_standard_directories">true</bool>
+    <string name="pref_key_drawer_item_order">key_drawer_item_order</string>
 </resources>

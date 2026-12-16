@@ -71,6 +71,18 @@ val navigationItems: List<NavigationItem?>
                     addAll(sectionItems)
                 }
             }
+            val customOrderRaw = Settings.DRAWER_ITEM_ORDER.valueCompat
+            if (customOrderRaw.isNotBlank()) {
+                val orderMap = customOrderRaw.split('\n')
+                    .filter { it.isNotBlank() }
+                    .withIndex()
+                    .associate { it.value to it.index }
+                val onlyItems = filterNotNull().sortedBy { item ->
+                    orderMap[item.stableKey] ?: Int.MAX_VALUE
+                }
+                clear()
+                addAll(onlyItems)
+            }
         }
 
 private val storageItems: List<NavigationItem>
@@ -416,6 +428,9 @@ private class IntentMenuItem(
 ) : MenuItem(iconRes, titleRes) {
     override val id: Long
         get() = intent.component.hashCode().toLong()
+
+    override val stableKey: String
+        get() = "menu:$titleRes"
 
     override fun onClick(listener: Listener) {
         listener.launchIntent(intent)

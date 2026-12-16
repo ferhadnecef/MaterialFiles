@@ -15,6 +15,9 @@ import me.zhanghai.android.files.compat.getDrawableCompat
 abstract class NavigationItem {
     abstract val id: Long
 
+    open val stableKey: String
+        get() = id.toString()
+
     fun getIcon(context: Context): Drawable = context.getDrawableCompat(iconRes!!)
 
     @get:DrawableRes

@@ -247,4 +247,10 @@ object Settings {
             R.string.pref_key_drawer_show_bookmarks,
             R.bool.pref_default_value_drawer_show_bookmarks
         )
+
+    val DRAWER_ITEM_ORDER: SettingLiveData<String> =
+        StringSettingLiveData(
+            R.string.pref_key_drawer_item_order,
+            R.string.pref_default_value_empty
+        )
 }
