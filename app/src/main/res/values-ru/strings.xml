@@ -9,7 +9,7 @@
     xmlns:tools="http://schemas.android.com/tools"
     tools:ignore="ImpliedQuantity">
 
-    <string name="app_name">Material Files</string>
+    <string name="app_name">Файлы</string>
 
     <string name="close">Закрыть</string>
     <string name="copy">Копировать</string>
@@ -727,8 +727,31 @@
     <string name="settings_show_pdf_thumbnail_pre_28_title">Показывать миниатюры для документов PDF</string>
     <string name="settings_show_pdf_thumbnail_pre_28_summary">Приложение может стать нестабильным на старых версиях Android</string>
     <string name="settings_read_remote_files_for_thumbnail_title">Показывать миниатюры для сетевых файлов</string>
-    <string name="settings_glass_theme_title">Стеклянная тема</string>
-    <string name="settings_glass_theme_summary">Полупрозрачный стеклянный интерфейс</string>
+    <string name="settings_glass_theme_title">Прозрачный режим</string>
+    <string name="settings_glass_theme_summary">Жидкое или матовое стекло поверх обоев</string>
+    <string name="settings_glass_style_title">Стиль стекла</string>
+    <string-array name="settings_glass_style_entries">
+        <item>Жидкое стекло</item>
+        <item>Матовое стекло</item>
+    </string-array>
+    <string name="settings_glass_alpha_title">Прозрачность</string>
+    <string name="settings_backup_restore_category">Резервная копия</string>
+    <string name="settings_export_title">Копировать настройки</string>
+    <string name="settings_export_summary">Сохранить все настройки в файл JSON</string>
+    <string name="settings_import_title">Восстановить настройки</string>
+    <string name="settings_import_summary">Загрузить настройки из файла JSON</string>
+    <string name="settings_export_success">Настройки сохранены</string>
+    <string name="settings_import_success">Настройки восстановлены</string>
+    <string name="settings_backup_error">Ошибка: %s</string>
+    <string name="file_item_pin">Закрепить вверху</string>
+    <string name="file_item_unpin">Открепить</string>
+    <string name="file_item_pinned_toast">Закреплено вверху</string>
+    <string name="file_item_unpinned_toast">Откреплено</string>
+    <string name="drawer_editor_section_order">Порядок заголовков панели</string>
+    <string name="drawer_section_storages">Хранилища</string>
+    <string name="drawer_section_standard">Стандартные папки</string>
+    <string name="drawer_section_bookmarks">Закладки</string>
+    <string name="drawer_section_menu">Приложения и меню</string>
     <string name="settings_file_list_dividers_title">Разделители в списке файлов</string>
     <string name="settings_drawer_customize_title">Настроить боковую панель</string>
     <string name="settings_drawer_customize_summary">Скрытие и добавление вкладок панели</string>

@@ -30,6 +30,7 @@
     <color name="glass_surface">#EBF3F7FC</color>
     <color name="glass_appbar_surface">#DDF0F6FC</color>
     <color name="glass_divider">#22000000</color>
+    <color name="launcher_icon_bg">#0F1419</color>
 
     <color name="activity_icon_tint">@color/secondary_text_default_material_light</color>
 

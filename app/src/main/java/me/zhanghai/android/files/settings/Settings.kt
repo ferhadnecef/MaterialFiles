@@ -188,6 +188,30 @@ object Settings {
             R.bool.pref_default_value_glass_theme
         )
 
+    val GLASS_STYLE: SettingLiveData<String> =
+        StringSettingLiveData(
+            R.string.pref_key_glass_style,
+            R.string.pref_default_value_glass_style
+        )
+
+    val GLASS_ALPHA: SettingLiveData<Int> =
+        IntegerSettingLiveData(
+            R.string.pref_key_glass_alpha,
+            R.integer.pref_default_value_glass_alpha
+        )
+
+    val PINNED_PATHS: SettingLiveData<String> =
+        StringSettingLiveData(
+            R.string.pref_key_pinned_paths,
+            R.string.pref_default_value_empty
+        )
+
+    val DRAWER_SECTION_ORDER: SettingLiveData<String> =
+        StringSettingLiveData(
+            R.string.pref_key_drawer_section_order,
+            R.string.pref_default_value_drawer_section_order
+        )
+
     val FILE_LIST_DIVIDERS: SettingLiveData<Boolean> =
         BooleanSettingLiveData(
             R.string.pref_key_file_list_dividers,

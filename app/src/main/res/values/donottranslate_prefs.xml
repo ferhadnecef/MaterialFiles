@@ -84,6 +84,13 @@
     <bool name="pref_default_value_read_remote_files_for_thumbnail">true</bool>
     <string name="pref_key_glass_theme">key_glass_theme</string>
     <bool name="pref_default_value_glass_theme">false</bool>
+    <string name="pref_key_glass_style">key_glass_style</string>
+    <string name="pref_default_value_glass_style">liquid</string>
+    <string name="pref_key_glass_alpha">key_glass_alpha</string>
+    <integer name="pref_default_value_glass_alpha">72</integer>
+    <string name="pref_key_pinned_paths">key_pinned_paths</string>
+    <string name="pref_key_drawer_section_order">key_drawer_section_order</string>
+    <string name="pref_default_value_drawer_section_order">storages,standard,bookmarks,menu</string>
     <string name="pref_key_file_list_dividers">key_file_list_dividers</string>
     <bool name="pref_default_value_file_list_dividers">false</bool>
     <string name="pref_key_drawer_show_installed_apps">key_drawer_show_installed_apps</string>

@@ -40,33 +40,37 @@ import me.zhanghai.android.files.util.valueCompat
 val navigationItems: List<NavigationItem?>
     get() =
         mutableListOf<NavigationItem?>().apply {
-            addAll(storageItems)
-            if (Environment::class.supportsExternalStorageManager()) {
-                // Starting with R, we can get read/write access to non-primary storage volumes with
-                // MANAGE_EXTERNAL_STORAGE. However before R, we only have read-only access to them
-                // and need to use the Storage Access Framework instead, so hide them in this case
-                // to avoid confusion.
-                addAll(storageVolumeItems)
-            }
-            if (Settings.DRAWER_SHOW_ADD_STORAGE.valueCompat) {
-                add(AddStorageItem())
-            }
-            if (Settings.DRAWER_SHOW_STANDARD_DIRECTORIES.valueCompat) {
-                val standardDirectoryItems = standardDirectoryItems
-                if (standardDirectoryItems.isNotEmpty()) {
-                    add(null)
-                    addAll(standardDirectoryItems)
+            val defaultOrder = listOf("storages", "standard", "bookmarks", "menu")
+            val savedOrder = Settings.DRAWER_SECTION_ORDER.valueCompat
+                .split(',')
+                .map { it.trim() }
+                .filter { it in defaultOrder }
+            val order = (savedOrder + defaultOrder).distinct()
+            for (section in order) {
+                val sectionItems = when (section) {
+                    "storages" -> buildList {
+                        addAll(storageItems)
+                        if (Environment::class.supportsExternalStorageManager()) {
+                            addAll(storageVolumeItems)
+                        }
+                        if (Settings.DRAWER_SHOW_ADD_STORAGE.valueCompat) {
+                            add(AddStorageItem())
+                        }
+                    }
+                    "standard" -> if (Settings.DRAWER_SHOW_STANDARD_DIRECTORIES.valueCompat) {
+                        standardDirectoryItems
+                    } else emptyList()
+                    "bookmarks" -> if (Settings.DRAWER_SHOW_BOOKMARKS.valueCompat) {
+                        bookmarkDirectoryItems
+                    } else emptyList()
+                    "menu" -> menuItems
+                    else -> emptyList()
+                }
+                if (sectionItems.isNotEmpty()) {
+                    if (isNotEmpty()) add(null)
+                    addAll(sectionItems)
                 }
             }
-            if (Settings.DRAWER_SHOW_BOOKMARKS.valueCompat) {
-                val bookmarkDirectoryItems = bookmarkDirectoryItems
-                if (bookmarkDirectoryItems.isNotEmpty()) {
-                    add(null)
-                    addAll(bookmarkDirectoryItems)
-                }
-            }
-            add(null)
-            addAll(menuItems)
         }
 
 private val storageItems: List<NavigationItem>

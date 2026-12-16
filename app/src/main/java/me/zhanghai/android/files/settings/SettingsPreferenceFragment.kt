@@ -5,8 +5,10 @@
 
 package me.zhanghai.android.files.settings
 
+import android.net.Uri
 import android.os.Build
 import android.os.Bundle
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.preference.Preference
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.navigation.DrawerCustomizationActivity
@@ -16,10 +18,38 @@ import me.zhanghai.android.files.theme.night.NightMode
 import me.zhanghai.android.files.theme.night.NightModeHelper
 import me.zhanghai.android.files.ui.PreferenceFragmentCompat
 import me.zhanghai.android.files.util.createIntent
+import me.zhanghai.android.files.util.showToast
 import me.zhanghai.android.files.util.startActivitySafe
 
 class SettingsPreferenceFragment : PreferenceFragmentCompat() {
     private lateinit var localePreference: LocalePreference
+
+    private val exportLauncher = registerForActivityResult(
+        ActivityResultContracts.CreateDocument("application/json")
+    ) { uri: Uri? ->
+        if (uri == null) return@registerForActivityResult
+        try {
+            SettingsBackupHelper.exportToUri(requireContext(), uri)
+            showToast(R.string.settings_export_success)
+        } catch (e: Exception) {
+            showToast(getString(R.string.settings_backup_error, e.localizedMessage ?: ""))
+        }
+    }
+
+    private val importLauncher = registerForActivityResult(
+        ActivityResultContracts.OpenDocument()
+    ) { uri: Uri? ->
+        if (uri == null) return@registerForActivityResult
+        try {
+            SettingsBackupHelper.importFromUri(requireContext(), uri)
+            showToast(R.string.settings_import_success)
+            NightModeHelper.sync()
+            CustomThemeHelper.sync()
+            requireActivity().recreate()
+        } catch (e: Exception) {
+            showToast(getString(R.string.settings_backup_error, e.localizedMessage ?: ""))
+        }
+    }
 
     override fun onCreatePreferencesFix(savedInstanceState: Bundle?, rootKey: String?) {
         addPreferencesFromResource(R.xml.settings)
@@ -27,6 +57,14 @@ class SettingsPreferenceFragment : PreferenceFragmentCompat() {
         localePreference = preferenceScreen.findPreference(getString(R.string.pref_key_locale))!!
         findPreference<Preference>("drawer_customize")?.setOnPreferenceClickListener {
             startActivitySafe(DrawerCustomizationActivity::class.createIntent())
+            true
+        }
+        findPreference<Preference>("export_settings")?.setOnPreferenceClickListener {
+            exportLauncher.launch("Files_settings_backup.json")
+            true
+        }
+        findPreference<Preference>("import_settings")?.setOnPreferenceClickListener {
+            importLauncher.launch(arrayOf("application/json", "text/plain", "*/*"))
             true
         }
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
@@ -55,6 +93,8 @@ class SettingsPreferenceFragment : PreferenceFragmentCompat() {
         Settings.NIGHT_MODE.observe(viewLifecycleOwner, this::onNightModeChanged)
         Settings.BLACK_NIGHT_MODE.observe(viewLifecycleOwner, this::onBlackNightModeChanged)
         Settings.GLASS_THEME.observe(viewLifecycleOwner, this::onGlassThemeChanged)
+        Settings.GLASS_STYLE.observe(viewLifecycleOwner, this::onGlassStyleChanged)
+        Settings.GLASS_ALPHA.observe(viewLifecycleOwner, this::onGlassAlphaChanged)
     }
 
     private fun onThemeColorChanged(themeColor: ThemeColor) {
@@ -74,6 +114,14 @@ class SettingsPreferenceFragment : PreferenceFragmentCompat() {
     }
 
     private fun onGlassThemeChanged(glassTheme: Boolean) {
+        CustomThemeHelper.sync()
+    }
+
+    private fun onGlassStyleChanged(glassStyle: String) {
+        CustomThemeHelper.sync()
+    }
+
+    private fun onGlassAlphaChanged(glassAlpha: Int) {
         CustomThemeHelper.sync()
     }
 

@@ -22,6 +22,7 @@ object NavigationItemListLiveData : MediatorLiveData<List<NavigationItem?>>() {
         addSource(Settings.DRAWER_SHOW_ADD_STORAGE) { loadValue() }
         addSource(Settings.DRAWER_SHOW_STANDARD_DIRECTORIES) { loadValue() }
         addSource(Settings.DRAWER_SHOW_BOOKMARKS) { loadValue() }
+        addSource(Settings.DRAWER_SECTION_ORDER) { loadValue() }
     }
 
     private fun loadValue() {

@@ -372,6 +372,7 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
         Settings.FILE_LIST_SHOW_HIDDEN_FILES.observe(viewLifecycleOwner) {
             onShowHiddenFilesChanged(it)
         }
+        Settings.PINNED_PATHS.observe(viewLifecycleOwner) { updateAdapterFileList() }
     }
 
     override fun onResume() {
@@ -740,6 +741,10 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
         if (!Settings.FILE_LIST_SHOW_HIDDEN_FILES.valueCompat) {
             files = files.filterNot { it.isHidden }
         }
+        val (pinned, rest) = files.partition {
+            it.attributes.isDirectory && PinnedPathsHelper.isPinned(it.path)
+        }
+        files = pinned + rest
         adapter.replaceListAndIsSearching(files, viewModel.searchState.isSearching)
     }
 
@@ -1410,6 +1415,11 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
 
     override fun addBookmark(file: FileItem) {
         addBookmark(file.path)
+    }
+
+    override fun togglePin(file: FileItem) {
+        val nowPinned = PinnedPathsHelper.togglePin(file.path)
+        showToast(if (nowPinned) R.string.file_item_pinned_toast else R.string.file_item_unpinned_toast)
     }
 
     private fun addBookmark() {

@@ -28,6 +28,10 @@
             android:key="@string/pref_key_drawer_show_bookmarks"
             android:title="@string/drawer_editor_show_bookmarks"
             android:defaultValue="@bool/pref_default_value_drawer_show_bookmarks" />
+
+        <Preference
+            android:key="drawer_section_order_btn"
+            android:title="@string/drawer_editor_section_order" />
     </PreferenceCategory>
 
     <PreferenceCategory android:title="@string/settings_behavior_title">

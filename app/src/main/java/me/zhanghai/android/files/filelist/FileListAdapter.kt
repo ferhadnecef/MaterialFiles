@@ -28,6 +28,7 @@ import me.zhanghai.android.files.databinding.FileItemGridBinding
 import me.zhanghai.android.files.databinding.FileItemListBinding
 import me.zhanghai.android.files.file.FileItem
 import me.zhanghai.android.files.file.fileSize
+import me.zhanghai.android.files.theme.custom.GlassThemeHelper
 import me.zhanghai.android.files.file.formatShort
 import me.zhanghai.android.files.file.iconRes
 import me.zhanghai.android.files.file.isApk
@@ -186,10 +187,18 @@ class FileListAdapter(
                     foregroundCompat =
                         context.getDrawableCompat(R.drawable.file_item_grid_foreground_material3)
                 }
-                background = if (viewType == FileViewType.GRID && isMaterial3Theme) {
-                    CheckableItemBackground.create(4f, 12f, context)
+                if (GlassThemeHelper.isGlassEnabled() && GlassThemeHelper.isLiquidStyle()) {
+                    val d = context.resources.displayMetrics.density
+                    (layoutParams as? ViewGroup.MarginLayoutParams)?.setMargins(
+                        (8 * d).toInt(), (3 * d).toInt(), (8 * d).toInt(), (3 * d).toInt()
+                    )
+                    GlassThemeHelper.applyItemGlass(this)
                 } else {
-                    CheckableItemBackground.create(0f, 0f, context)
+                    background = if (viewType == FileViewType.GRID && isMaterial3Theme) {
+                        CheckableItemBackground.create(4f, 12f, context)
+                    } else {
+                        CheckableItemBackground.create(0f, 0f, context)
+                    }
                 }
             }
             thumbnailOutlineView?.apply {
@@ -316,7 +325,8 @@ class FileListAdapter(
                 setImageDrawable(null)
             }
         }
-        holder.nameText.text = file.name
+        val isPinned = isDirectory && PinnedPathsHelper.isPinned(path)
+        holder.nameText.text = if (isPinned) "📌 ${file.name}" else file.name
         holder.descriptionText?.text = if (isDirectory) {
             null
         } else {
@@ -335,6 +345,10 @@ class FileListAdapter(
         menu.findItem(R.id.action_extract).isVisible = file.isArchiveFile
         menu.findItem(R.id.action_archive).isVisible = !isArchivePath
         menu.findItem(R.id.action_add_bookmark).isVisible = isDirectory
+        menu.findItem(R.id.action_toggle_pin).apply {
+            isVisible = isDirectory
+            setTitle(if (isPinned) R.string.file_item_unpin else R.string.file_item_pin)
+        }
         holder.popupMenu.setOnMenuItemClickListener {
             when (it.itemId) {
                 R.id.action_open_with -> {
@@ -375,6 +389,10 @@ class FileListAdapter(
                 }
                 R.id.action_add_bookmark -> {
                     listener.addBookmark(file)
+                    true
+                }
+                R.id.action_toggle_pin -> {
+                    listener.togglePin(file)
                     true
                 }
                 R.id.action_create_shortcut -> {
@@ -481,6 +499,7 @@ class FileListAdapter(
         fun shareFile(file: FileItem)
         fun copyPath(file: FileItem)
         fun addBookmark(file: FileItem)
+        fun togglePin(file: FileItem)
         fun createShortcut(file: FileItem)
         fun showPropertiesDialog(file: FileItem)
     }

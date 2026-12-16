@@ -7,7 +7,7 @@
 
 <resources>
 
-    <string name="app_name">Material Files</string>
+    <string name="app_name">Files</string>
 
     <string name="close">Close</string>
     <string name="copy">Copy</string>
@@ -793,8 +793,35 @@
     <string name="settings_show_pdf_thumbnail_pre_28_title">Show thumbnail for PDF documents</string>
     <string name="settings_show_pdf_thumbnail_pre_28_summary">Might make the app unstable on older versions of Android</string>
     <string name="settings_read_remote_files_for_thumbnail_title">Read remote files for thumbnail</string>
-    <string name="settings_glass_theme_title">Glass theme</string>
-    <string name="settings_glass_theme_summary">Translucent frosted glass surfaces</string>
+    <string name="settings_glass_theme_title">Transparent glass mode</string>
+    <string name="settings_glass_theme_summary">Liquid or frosted glass over wallpaper</string>
+    <string name="settings_glass_style_title">Glass style</string>
+    <string-array name="settings_glass_style_entries">
+        <item>Liquid glass</item>
+        <item>Frosted glass</item>
+    </string-array>
+    <string-array name="pref_entry_values_glass_style" translatable="false">
+        <item>liquid</item>
+        <item>frosted</item>
+    </string-array>
+    <string name="settings_glass_alpha_title">Opacity</string>
+    <string name="settings_backup_restore_category">Backup &amp; Restore</string>
+    <string name="settings_export_title">Export settings</string>
+    <string name="settings_export_summary">Save all preferences to a JSON file</string>
+    <string name="settings_import_title">Import settings</string>
+    <string name="settings_import_summary">Restore preferences from a JSON file</string>
+    <string name="settings_export_success">Settings exported</string>
+    <string name="settings_import_success">Settings restored</string>
+    <string name="settings_backup_error">Backup error: %s</string>
+    <string name="file_item_pin">Pin to top</string>
+    <string name="file_item_unpin">Unpin</string>
+    <string name="file_item_pinned_toast">Pinned to top</string>
+    <string name="file_item_unpinned_toast">Unpinned</string>
+    <string name="drawer_editor_section_order">Sidebar section order</string>
+    <string name="drawer_section_storages">Storages</string>
+    <string name="drawer_section_standard">Standard directories</string>
+    <string name="drawer_section_bookmarks">Bookmarks</string>
+    <string name="drawer_section_menu">Apps &amp; Tools</string>
     <string name="settings_file_list_dividers_title">Show list dividers</string>
     <string name="settings_drawer_customize_title">Customize navigation drawer</string>
     <string name="settings_drawer_customize_summary">Show, hide, or configure sidebar tabs</string>

@@ -58,5 +58,83 @@ class DrawerCustomizationFragment : Fragment() {
 class DrawerEditorPreferenceFragment : PreferenceFragmentCompat() {
     override fun onCreatePreferencesFix(savedInstanceState: Bundle?, rootKey: String?) {
         addPreferencesFromResource(R.xml.drawer_editor)
+        findPreference<androidx.preference.Preference>("drawer_section_order_btn")
+            ?.setOnPreferenceClickListener {
+                showSectionOrderDialog()
+                true
+            }
+    }
+
+    private fun showSectionOrderDialog() {
+        val ctx = requireContext()
+        val defaultOrder = listOf("storages", "standard", "bookmarks", "menu")
+        val saved = me.zhanghai.android.files.settings.Settings.DRAWER_SECTION_ORDER.value
+            ?.split(',')?.map { it.trim() }?.filter { it in defaultOrder }.orEmpty()
+        val order = (saved + defaultOrder).distinct().toMutableList()
+        val labels = mapOf(
+            "storages" to getString(R.string.drawer_section_storages),
+            "standard" to getString(R.string.drawer_section_standard),
+            "bookmarks" to getString(R.string.drawer_section_bookmarks),
+            "menu" to getString(R.string.drawer_section_menu)
+        )
+        val listLayout = android.widget.LinearLayout(ctx).apply {
+            orientation = android.widget.LinearLayout.VERTICAL
+            val pad = (16 * resources.displayMetrics.density).toInt()
+            setPadding(pad, pad / 2, pad, pad / 2)
+        }
+        lateinit var rebuildRows: () -> Unit
+        rebuildRows = {
+            listLayout.removeAllViews()
+            order.forEachIndexed { idx, key ->
+                val row = android.widget.LinearLayout(ctx).apply {
+                    orientation = android.widget.LinearLayout.HORIZONTAL
+                    gravity = android.view.Gravity.CENTER_VERTICAL
+                    val vp = (8 * resources.displayMetrics.density).toInt()
+                    setPadding(0, vp, 0, vp)
+                }
+                val titleView = android.widget.TextView(ctx).apply {
+                    text = "${idx + 1}. ${labels[key] ?: key}"
+                    textSize = 15f
+                    layoutParams = android.widget.LinearLayout.LayoutParams(
+                        0, android.view.ViewGroup.LayoutParams.WRAP_CONTENT, 1f
+                    )
+                }
+                val upBtn = android.widget.Button(ctx).apply {
+                    text = "↑"
+                    isEnabled = idx > 0
+                    setOnClickListener {
+                        if (idx > 0) {
+                            java.util.Collections.swap(order, idx, idx - 1)
+                            rebuildRows()
+                        }
+                    }
+                }
+                val downBtn = android.widget.Button(ctx).apply {
+                    text = "↓"
+                    isEnabled = idx < order.lastIndex
+                    setOnClickListener {
+                        if (idx < order.lastIndex) {
+                            java.util.Collections.swap(order, idx, idx + 1)
+                            rebuildRows()
+                        }
+                    }
+                }
+                row.addView(titleView)
+                row.addView(upBtn)
+                row.addView(downBtn)
+                listLayout.addView(row)
+            }
+        }
+        rebuildRows()
+        com.google.android.material.dialog.MaterialAlertDialogBuilder(ctx)
+            .setTitle(R.string.drawer_editor_section_order)
+            .setView(listLayout)
+            .setPositiveButton(android.R.string.ok) { _, _ ->
+                me.zhanghai.android.files.settings.Settings.DRAWER_SECTION_ORDER.putValue(
+                    order.joinToString(",")
+                )
+            }
+            .setNegativeButton(android.R.string.cancel, null)
+            .show()
     }
 }
