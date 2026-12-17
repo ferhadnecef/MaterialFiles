@@ -44,9 +44,8 @@ class AboutFragment : Fragment() {
             startActivitySafe(PRIVACY_POLICY_URI.createViewIntent())
         }
 //#endif
-        binding.authorNameLayout.setOnClickListener {
-            startActivitySafe(AUTHOR_RESUME_URI.createViewIntent())
-        }
+        binding.authorNameLayout.isClickable = false
+        binding.authorNameLayout.isFocusable = false
         binding.authorGitHubLayout.setOnClickListener {
             startActivitySafe(AUTHOR_GITHUB_URI.createViewIntent())
         }
@@ -56,7 +55,6 @@ class AboutFragment : Fragment() {
         private val GITHUB_URI = Uri.parse("https://github.com/ferhadnecef/MaterialFiles")
         private val PRIVACY_POLICY_URI =
             Uri.parse("https://github.com/ferhadnecef/MaterialFiles/blob/master/PRIVACY.md")
-        private val AUTHOR_RESUME_URI = Uri.parse("https://github.com/ferhadnecef")
         private val AUTHOR_GITHUB_URI = Uri.parse("https://github.com/ferhadnecef")
     }
 }
