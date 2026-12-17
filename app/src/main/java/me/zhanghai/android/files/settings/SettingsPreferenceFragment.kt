@@ -114,15 +114,15 @@ class SettingsPreferenceFragment : PreferenceFragmentCompat() {
     }
 
     private fun onGlassThemeChanged(glassTheme: Boolean) {
-        CustomThemeHelper.sync()
+        view?.post { CustomThemeHelper.sync() }
     }
 
     private fun onGlassStyleChanged(glassStyle: String) {
-        CustomThemeHelper.sync()
+        view?.post { CustomThemeHelper.sync() }
     }
 
     private fun onGlassAlphaChanged(glassAlpha: Int) {
-        CustomThemeHelper.sync()
+        view?.post { CustomThemeHelper.sync() }
     }
 
     override fun onResume() {
