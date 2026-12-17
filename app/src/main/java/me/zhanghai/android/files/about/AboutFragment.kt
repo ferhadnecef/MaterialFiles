@@ -56,7 +56,7 @@ class AboutFragment : Fragment() {
         private val GITHUB_URI = Uri.parse("https://github.com/ferhadnecef/MaterialFiles")
         private val PRIVACY_POLICY_URI =
             Uri.parse("https://github.com/ferhadnecef/MaterialFiles/blob/master/PRIVACY.md")
-        private val AUTHOR_RESUME_URI = Uri.parse("https://resume.zhanghai.me/")
+        private val AUTHOR_RESUME_URI = Uri.parse("https://github.com/ferhadnecef")
         private val AUTHOR_GITHUB_URI = Uri.parse("https://github.com/ferhadnecef")
     }
 }
