@@ -6,5 +6,7 @@
 /local.properties
 /signing.jks
 /signing.properties
+*.jks
+*.keystore
 .DS_Store
 *.iml

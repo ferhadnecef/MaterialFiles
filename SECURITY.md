@@ -6,4 +6,4 @@ Only the latest version of this app is currently being supported with security u
 
 ## Reporting a Vulnerability
 
-Please email dreaming.in.code.zh@gmail.com to report a vulnerability.
+This is a fork (`com.ferhad.files`) of Material Files. Please report security vulnerabilities via [GitHub Security Advisories](https://github.com/ferhadnecef/MaterialFiles/security/advisories) or open an issue at https://github.com/ferhadnecef/MaterialFiles/issues.

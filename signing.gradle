@@ -7,14 +7,17 @@ android {
                 properties = new Properties()
                 properties.load(propertiesFile.newDataInputStream())
             }
-            def getString = { String propertyName, String environmentName, String fallback ->
-                return properties?.get(propertyName) ?: System.getenv(environmentName) ?: fallback
+            def getString = { String propertyName, String environmentName ->
+                return properties?.get(propertyName) ?: System.getenv(environmentName)
             }
 
-            storeFile getString('storeFile', 'STORE_FILE', 'app/debug.keystore')?.with(rootProject.&file)
-            storePassword getString('storePassword', 'STORE_PASSWORD', 'android')
-            keyAlias getString('keyAlias', 'KEY_ALIAS', 'androiddebugkey')
-            keyPassword getString('keyPassword', 'KEY_PASSWORD', 'android')
+            def sf = getString('storeFile', 'STORE_FILE')
+            if (sf) {
+                storeFile rootProject.file(sf)
+                storePassword getString('storePassword', 'STORE_PASSWORD')
+                keyAlias getString('keyAlias', 'KEY_ALIAS')
+                keyPassword getString('keyPassword', 'KEY_PASSWORD')
+            }
         }
     }
 }
