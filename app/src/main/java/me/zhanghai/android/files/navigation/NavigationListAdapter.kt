@@ -237,24 +237,6 @@ class NavigationListAdapter(
         throw UnsupportedOperationException()
     }
 
-    var isDragMode: Boolean = false
-        set(value) {
-            if (field != value) {
-                field = value
-                notifyDataSetChanged()
-            }
-        }
-
-    var onEnterDragMode: (() -> Unit)? = null
-    var onExitDragMode: (() -> Unit)? = null
-    var onStartDrag: ((RecyclerView.ViewHolder) -> Unit)? = null
-
-    fun swapItems(fromPos: Int, toPos: Int) {
-        move(fromPos, toPos)
-    }
-
-    fun getOrderedKeys(): List<String> = list.filterNotNull().map { it.stableKey }
-
     override fun onBindViewHolder(
         holder: RecyclerView.ViewHolder,
         position: Int,
