@@ -2,15 +2,21 @@ package me.zhanghai.android.files.viewer.html
 
 import android.annotation.SuppressLint
 import android.content.Intent
+import android.graphics.Color
 import android.net.Uri
+import android.os.Build
 import android.os.Bundle
 import android.view.Menu
 import android.view.MenuItem
+import android.view.WindowManager
+import android.webkit.WebChromeClient
 import android.webkit.WebViewClient
 import androidx.core.view.isVisible
+import java8.nio.file.Path
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.app.AppActivity
 import me.zhanghai.android.files.databinding.HtmlViewerActivityBinding
+import me.zhanghai.android.files.provider.linux.isLinuxPath
 import me.zhanghai.android.files.util.extraPath
 import me.zhanghai.android.files.util.startActivitySafe
 import java.util.concurrent.Executors
@@ -19,12 +25,26 @@ class HtmlViewerActivity : AppActivity() {
     private lateinit var binding: HtmlViewerActivityBinding
     private val executor = Executors.newSingleThreadExecutor()
     private var htmlUri: Uri? = null
+    private var htmlPath: Path? = null
     private var isSourceMode = false
-    private var rawSource: String? = null
+    private var sourceLoaded = false
 
     @SuppressLint("SetJavaScriptEnabled")
+    @Suppress("DEPRECATION")
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+
+        // WebView does not render reliably on translucent/blurred wallpaper windows.
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            try {
+                setTranslucent(false)
+            } catch (_: Throwable) {}
+        }
+        window?.clearFlags(WindowManager.LayoutParams.FLAG_SHOW_WALLPAPER)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            window?.clearFlags(WindowManager.LayoutParams.FLAG_BLUR_BEHIND)
+            window?.setBackgroundBlurRadius(0)
+        }
 
         binding = HtmlViewerActivityBinding.inflate(layoutInflater)
         setContentView(binding.root)
@@ -32,37 +52,51 @@ class HtmlViewerActivity : AppActivity() {
         supportActionBar?.setDisplayHomeAsUpEnabled(true)
 
         htmlUri = intent.data
-        val title = intent.extraPath?.fileName?.toString()
+        htmlPath = intent.extraPath
+        val title = htmlPath?.fileName?.toString()
             ?: htmlUri?.lastPathSegment
             ?: getString(R.string.html_viewer_title)
         supportActionBar?.title = title
 
+        binding.webView.setBackgroundColor(Color.WHITE)
         binding.webView.webViewClient = WebViewClient()
+        binding.webView.webChromeClient = WebChromeClient()
         binding.webView.settings.apply {
             javaScriptEnabled = true
             domStorageEnabled = true
             allowFileAccess = true
             allowContentAccess = true
+            allowFileAccessFromFileURLs = true
             builtInZoomControls = true
             displayZoomControls = false
         }
 
-        val uri = htmlUri ?: return
-        loadHtmlContent(uri)
+        val path = htmlPath
+        if (path != null && path.isLinuxPath) {
+            binding.webView.loadUrl(Uri.fromFile(path.toFile()).toString())
+        } else {
+            val uri = htmlUri ?: return
+            binding.webView.loadUrl(uri.toString())
+        }
     }
 
-    private fun loadHtmlContent(uri: Uri) {
+    private fun loadSourceLazily() {
+        if (sourceLoaded) return
+        sourceLoaded = true
+        val uri = htmlUri ?: return
         executor.execute {
             val content = try {
-                contentResolver.openInputStream(uri)?.bufferedReader()?.use { it.readText() } ?: ""
+                contentResolver.openInputStream(uri)?.bufferedReader()?.use { reader ->
+                    val buf = CharArray(512 * 1024)
+                    val read = reader.read(buf)
+                    if (read <= 0) "" else String(buf, 0, read)
+                } ?: ""
             } catch (_: Exception) {
                 ""
             }
-            rawSource = content
             runOnUiThread {
                 if (isFinishing || isDestroyed) return@runOnUiThread
                 binding.sourceTextView.text = content
-                binding.webView.loadDataWithBaseURL(uri.toString(), content, "text/html", "UTF-8", null)
             }
         }
     }
@@ -93,6 +127,9 @@ class HtmlViewerActivity : AppActivity() {
             }
             R.id.action_toggle_source -> {
                 isSourceMode = !isSourceMode
+                if (isSourceMode) {
+                    loadSourceLazily()
+                }
                 binding.webView.isVisible = !isSourceMode
                 binding.sourceScrollView.isVisible = isSourceMode
                 invalidateOptionsMenu()
