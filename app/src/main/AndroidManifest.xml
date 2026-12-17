@@ -364,6 +364,7 @@
             android:exported="true"
             android:label="@string/media_viewer_title"
             android:launchMode="singleTop"
+            android:supportsPictureInPicture="true"
             android:theme="@style/Theme.MaterialFiles.Immersive">
             <intent-filter tools:ignore="AppLinkUrlError">
                 <action android:name="android.intent.action.VIEW" />

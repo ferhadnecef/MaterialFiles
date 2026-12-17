@@ -1,14 +1,20 @@
 package me.zhanghai.android.files.viewer.media
 
 import android.annotation.SuppressLint
+import android.app.PendingIntent
+import android.app.PictureInPictureParams
+import android.app.RemoteAction
 import android.content.ComponentName
 import android.content.ContentResolver
 import android.content.Context
 import android.content.Intent
 import android.content.ServiceConnection
 import android.content.res.Configuration
+import android.content.pm.PackageManager
+import android.graphics.drawable.Icon
 import android.media.MediaPlayer
 import android.net.Uri
+import android.os.Build
 import android.os.Bundle
 import android.os.Handler
 import android.os.IBinder
@@ -66,6 +72,8 @@ class MediaViewerActivity : AppActivity() {
     private var userWantsVideoPlaying = false
     private var videoLastPos = 0
     private var pendingVideoSeekMs = 0
+    private var inPictureInPicture = false
+    private var lastPiPPlaying = false
     private var appVolume = 1.0f
     private var appBrightness = -1.0f
 
@@ -447,11 +455,63 @@ class MediaViewerActivity : AppActivity() {
 
     override fun onConfigurationChanged(newConfig: Configuration) {
         super.onConfigurationChanged(newConfig)
+        if (inPictureInPicture) return
         if (!isAudio && newConfig.orientation == Configuration.ORIENTATION_LANDSCAPE) {
             scheduleAutoHideIfNeeded()
         } else {
             setControlsVisible(true)
         }
+    }
+
+    override fun onUserLeaveHint() {
+        super.onUserLeaveHint()
+        if (shouldEnterPictureInPicture()) {
+            // Hide the overlay controls so only the video shows in the PiP window.
+            setControlsVisible(false)
+            enterPictureInPictureMode(PictureInPictureParams.Builder().build())
+        }
+    }
+
+    private fun shouldEnterPictureInPicture(): Boolean {
+        return Build.VERSION.SDK_INT >= Build.VERSION_CODES.O &&
+            packageManager.hasSystemFeature(PackageManager.FEATURE_PICTURE_IN_PICTURE) &&
+            !isAudio && isPrepared && userWantsVideoPlaying && !inPictureInPicture
+    }
+
+    override fun onPictureInPictureModeChanged(
+        isInPictureInPictureMode: Boolean,
+        newConfig: Configuration
+    ) {
+        super.onPictureInPictureModeChanged(isInPictureInPictureMode, newConfig)
+        inPictureInPicture = isInPictureInPictureMode
+        if (isInPictureInPictureMode) {
+            lastPiPPlaying = false
+            setControlsVisible(false)
+            updatePictureInPictureActions()
+        } else if (isPrepared && !isAudio) {
+            setControlsVisible(true)
+        }
+    }
+
+    private fun updatePictureInPictureActions() {
+        if (!inPictureInPicture) return
+        val playing = isPlayingNow()
+        if (playing == lastPiPPlaying) return
+        lastPiPPlaying = playing
+        val iconRes = if (playing) R.drawable.media_pause_24dp else R.drawable.media_play_24dp
+        val label = getString(if (playing) R.string.media_viewer_pause else R.string.media_viewer_play)
+        val action = RemoteAction(
+            Icon.createWithResource(this, iconRes),
+            label,
+            label,
+            PendingIntent.getService(
+                this, 100,
+                Intent(this, MediaPlaybackService::class.java)
+                    .setAction(MediaPlaybackService.ACTION_PLAY_PAUSE),
+                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+            )
+        )
+        setPictureInPictureParams(PictureInPictureParams.Builder().setActions(listOf(action)).build())
     }
 
     private fun buildPlaylistFromIntent() {
@@ -719,6 +779,7 @@ class MediaViewerActivity : AppActivity() {
             userWantsVideoPlaying = true
             binding.videoView.start()
             syncVideoCapsule()
+            updatePictureInPictureActions()
         }
     }
 
@@ -729,6 +790,7 @@ class MediaViewerActivity : AppActivity() {
             userWantsVideoPlaying = false
             binding.videoView.pause()
             syncVideoCapsule()
+            updatePictureInPictureActions()
         }
     }
 

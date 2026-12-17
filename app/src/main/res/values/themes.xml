@@ -113,6 +113,23 @@
         <item name="android:windowShowWallpaper">true</item>
         <item name="android:windowIsTranslucent">true</item>
         <item name="android:windowBackground">@color/glass_surface</item>
+        <!-- Dialogs must stay opaque and readable instead of inheriting the transparent
+             colorSurface used for the glass activity background. -->
+        <item name="materialAlertDialogTheme">@style/ThemeOverlay.MaterialFiles.Glass.AlertDialog</item>
+        <item name="alertDialogTheme">@style/ThemeOverlay.MaterialFiles.Glass.AlertDialog</item>
+    </style>
+
+    <style name="ThemeOverlay.MaterialFiles.Glass.AlertDialog" parent="ThemeOverlay.MaterialComponents.MaterialAlertDialog">
+        <item name="colorSurface">@color/color_surface</item>
+        <item name="colorSurfaceContainerLowest">@color/color_surface</item>
+        <item name="colorSurfaceContainerLow">@color/color_surface</item>
+        <item name="colorSurfaceContainer">@color/color_surface</item>
+        <item name="colorSurfaceContainerHigh">@color/color_surface</item>
+        <item name="colorSurfaceContainerHighest">@color/color_surface</item>
+        <item name="colorSurfaceVariant">@color/color_surface</item>
+        <item name="colorBackgroundFloating">@color/color_surface</item>
+        <item name="android:colorBackground">@color/color_surface</item>
+        <item name="android:windowBackground">@color/color_surface</item>
     </style>
 
     <style name="ThemeOverlay.MaterialFiles.Glass.Popup" parent="ThemeOverlay.MaterialFiles.ActionBarPopup">

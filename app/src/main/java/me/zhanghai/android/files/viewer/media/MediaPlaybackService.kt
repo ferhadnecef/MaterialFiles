@@ -24,7 +24,7 @@ class MediaPlaybackService : Service() {
         private const val CHANNEL_ID = "media_playback"
         private const val NOTIFICATION_ID = 4001
         private const val ACTION_PREV = "me.zhanghai.android.files.media.PREV"
-        private const val ACTION_PLAY_PAUSE = "me.zhanghai.android.files.media.PLAY_PAUSE"
+        const val ACTION_PLAY_PAUSE = "me.zhanghai.android.files.media.PLAY_PAUSE"
         private const val ACTION_NEXT = "me.zhanghai.android.files.media.NEXT"
         private const val ACTION_STOP = "me.zhanghai.android.files.media.STOP"
     }
