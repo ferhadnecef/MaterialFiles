@@ -1381,6 +1381,16 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
                 startActivitySafe(htmlIntent)
                 return
             }
+            if (!withChooser && mimeType.isImage) {
+                val imageIntent = Intent(requireContext(), ImageViewerActivity::class.java).apply {
+                    setDataAndType(path.fileProviderUri, mimeType.value)
+                    addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                    extraPath = path
+                }
+                maybeAddImageViewerActivityExtras(imageIntent, path, mimeType)
+                startActivitySafe(imageIntent)
+                return
+            }
             val intent = path.fileProviderUri.createViewIntent(mimeType)
                 .addFlags(Intent.FLAG_GRANT_WRITE_URI_PERMISSION)
                 .apply {
