@@ -8,9 +8,13 @@
 <!-- @see @androidx.preference:preference:layout/preference_widget_switch_compat -->
 <com.google.android.material.materialswitch.MaterialSwitch
     xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:id="@+id/switchWidget"
     android:layout_width="wrap_content"
     android:layout_height="wrap_content"
     android:background="@null"
     android:clickable="false"
-    android:focusable="false" />
+    android:focusable="false"
+    app:thumbTint="@color/glass_switch_thumb_tint"
+    app:trackDecorationTint="@color/glass_switch_track_stroke"
+    app:trackTint="@color/glass_switch_track_tint" />
