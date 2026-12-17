@@ -64,7 +64,7 @@ class FileListAdapter(
         set(value) {
             _sortOptions = value
             if (!isSearching) {
-                val sortedList = list.sortedWith(value.createComparator())
+                val sortedList = list.sortedWith(createPinnedFirstComparator(value))
                 super.replace(sortedList, true)
                 rebuildFilePositionMap()
             }
@@ -154,10 +154,23 @@ class FileListAdapter(
         throw UnsupportedOperationException()
     }
 
+    private fun createPinnedFirstComparator(options: FileSortOptions): Comparator<FileItem> {
+        val base = options.createComparator()
+        return Comparator { a, b ->
+            val aPinned = a.attributes.isDirectory && PinnedPathsHelper.isPinned(a.path)
+            val bPinned = b.attributes.isDirectory && PinnedPathsHelper.isPinned(b.path)
+            when {
+                aPinned && !bPinned -> -1
+                !aPinned && bPinned -> 1
+                else -> base.compare(a, b)
+            }
+        }
+    }
+
     fun replaceListAndIsSearching(list: List<FileItem>, isSearching: Boolean) {
         val clear = this.isSearching != isSearching
         this.isSearching = isSearching
-        val sortedList = if (!isSearching) list.sortedWith(sortOptions.createComparator()) else list
+        val sortedList = if (!isSearching) list.sortedWith(createPinnedFirstComparator(sortOptions)) else list
         super.replace(sortedList, clear)
         rebuildFilePositionMap()
     }
