@@ -46,7 +46,7 @@ class InstalledAppsFragment : Fragment() {
         val packageName: String,
         val versionName: String,
         val sourcePath: String,
-        val apkSize: Long,
+        val metaText: String,
         val isSystem: Boolean
     )
 
@@ -84,6 +84,8 @@ class InstalledAppsFragment : Fragment() {
         }
 
         adapter = AppsAdapter()
+        binding.recyclerView.setHasFixedSize(true)
+        binding.recyclerView.setItemViewCacheSize(24)
         binding.recyclerView.layoutManager = LinearLayoutManager(activity)
         binding.recyclerView.adapter = adapter
 
@@ -155,13 +157,6 @@ class InstalledAppsFragment : Fragment() {
         loadApps()
     }
 
-    override fun onResume() {
-        super.onResume()
-        if (allApps.isNotEmpty()) {
-            loadApps()
-        }
-    }
-
     override fun onDestroy() {
         super.onDestroy()
         executor.shutdownNow()
@@ -178,15 +173,35 @@ class InstalledAppsFragment : Fragment() {
                 @Suppress("DEPRECATION")
                 pm.getInstalledPackages(0)
             }
-            val list = packages.mapNotNull { pkgInfo ->
-                val info = pkgInfo.applicationInfo ?: return@mapNotNull null
-                val src = info.sourceDir ?: return@mapNotNull null
+
+            fun toEntry(pkgInfo: android.content.pm.PackageInfo): AppEntry? {
+                val info = pkgInfo.applicationInfo ?: return null
+                val src = info.sourceDir ?: return null
                 val label = info.loadLabel(pm).toString().ifBlank { pkgInfo.packageName }
                 val ver = pkgInfo.versionName ?: ""
                 val size = try { File(src).length() } catch (_: Exception) { 0L }
+                val sizeStr = Formatter.formatShortFileSize(ctx, size)
+                val meta = if (ver.isNotBlank()) "v$ver · $sizeStr" else sizeStr
                 val isSys = (info.flags and ApplicationInfo.FLAG_SYSTEM) != 0
-                AppEntry(label, pkgInfo.packageName, ver, src, size, isSys)
-            }.sortedBy { it.label.lowercase() }
+                return AppEntry(label, pkgInfo.packageName, ver, src, meta, isSys)
+            }
+
+            if (allApps.isEmpty() && !showSystem) {
+                val userList = packages.mapNotNull { pkgInfo ->
+                    val info = pkgInfo.applicationInfo ?: return@mapNotNull null
+                    if ((info.flags and ApplicationInfo.FLAG_SYSTEM) != 0) return@mapNotNull null
+                    toEntry(pkgInfo)
+                }.sortedBy { it.label.lowercase() }
+                activity?.runOnUiThread {
+                    if (!isAdded) return@runOnUiThread
+                    binding.progressBar.isVisible = false
+                    allApps.clear()
+                    allApps.addAll(userList)
+                    applyFilter()
+                }
+            }
+
+            val list = packages.mapNotNull { toEntry(it) }.sortedBy { it.label.lowercase() }
 
             cachedApps = list
             activity?.runOnUiThread {
@@ -274,11 +289,21 @@ class InstalledAppsFragment : Fragment() {
     }
 
     private fun copyAppsToPasteClipboard(apps: List<AppEntry>) {
+        val ctx = context?.applicationContext ?: return
         executor.execute {
             try {
+                val stageDir = File(ctx.cacheDir, "paste_apks")
+                if (stageDir.exists()) {
+                    stageDir.listFiles()?.forEach { it.delete() }
+                } else {
+                    stageDir.mkdirs()
+                }
                 val items = fileItemSetOf()
                 for (app in apps) {
-                    items.add(Paths.get(app.sourcePath).loadFileItem())
+                    val verPart = if (app.versionName.isNotBlank()) "_${sanitizeFileName(app.versionName)}" else ""
+                    val staged = File(stageDir, "${sanitizeFileName(app.label)}$verPart.apk")
+                    File(app.sourcePath).copyTo(staged, overwrite = true)
+                    items.add(Paths.get(staged.absolutePath).loadFileItem())
                 }
                 FileListViewModel.addToPasteStateGlobal(true, items)
                 activity?.runOnUiThread {
@@ -409,12 +434,7 @@ class InstalledAppsFragment : Fragment() {
             b.iconImage.load(AppIconPackageName(app.packageName))
             b.nameText.text = app.label
             b.packageText.text = app.packageName
-            val sizeStr = Formatter.formatShortFileSize(b.root.context, app.apkSize)
-            b.metaText.text = if (app.versionName.isNotBlank()) {
-                "v${app.versionName} · $sizeStr"
-            } else {
-                sizeStr
-            }
+            b.metaText.text = app.metaText
             b.systemBadgeText.isVisible = app.isSystem
             val isSelected = app.packageName in selectedPackages
             b.root.alpha = if (isSelected) 0.7f else 1.0f
