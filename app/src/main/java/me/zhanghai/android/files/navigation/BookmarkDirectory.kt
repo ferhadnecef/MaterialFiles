@@ -5,10 +5,12 @@
 
 package me.zhanghai.android.files.navigation
 
+import android.content.Context
 import android.os.Parcelable
 import java8.nio.file.Path
 import kotlinx.parcelize.Parcelize
 import kotlinx.parcelize.WriteWith
+import me.zhanghai.android.files.R
 import me.zhanghai.android.files.filelist.name
 import me.zhanghai.android.files.util.ParcelableParceler
 import me.zhanghai.android.files.util.takeIfNotEmpty
@@ -31,4 +33,11 @@ data class BookmarkDirectory internal constructor(
 
     val name: String
         get() = customName?.takeIfNotEmpty() ?: defaultName
+
+    fun getDisplayName(context: Context): String =
+        if (name == "Screenshots" || name == "Скриншоты" || name == "Ekran görüntüləri") {
+            context.getString(R.string.settings_bookmark_directory_screenshots)
+        } else {
+            name
+        }
 }

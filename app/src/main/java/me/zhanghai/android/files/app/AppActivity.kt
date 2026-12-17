@@ -19,10 +19,10 @@ abstract class AppActivity : AppCompatActivity() {
     private var isDelegateCreated = false
 
     override fun attachBaseContext(newBase: Context) {
-        val scale = Settings.FONT_SCALE.valueCompat.toFloatOrNull()
-        if (scale != null) {
+        val pct = Settings.FONT_SCALE_PCT.valueCompat.coerceIn(75, 125)
+        if (pct != 100) {
             val config = Configuration(newBase.resources.configuration)
-            config.fontScale = scale
+            config.fontScale = pct / 100f
             super.attachBaseContext(newBase.createConfigurationContext(config))
         } else {
             super.attachBaseContext(newBase)

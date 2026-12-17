@@ -260,10 +260,10 @@ object Settings {
             R.bool.pref_default_value_drawer_dividers
         )
 
-    val FONT_SCALE: SettingLiveData<String> =
-        StringSettingLiveData(
-            R.string.pref_key_font_scale,
-            R.string.pref_default_value_font_scale
+    val FONT_SCALE_PCT: SettingLiveData<Int> =
+        IntegerSettingLiveData(
+            R.string.pref_key_font_scale_pct,
+            R.integer.pref_default_value_font_scale_pct
         )
 
     val DRAWER_ITEM_ORDER: SettingLiveData<String> =

@@ -26,7 +26,7 @@ object CustomThemeHelper {
     private val activityGlassApplied = mutableMapOf<Activity, Boolean>()
     private val activityGlassStyle = mutableMapOf<Activity, String>()
     private val activityGlassAlpha = mutableMapOf<Activity, Int>()
-    private val activityFontScale = mutableMapOf<Activity, String>()
+    private val activityFontScale = mutableMapOf<Activity, Int>()
 
     fun initialize(application: Application) {
         application.registerActivityLifecycleCallbacks(object : SimpleActivityLifecycleCallbacks {
@@ -55,7 +55,7 @@ object CustomThemeHelper {
         activityGlassApplied[activity] = applyGlass
         activityGlassStyle[activity] = Settings.GLASS_STYLE.valueCompat
         activityGlassAlpha[activity] = Settings.GLASS_ALPHA.valueCompat
-        activityFontScale[activity] = Settings.FONT_SCALE.valueCompat
+        activityFontScale[activity] = Settings.FONT_SCALE_PCT.valueCompat
         if (applyGlass) {
             activity.theme.applyStyle(R.style.ThemeOverlay_MaterialFiles_Glass, true)
             GlassThemeHelper.applyWindowGlass(activity)
@@ -71,7 +71,7 @@ object CustomThemeHelper {
                     activityGlassStyle[activity] != Settings.GLASS_STYLE.valueCompat ||
                     activityGlassAlpha[activity] != Settings.GLASS_ALPHA.valueCompat
                 ))
-            val fontScaleChanged = activityFontScale[activity] != Settings.FONT_SCALE.valueCompat
+            val fontScaleChanged = activityFontScale[activity] != Settings.FONT_SCALE_PCT.valueCompat
             if (currentThemeRes != customThemeRes || glassChanged || fontScaleChanged) {
                 // Ignore ".Black" theme changes when not in night mode.
                 if (!glassChanged && !fontScaleChanged && !NightModeHelper.isInNightMode(activity as AppCompatActivity)

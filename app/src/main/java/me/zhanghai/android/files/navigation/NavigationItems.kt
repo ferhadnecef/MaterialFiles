@@ -396,7 +396,7 @@ private class BookmarkDirectoryItem(
     @DrawableRes
     override val iconRes: Int = R.drawable.directory_icon_white_24dp
 
-    override fun getTitle(context: Context): String = bookmarkDirectory.name
+    override fun getTitle(context: Context): String = bookmarkDirectory.getDisplayName(context)
 
     override fun onLongClick(listener: Listener): Boolean {
         listener.launchIntent(

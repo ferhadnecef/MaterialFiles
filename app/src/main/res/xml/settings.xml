@@ -56,14 +56,22 @@
             android:dependency="@string/pref_key_glass_theme"
             app:useSimpleSummaryProvider="true" />
 
-        <SeekBarPreference
+        <me.zhanghai.android.files.settings.GlassSliderPreference
             android:key="@string/pref_key_glass_alpha"
             android:title="@string/settings_glass_alpha_title"
             android:defaultValue="@integer/pref_default_value_glass_alpha"
-            android:min="15"
-            android:max="85"
             android:dependency="@string/pref_key_glass_theme"
-            app:showSeekBarValue="true" />
+            app:minValue="15"
+            app:maxValue="85"
+            app:stepValue="5" />
+
+        <me.zhanghai.android.files.settings.GlassSliderPreference
+            android:key="@string/pref_key_font_scale_pct"
+            android:title="@string/settings_font_scale_title"
+            android:defaultValue="@integer/pref_default_value_font_scale_pct"
+            app:minValue="75"
+            app:maxValue="125"
+            app:stepValue="5" />
 
         <SwitchPreferenceCompat
             android:key="@string/pref_key_file_list_dividers"
@@ -74,14 +82,6 @@
             android:key="@string/pref_key_drawer_dividers"
             android:title="@string/settings_drawer_dividers_title"
             android:defaultValue="@bool/pref_default_value_drawer_dividers" />
-
-        <rikka.preference.SimpleMenuPreference
-            android:key="@string/pref_key_font_scale"
-            android:title="@string/settings_font_scale_title"
-            android:defaultValue="@string/pref_default_value_font_scale"
-            android:entries="@array/settings_font_scale_entries"
-            android:entryValues="@array/pref_entry_values_font_scale"
-            app:useSimpleSummaryProvider="true" />
 
         <SwitchPreferenceCompat
             android:key="@string/pref_key_file_list_animation"

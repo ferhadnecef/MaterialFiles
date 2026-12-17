@@ -37,7 +37,7 @@ class BookmarkDirectoryListAdapter(
         // Need to remove the ripple before it's drawn onto the bitmap for dragging.
         binding.root.foregroundCompat!!.mutate().setVisible(!holder.dragState.isActive, false)
         binding.root.setOnClickListener { listener.editBookmarkDirectory(bookmarkDirectory) }
-        binding.nameText.text = bookmarkDirectory.name
+        binding.nameText.text = bookmarkDirectory.getDisplayName(binding.nameText.context)
         binding.pathText.text = bookmarkDirectory.path.toUserFriendlyString()
     }
 
