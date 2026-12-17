@@ -143,19 +143,14 @@
                 android:src="@android:drawable/ic_media_next"
                 app:tint="@android:color/white" />
 
-            <TextView
+            <ImageButton
                 android:id="@+id/repeatButton"
-                android:layout_width="wrap_content"
-                android:layout_height="36dp"
+                android:layout_width="46dp"
+                android:layout_height="46dp"
                 android:layout_marginStart="20dp"
-                android:background="?selectableItemBackground"
-                android:gravity="center"
-                android:minWidth="44dp"
-                android:paddingHorizontal="10dp"
-                android:text="1x"
-                android:textColor="@android:color/white"
-                android:textSize="13sp"
-                android:textStyle="bold" />
+                android:background="?selectableItemBackgroundBorderless"
+                android:contentDescription="@null"
+                android:src="@drawable/media_repeat_24dp" />
         </LinearLayout>
     </LinearLayout>
 </FrameLayout>

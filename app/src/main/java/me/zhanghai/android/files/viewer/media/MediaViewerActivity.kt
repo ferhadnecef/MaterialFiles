@@ -144,9 +144,9 @@ class MediaViewerActivity : AppActivity() {
 
         binding.repeatButton.setOnClickListener {
             repeatMode = when (repeatMode) {
-                RepeatMode.NO_REPEAT -> RepeatMode.REPEAT_ONE
-                RepeatMode.REPEAT_ONE -> RepeatMode.REPEAT_ALL
-                RepeatMode.REPEAT_ALL -> RepeatMode.NO_REPEAT
+                RepeatMode.NO_REPEAT -> RepeatMode.REPEAT_ALL
+                RepeatMode.REPEAT_ALL -> RepeatMode.REPEAT_ONE
+                RepeatMode.REPEAT_ONE -> RepeatMode.NO_REPEAT
             }
             updateRepeatButton()
             val msgRes = when (repeatMode) {
@@ -421,10 +421,19 @@ class MediaViewerActivity : AppActivity() {
     }
 
     private fun updateRepeatButton() {
-        binding.repeatButton.text = when (repeatMode) {
-            RepeatMode.NO_REPEAT -> "1x"
-            RepeatMode.REPEAT_ONE -> "↻1"
-            RepeatMode.REPEAT_ALL -> "↻∞"
+        when (repeatMode) {
+            RepeatMode.NO_REPEAT -> {
+                binding.repeatButton.setImageResource(R.drawable.media_repeat_24dp)
+                binding.repeatButton.setColorFilter(0x77FFFFFF)
+            }
+            RepeatMode.REPEAT_ALL -> {
+                binding.repeatButton.setImageResource(R.drawable.media_repeat_24dp)
+                binding.repeatButton.setColorFilter(0xFF4CC9F0.toInt())
+            }
+            RepeatMode.REPEAT_ONE -> {
+                binding.repeatButton.setImageResource(R.drawable.media_repeat_one_24dp)
+                binding.repeatButton.setColorFilter(0xFF4CC9F0.toInt())
+            }
         }
     }
 

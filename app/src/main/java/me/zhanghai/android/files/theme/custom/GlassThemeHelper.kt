@@ -3,10 +3,12 @@ package me.zhanghai.android.files.theme.custom
 import android.app.Activity
 import android.content.res.Configuration
 import android.graphics.Color
+import android.graphics.drawable.ColorDrawable
 import android.graphics.drawable.GradientDrawable
 import android.graphics.drawable.LayerDrawable
 import android.os.Build
 import android.view.View
+import android.view.ViewGroup
 import android.view.WindowManager
 import me.zhanghai.android.files.settings.Settings
 import me.zhanghai.android.files.util.valueCompat
@@ -68,10 +70,34 @@ object GlassThemeHelper {
             )
         )
 
-        window.setBackgroundDrawable(LayerDrawable(arrayOf(baseGradient, glowTop, glowBottom)))
+        val glassBg = LayerDrawable(arrayOf(baseGradient, glowTop, glowBottom))
+        window.setBackgroundDrawable(glassBg)
+        window.decorView.post {
+            val content = activity.findViewById<ViewGroup>(android.R.id.content)
+            clearOpaqueRootBackgrounds(content, 0)
+        }
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             window.addFlags(WindowManager.LayoutParams.FLAG_BLUR_BEHIND)
             window.setBackgroundBlurRadius(if (isLiquid) 60 else 32)
+        }
+    }
+
+    private fun clearOpaqueRootBackgrounds(view: View?, depth: Int) {
+        if (view == null || depth > 3) return
+        val bg = view.background
+        if (bg is ColorDrawable && Color.alpha(bg.color) >= 220) {
+            view.setBackgroundColor(Color.TRANSPARENT)
+        }
+        if (view is ViewGroup) {
+            for (i in 0 until view.childCount) {
+                val child = view.getChildAt(i)
+                val name = child.javaClass.simpleName
+                if (!name.contains("AppBar") && !name.contains("Toolbar") &&
+                    !name.contains("Card") && !name.contains("NavigationView")
+                ) {
+                    clearOpaqueRootBackgrounds(child, depth + 1)
+                }
+            }
         }
     }
 
