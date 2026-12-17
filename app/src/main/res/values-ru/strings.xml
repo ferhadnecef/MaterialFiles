@@ -767,7 +767,7 @@
     <string name="navigation_installed_apps">Установленные приложения</string>
     <string name="navigation_customize_drawer">Настроить панель</string>
 
-    <string name="installed_apps_title">Установленные приложения</string>
+    <string name="installed_apps_title">Приложения</string>
     <string name="installed_apps_search_hint">Поиск приложений…</string>
     <string name="installed_apps_show_system">Системные приложения</string>
     <string name="installed_apps_system_badge">Системное</string>

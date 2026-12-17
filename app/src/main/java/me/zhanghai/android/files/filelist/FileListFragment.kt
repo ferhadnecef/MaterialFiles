@@ -358,7 +358,7 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
             onSearchViewExpandedChanged(it)
         }
         viewModel.breadcrumbLiveData.observe(viewLifecycleOwner) {
-            binding.breadcrumbBar.isVisible = it.paths.size > 1
+            (binding.breadcrumbLayout.parent as? View)?.isVisible = it.paths.size > 1
             binding.breadcrumbLayout.setData(it)
         }
         viewModel.viewTypeLiveData.observe(viewLifecycleOwner) { onViewTypeChanged(it) }

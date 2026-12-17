@@ -13,7 +13,7 @@
         android:id="@+id/action_view_sort"
         android:icon="@drawable/sort_icon_control_normal_24dp"
         android:title="@string/file_list_action_view_sort"
-        app:showAsAction="always">
+        app:showAsAction="never">
         <menu>
             <group
                 android:id="@+id/group_view"

@@ -837,7 +837,7 @@
     <string name="navigation_installed_apps">Installed apps</string>
     <string name="navigation_customize_drawer">Edit sidebar</string>
 
-    <string name="installed_apps_title">Installed apps</string>
+    <string name="installed_apps_title">Apps</string>
     <string name="installed_apps_search_hint">Search apps…</string>
     <string name="installed_apps_show_system">Show system apps</string>
     <string name="installed_apps_system_badge">System</string>

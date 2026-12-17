@@ -36,6 +36,7 @@ class FileListActivity : AppActivity(), NavigationFragment.Listener {
 
         binding = FileListActivityBinding.inflate(layoutInflater)
         setContentView(binding.root)
+        me.zhanghai.android.files.theme.custom.GlassThemeHelper.applyDrawerGlass(binding.navigationFragment)
 
         if (savedInstanceState == null) {
             navigationFragment = NavigationFragment()

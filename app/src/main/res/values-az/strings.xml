@@ -81,7 +81,7 @@
     <string name="settings_export_success">Ayarlar saxlanıldı</string>
     <string name="settings_import_success">Ayarlar bərpa edildi</string>
     <string name="settings_backup_error">Xəta: %s</string>
-    <string name="installed_apps_title">Quraşdırılmış tətbiqlər</string>
+    <string name="installed_apps_title">Tətbiqlər</string>
     <string name="installed_apps_search_hint">Tətbiq axtar…</string>
     <string name="installed_apps_show_system">Sistem tətbiqləri</string>
     <string name="installed_apps_system_badge">Sistem</string>
