@@ -1,6 +1,9 @@
 package me.zhanghai.android.files.apps
 
+import android.content.BroadcastReceiver
+import android.content.Context
 import android.content.Intent
+import android.content.IntentFilter
 import android.content.pm.ApplicationInfo
 import android.content.pm.PackageManager
 import android.net.Uri
@@ -21,6 +24,7 @@ import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.widget.SearchView
+import androidx.core.content.ContextCompat
 import androidx.core.view.MenuProvider
 import androidx.core.view.isVisible
 import androidx.fragment.app.Fragment
@@ -34,6 +38,7 @@ import coil.load
 import java8.nio.file.Paths
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.coil.AppIconPackageName
+import me.zhanghai.android.files.compat.registerReceiverCompat
 import me.zhanghai.android.files.databinding.InstalledAppGridItemBinding
 import me.zhanghai.android.files.databinding.InstalledAppItemBinding
 import me.zhanghai.android.files.databinding.InstalledAppsFragmentBinding
@@ -81,6 +86,14 @@ class InstalledAppsFragment : Fragment() {
 
     private lateinit var binding: InstalledAppsFragmentBinding
     private val executor = Executors.newSingleThreadExecutor()
+    private var packageChangedReceiver: BroadcastReceiver? = null
+    private val packageChangedFilter = IntentFilter().apply {
+        addAction(Intent.ACTION_PACKAGE_ADDED)
+        addAction(Intent.ACTION_PACKAGE_REPLACED)
+        addAction(Intent.ACTION_PACKAGE_REMOVED)
+        addAction(Intent.ACTION_PACKAGE_CHANGED)
+        addDataScheme("package")
+    }
     private val allApps = mutableListOf<AppEntry>()
     private val filteredApps = mutableListOf<AppEntry>()
     private val selectedPackages = linkedSetOf<String>()
@@ -167,6 +180,23 @@ class InstalledAppsFragment : Fragment() {
             applyFilter()
         }
         loadApps()
+    }
+
+    override fun onStart() {
+        super.onStart()
+        val receiver = object : BroadcastReceiver() {
+            override fun onReceive(context: Context, intent: Intent) {
+                loadApps()
+            }
+        }
+        packageChangedReceiver = receiver
+        requireContext().registerReceiverCompat(receiver, packageChangedFilter, ContextCompat.RECEIVER_EXPORTED)
+    }
+
+    override fun onStop() {
+        super.onStop()
+        packageChangedReceiver?.let { requireContext().unregisterReceiver(it) }
+        packageChangedReceiver = null
     }
 
     override fun onDestroy() {
