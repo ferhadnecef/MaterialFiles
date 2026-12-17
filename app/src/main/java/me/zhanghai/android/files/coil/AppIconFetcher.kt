@@ -38,20 +38,38 @@ class AppIconFetcher(
         return DrawableResult(icon.toDrawable(options.context.resources), false, DataSource.DISK)
     }
 
+    private fun isWhitePixel(pixel: Int): Boolean {
+        val a = (pixel ushr 24) and 0xFF
+        if (a < 200) return false
+        val r = (pixel ushr 16) and 0xFF
+        val g = (pixel ushr 8) and 0xFF
+        val b = pixel and 0xFF
+        return r >= 230 && g >= 230 && b >= 230
+    }
+
     private fun roundBitmap(src: Bitmap): Bitmap {
         val w = src.width
         val h = src.height
         if (w <= 0 || h <= 0) return src
+        val sampleX = (w * 0.14f).toInt().coerceIn(0, w - 1)
+        val sampleY = (h * 0.14f).toInt().coerceIn(0, h - 1)
+        val hasWhiteFrame = isWhitePixel(src.getPixel(sampleX, sampleY)) &&
+            isWhitePixel(src.getPixel(w - 1 - sampleX, sampleY)) &&
+            isWhitePixel(src.getPixel(sampleX, h - 1 - sampleY)) &&
+            isWhitePixel(src.getPixel(w - 1 - sampleX, h - 1 - sampleY))
+
+        val cropPct = if (hasWhiteFrame) 0.21f else 0.15f
+        val radiusPct = if (hasWhiteFrame) 0.5f else 0.24f
+
         val out = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
         val canvas = Canvas(out)
         val paint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
         val dst = RectF(0f, 0f, w.toFloat(), h.toFloat())
-        val radius = min(w, h) * 0.24f
+        val radius = min(w, h) * radiusPct
         canvas.drawRoundRect(dst, radius, radius, paint)
         paint.xfermode = PorterDuffXfermode(PorterDuff.Mode.SRC_IN)
-        // Crop outer 16% safe-zone padding so adaptive icons don't show a white square border.
-        val padX = (w * 0.16f).toInt()
-        val padY = (h * 0.16f).toInt()
+        val padX = (w * cropPct).toInt()
+        val padY = (h * cropPct).toInt()
         val srcRect = Rect(padX, padY, (w - padX).coerceAtLeast(padX + 1), (h - padY).coerceAtLeast(padY + 1))
         canvas.drawBitmap(src, srcRect, dst, paint)
         return out
