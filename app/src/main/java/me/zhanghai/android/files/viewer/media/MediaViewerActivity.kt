@@ -60,6 +60,8 @@ class MediaViewerActivity : AppActivity() {
     private var isPrepared = false
     private var controlsVisible = true
     private var handedOffVideoToService = false
+    private var wasVideoPlaying = false
+    private var videoLastPos = 0
     private var pendingVideoSeekMs = 0
     private var appVolume = 1.0f
     private var appBrightness = -1.0f
@@ -678,17 +680,27 @@ class MediaViewerActivity : AppActivity() {
         }
     }
 
+    override fun onPause() {
+        super.onPause()
+        if (!isAudio && !isFinishing && isPrepared) {
+            wasVideoPlaying = binding.videoView.isPlaying
+            if (wasVideoPlaying) {
+                videoLastPos = binding.videoView.currentPosition
+            }
+        }
+    }
+
     override fun onStop() {
         super.onStop()
-        if (!isAudio && !isFinishing && binding.videoView.isPlaying) {
-            val pos = binding.videoView.currentPosition
+        if (!isAudio && !isFinishing && wasVideoPlaying) {
+            wasVideoPlaying = false
             binding.videoView.pause()
             mediaService?.clearExternalSession()
             handedOffVideoToService = true
             mediaService?.playPlaylist(
                 playlist.map { MediaPlaybackService.Track(it.uri, it.name, it.mime) },
                 currentIndex,
-                pos
+                videoLastPos
             )
         }
     }
