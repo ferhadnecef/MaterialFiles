@@ -18,6 +18,7 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.PopupMenu
 import android.widget.Toast
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.widget.SearchView
 import androidx.core.view.MenuProvider
@@ -45,6 +46,7 @@ import me.zhanghai.android.files.filelist.fileItemSetOf
 import me.zhanghai.android.files.util.startActivitySafe
 import java.io.File
 import java.text.SimpleDateFormat
+import java.util.ArrayDeque
 import java.util.Date
 import java.util.concurrent.Executors
 
@@ -57,7 +59,8 @@ class InstalledAppsFragment : Fragment() {
         val apkSize: Long,
         val lastUpdateTime: Long,
         val metaText: String,
-        val isSystem: Boolean
+        val isSystem: Boolean,
+        val hasSplits: Boolean
     )
 
     private enum class SortBy { NAME, SIZE, INSTALL_TIME }
@@ -81,6 +84,12 @@ class InstalledAppsFragment : Fragment() {
     private val allApps = mutableListOf<AppEntry>()
     private val filteredApps = mutableListOf<AppEntry>()
     private val selectedPackages = linkedSetOf<String>()
+    private val pendingUninstalls = ArrayDeque<String>()
+    private val uninstallLauncher = registerForActivityResult(
+        ActivityResultContracts.StartActivityForResult()
+    ) {
+        launchNextUninstall()
+    }
     private lateinit var adapter: AppsAdapter
     private var showSystem = false
     private var isGridView = false
@@ -218,7 +227,11 @@ class InstalledAppsFragment : Fragment() {
                 }
                 val meta = parts.joinToString(" · ")
                 val isSys = (info.flags and ApplicationInfo.FLAG_SYSTEM) != 0
-                return AppEntry(label, pkgInfo.packageName, ver, src, size, pkgInfo.lastUpdateTime, meta, isSys)
+                val hasSplits = !pkgInfo.splitSourceDirs.isNullOrEmpty()
+                return AppEntry(
+                    label, pkgInfo.packageName, ver, src, size, pkgInfo.lastUpdateTime, meta, isSys,
+                    hasSplits
+                )
             }
 
             if (allApps.isEmpty() && !showSystem) {
@@ -382,7 +395,7 @@ class InstalledAppsFragment : Fragment() {
             R.id.action_delete_selected -> {
                 val selected = filteredApps.filter { it.packageName in selectedPackages && !it.isSystem }
                 clearSelection()
-                selected.forEach { uninstallApp(it) }
+                uninstallApps(selected)
                 true
             }
             R.id.action_select_all -> {
@@ -441,7 +454,7 @@ class InstalledAppsFragment : Fragment() {
                 0 -> launchApp(app)
                 1 -> copyApkToDownloads(app)
                 2 -> shareApk(app)
-                3 -> uninstallApp(app)
+                3 -> uninstallApps(listOf(app))
                 4 -> openAppInfo(app)
             }
             true
@@ -506,6 +519,13 @@ class InstalledAppsFragment : Fragment() {
     }
 
     private fun copyAppsToPasteClipboard(apps: List<AppEntry>) {
+        if (apps.any { it.hasSplits }) {
+            Toast.makeText(
+                requireContext(),
+                R.string.installed_apps_split_apk_warning,
+                Toast.LENGTH_LONG
+            ).show()
+        }
         val ctx = context?.applicationContext ?: return
         executor.execute {
             try {
@@ -518,8 +538,8 @@ class InstalledAppsFragment : Fragment() {
                 val items = fileItemSetOf()
                 for (app in apps) {
                     val verPart = if (app.versionName.isNotBlank()) "_${sanitizeFileName(app.versionName)}" else ""
-                    val staged = File(stageDir, "${sanitizeFileName(app.label)}$verPart.apk")
-                    File(app.sourcePath).copyTo(staged, overwrite = true)
+                    val staged = uniqueApkFile(stageDir, "${sanitizeFileName(app.label)}$verPart")
+                    File(app.sourcePath).copyTo(staged, overwrite = false)
                     items.add(Paths.get(staged.absolutePath).loadFileItem())
                 }
                 FileListViewModel.addToPasteStateGlobal(true, items)
@@ -549,7 +569,29 @@ class InstalledAppsFragment : Fragment() {
     private fun sanitizeFileName(name: String): String =
         name.replace(Regex("[\\\\/:*?\"<>|]"), "_").trim().ifEmpty { "app" }
 
+    private fun uniqueApkFile(dir: File, baseName: String): File {
+        val first = File(dir, "$baseName.apk")
+        if (!first.exists()) return first
+        var index = 2
+        while (true) {
+            val candidate = File(dir, "${baseName}_$index.apk")
+            if (!candidate.exists()) return candidate
+            index++
+        }
+    }
+
+    private fun warnIfSplitApk(app: AppEntry) {
+        if (app.hasSplits) {
+            Toast.makeText(
+                requireContext(),
+                R.string.installed_apps_split_apk_warning,
+                Toast.LENGTH_LONG
+            ).show()
+        }
+    }
+
     private fun copyApkToDownloads(app: AppEntry) {
+        warnIfSplitApk(app)
         executor.execute {
             try {
                 @Suppress("DEPRECATION")
@@ -559,8 +601,8 @@ class InstalledAppsFragment : Fragment() {
                 )
                 if (!dlDir.exists()) dlDir.mkdirs()
                 val verPart = if (app.versionName.isNotBlank()) "_${sanitizeFileName(app.versionName)}" else ""
-                val dest = File(dlDir, "${sanitizeFileName(app.label)}$verPart.apk")
-                File(app.sourcePath).copyTo(dest, overwrite = true)
+                val dest = uniqueApkFile(dlDir, "${sanitizeFileName(app.label)}$verPart")
+                File(app.sourcePath).copyTo(dest, overwrite = false)
                 activity?.runOnUiThread {
                     if (isAdded) {
                         Toast.makeText(
@@ -585,14 +627,15 @@ class InstalledAppsFragment : Fragment() {
     }
 
     private fun shareApk(app: AppEntry) {
+        warnIfSplitApk(app)
         val ctx = requireContext().applicationContext
         executor.execute {
             try {
                 val cacheDir = File(ctx.cacheDir, "shared_apks")
                 if (!cacheDir.exists()) cacheDir.mkdirs()
                 val verPart = if (app.versionName.isNotBlank()) "_${sanitizeFileName(app.versionName)}" else ""
-                val cached = File(cacheDir, "${sanitizeFileName(app.label)}$verPart.apk")
-                File(app.sourcePath).copyTo(cached, overwrite = true)
+                val cached = uniqueApkFile(cacheDir, "${sanitizeFileName(app.label)}$verPart")
+                File(app.sourcePath).copyTo(cached, overwrite = false)
                 val uri = Paths.get(cached.absolutePath).fileProviderUri
                 val sendIntent = Intent(Intent.ACTION_SEND).apply {
                     type = "application/vnd.android.package-archive"
@@ -618,9 +661,23 @@ class InstalledAppsFragment : Fragment() {
         }
     }
 
-    private fun uninstallApp(app: AppEntry) {
-        val intent = Intent(Intent.ACTION_DELETE, Uri.parse("package:${app.packageName}"))
-        startActivitySafe(intent)
+    private fun uninstallApps(apps: List<AppEntry>) {
+        pendingUninstalls.clear()
+        for (app in apps) {
+            pendingUninstalls.add(app.packageName)
+        }
+        launchNextUninstall()
+    }
+
+    private fun launchNextUninstall() {
+        val packageName = pendingUninstalls.poll()
+        if (packageName == null) {
+            // All requested uninstalls have been handled; rescan so the list reflects the result.
+            loadApps()
+            return
+        }
+        val intent = Intent(Intent.ACTION_DELETE, Uri.parse("package:$packageName"))
+        uninstallLauncher.launch(intent)
     }
 
     private fun openAppInfo(app: AppEntry) {

@@ -1,6 +1,5 @@
 package me.zhanghai.android.files.viewer.html
 
-import android.annotation.SuppressLint
 import android.content.Intent
 import android.graphics.Color
 import android.net.Uri
@@ -29,7 +28,6 @@ class HtmlViewerActivity : AppActivity() {
     private var isSourceMode = false
     private var sourceLoaded = false
 
-    @SuppressLint("SetJavaScriptEnabled")
     @Suppress("DEPRECATION")
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -62,43 +60,76 @@ class HtmlViewerActivity : AppActivity() {
         binding.webView.webViewClient = WebViewClient()
         binding.webView.webChromeClient = WebChromeClient()
         binding.webView.settings.apply {
-            javaScriptEnabled = true
-            domStorageEnabled = true
-            allowFileAccess = true
+            // Local HTML is rendered from an isolated source without scripting or file access, so
+            // a page cannot read or exfiltrate other files.
+            javaScriptEnabled = false
+            domStorageEnabled = false
+            allowFileAccess = false
             allowContentAccess = true
-            allowFileAccessFromFileURLs = true
+            allowFileAccessFromFileURLs = false
+            allowUniversalAccessFromFileURLs = false
             builtInZoomControls = true
             displayZoomControls = false
         }
 
-        val path = htmlPath
-        if (path != null && path.isLinuxPath) {
-            binding.webView.loadUrl(Uri.fromFile(path.toFile()).toString())
-        } else {
-            val uri = htmlUri ?: return
-            binding.webView.loadUrl(uri.toString())
+        // Prefer the granted content:// URI over a raw file:// path; fall back to the path only
+        // when no data URI was provided.
+        val uri = htmlUri ?: htmlPath?.takeIf { it.isLinuxPath }?.toFile()?.let { Uri.fromFile(it) }
+        if (uri == null) {
+            return
         }
+        binding.webView.loadUrl(uri.toString())
     }
 
     private fun loadSourceLazily() {
         if (sourceLoaded) return
         sourceLoaded = true
-        val uri = htmlUri ?: return
+        if (htmlUri == null && htmlPath == null) return
         executor.execute {
-            val content = try {
-                contentResolver.openInputStream(uri)?.bufferedReader()?.use { reader ->
-                    val buf = CharArray(512 * 1024)
-                    val read = reader.read(buf)
-                    if (read <= 0) "" else String(buf, 0, read)
-                } ?: ""
-            } catch (_: Exception) {
-                ""
-            }
+            val content = readHtmlSource()
             runOnUiThread {
                 if (isFinishing || isDestroyed) return@runOnUiThread
                 binding.sourceTextView.text = content
             }
         }
+    }
+
+    private fun readHtmlSource(): String {
+        val input = try {
+            val uri = htmlUri
+            if (uri != null) {
+                contentResolver.openInputStream(uri)
+            } else {
+                htmlPath?.takeIf { it.isLinuxPath }?.toFile()?.inputStream()
+            }
+        } catch (_: Exception) {
+            null
+        } ?: return ""
+        return input.use { stream ->
+            val reader = stream.bufferedReader(Charsets.UTF_8)
+            val out = StringBuilder()
+            val buffer = CharArray(64 * 1024)
+            var total = 0
+            var truncated = false
+            while (true) {
+                val read = reader.read(buffer)
+                if (read < 0) break
+                if (total + read > MAX_HTML_SOURCE_SIZE) {
+                    out.append(buffer, 0, MAX_HTML_SOURCE_SIZE - total)
+                    truncated = true
+                    break
+                }
+                out.append(buffer, 0, read)
+                total += read
+            }
+            val content = out.toString()
+            if (truncated) "$content\n\n[source truncated]" else content
+        }
+    }
+
+    companion object {
+        // Source view size cap, in chars, to bound memory usage when inspecting a file.
+        private const val MAX_HTML_SOURCE_SIZE = 5 * 1024 * 1024
     }
 
     override fun onDestroy() {

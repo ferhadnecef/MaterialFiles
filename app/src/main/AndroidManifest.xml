@@ -46,11 +46,16 @@
       ~ resizable.
       ~ TODO: Remove this attribute once Samsung respects the default value for it.
       -->
+    <!--
+      ~ Auto backup is disabled because settings contain credentials (FTP/SMB/SFTP passwords) that
+      ~ must not be synced to the cloud or transferred to another device without explicit user
+      ~ action. Non-secret settings remain available via the in-app "Export/Import settings"
+      ~ feature, which excludes secrets.
+      -->
     <application
-        android:allowBackup="true"
+        android:allowBackup="false"
         android:banner="@drawable/banner"
         android:enableOnBackInvokedCallback="true"
-        android:fullBackupContent="true"
         android:icon="@mipmap/launcher_icon"
         android:label="@string/app_name"
         android:networkSecurityConfig="@xml/netework_security_config"
@@ -358,6 +363,7 @@
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout"
             android:exported="true"
             android:label="@string/media_viewer_title"
+            android:launchMode="singleTop"
             android:theme="@style/Theme.MaterialFiles.Immersive">
             <intent-filter tools:ignore="AppLinkUrlError">
                 <action android:name="android.intent.action.VIEW" />

@@ -625,6 +625,7 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
     private fun onCurrentPathChanged(path: Path) {
         updateOverlayToolbar()
         updateBottomToolbar()
+        (activity as? FileListActivity)?.notifyFragmentPathChanged(this, path)
     }
 
     private fun onSearchViewExpandedChanged(expanded: Boolean) {

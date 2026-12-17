@@ -4,6 +4,7 @@ import android.app.Activity
 import android.content.res.Configuration
 import android.graphics.Color
 import android.graphics.drawable.ColorDrawable
+import android.graphics.drawable.Drawable
 import android.graphics.drawable.GradientDrawable
 import android.graphics.drawable.LayerDrawable
 import android.os.Build
@@ -103,6 +104,11 @@ object GlassThemeHelper {
         view.setBackgroundColor(bgColor)
     }
 
+    private var itemBgState: Drawable.ConstantState? = null
+    private var itemBgDark: Boolean = false
+    private var itemBgAlpha: Int = -1
+    private var itemBgDensity: Float = -1f
+
     fun applyItemGlass(view: View) {
         if (!isGlassEnabled() || !isLiquidStyle()) return
         val ctx = view.context
@@ -110,18 +116,29 @@ object GlassThemeHelper {
         val isDark = (ctx.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) ==
             Configuration.UI_MODE_NIGHT_YES
         val alphaPct = Settings.GLASS_ALPHA.valueCompat.coerceIn(15, 85)
-        val baseAlpha = (140 + alphaPct).coerceIn(155, 228)
-        val topCol = if (isDark) Color.argb(baseAlpha, 30, 31, 36)
-        else Color.argb(baseAlpha, 255, 255, 255)
-        val botCol = if (isDark) Color.argb(baseAlpha, 22, 23, 27)
-        else Color.argb(baseAlpha, 242, 245, 250)
-        val strokeCol = if (isDark) Color.argb(34, 255, 255, 255)
-        else Color.argb(90, 255, 255, 255)
+        if (itemBgState == null || itemBgDark != isDark || itemBgAlpha != alphaPct ||
+            itemBgDensity != d
+        ) {
+            val baseAlpha = (140 + alphaPct).coerceIn(155, 228)
+            val topCol = if (isDark) Color.argb(baseAlpha, 30, 31, 36)
+            else Color.argb(baseAlpha, 255, 255, 255)
+            val botCol = if (isDark) Color.argb(baseAlpha, 22, 23, 27)
+            else Color.argb(baseAlpha, 242, 245, 250)
+            val strokeCol = if (isDark) Color.argb(34, 255, 255, 255)
+            else Color.argb(90, 255, 255, 255)
 
-        val bg = GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, intArrayOf(topCol, botCol)).apply {
-            cornerRadius = 16f * d
-            setStroke((1f * d).toInt().coerceAtLeast(1), strokeCol)
+            itemBgState = GradientDrawable(
+                GradientDrawable.Orientation.TOP_BOTTOM, intArrayOf(topCol, botCol)
+            ).apply {
+                cornerRadius = 16f * d
+                setStroke((1f * d).toInt().coerceAtLeast(1), strokeCol)
+            }.constantState
+            itemBgDark = isDark
+            itemBgAlpha = alphaPct
+            itemBgDensity = d
         }
-        view.background = bg
+        // A Drawable can only be attached to one view, so allocate a fresh instance per view from
+        // the cached ConstantState instead of re-building the gradient every bind.
+        view.background = itemBgState!!.newDrawable()
     }
 }

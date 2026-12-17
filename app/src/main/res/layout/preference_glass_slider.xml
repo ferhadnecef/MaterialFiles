@@ -25,10 +25,11 @@
 
         <TextView
             android:id="@+id/minusButton"
-            android:layout_width="32dp"
-            android:layout_height="32dp"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
             android:background="@drawable/glass_slider_btn_bg"
             android:clickable="true"
+            android:contentDescription="@string/glass_slider_decrease"
             android:focusable="true"
             android:gravity="center"
             android:text="−"
@@ -48,10 +49,11 @@
 
         <TextView
             android:id="@+id/plusButton"
-            android:layout_width="32dp"
-            android:layout_height="32dp"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
             android:background="@drawable/glass_slider_btn_bg"
             android:clickable="true"
+            android:contentDescription="@string/glass_slider_increase"
             android:focusable="true"
             android:gravity="center"
             android:text="+"

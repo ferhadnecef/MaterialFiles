@@ -2,6 +2,7 @@ package me.zhanghai.android.files.viewer.media
 
 import android.annotation.SuppressLint
 import android.content.ComponentName
+import android.content.ContentResolver
 import android.content.Context
 import android.content.Intent
 import android.content.ServiceConnection
@@ -414,7 +415,18 @@ class MediaViewerActivity : AppActivity() {
 
         updateRepeatButton()
         playItemAt(currentIndex)
-        handler.post(progressUpdater)
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        buildPlaylistFromIntent()
+        if (playlist.isEmpty()) {
+            Toast.makeText(this, R.string.media_viewer_error, Toast.LENGTH_SHORT).show()
+            finish()
+            return
+        }
+        playItemAt(currentIndex)
     }
 
     override fun onConfigurationChanged(newConfig: Configuration) {
@@ -436,18 +448,39 @@ class MediaViewerActivity : AppActivity() {
         if (!uris.isNullOrEmpty() && names != null && mimes != null &&
             uris.size == names.size && uris.size == mimes.size
         ) {
-            playlist = uris.indices.map { i -> PlaylistItem(uris[i], names[i], mimes[i]) }
-            currentIndex = idx.coerceIn(0, playlist.lastIndex)
-            return
+            val items = ArrayList<PlaylistItem>(uris.size)
+            for (i in uris.indices) {
+                val uri = uris[i]
+                if (!isSupportedMediaUri(uri)) continue
+                items.add(PlaylistItem(uri, names[i], mimes[i]))
+            }
+            if (items.isNotEmpty()) {
+                playlist = items
+                currentIndex = idx.coerceIn(0, playlist.lastIndex)
+                return
+            }
         }
 
-        val singleUri = intent.data ?: return
+        val singleUri = intent.data
+        if (singleUri == null || !isSupportedMediaUri(singleUri)) {
+            playlist = emptyList()
+            currentIndex = 0
+            return
+        }
         val mime = intent.type ?: "*/*"
         val name = intent.extraPath?.fileName?.toString()
             ?: singleUri.lastPathSegment
             ?: getString(R.string.media_viewer_title)
         playlist = listOf(PlaylistItem(singleUri, name, mime))
         currentIndex = 0
+    }
+
+    private fun isSupportedMediaUri(uri: Uri?): Boolean {
+        val scheme = uri?.scheme ?: return false
+        return scheme == ContentResolver.SCHEME_CONTENT ||
+            scheme == ContentResolver.SCHEME_FILE ||
+            scheme == "http" ||
+            scheme == "https"
     }
 
     private fun playItemAt(index: Int) {
@@ -687,6 +720,8 @@ class MediaViewerActivity : AppActivity() {
 
     override fun onStart() {
         super.onStart()
+        handler.removeCallbacks(progressUpdater)
+        handler.post(progressUpdater)
         if (!isAudio && handedOffVideoToService) {
             handedOffVideoToService = false
             val s = mediaService
@@ -711,6 +746,7 @@ class MediaViewerActivity : AppActivity() {
 
     override fun onStop() {
         super.onStop()
+        handler.removeCallbacks(progressUpdater)
         if (!isAudio && !isFinishing && userWantsVideoPlaying) {
             binding.videoView.pause()
             mediaService?.clearExternalSession()

@@ -214,8 +214,9 @@ class MediaPlaybackService : Service() {
     private fun onTrackCompleted() {
         when (repeatMode) {
             RepeatMode.NO_REPEAT -> {
-                listener?.onPlaybackStateChanged(false)
-                updateNotificationAndSession()
+                // Playback is done: release the player and remove the foreground service and its
+                // persistent notification instead of leaving them behind.
+                stopPlaybackAndService()
             }
             RepeatMode.REPEAT_ONE -> {
                 seekTo(0)
@@ -360,7 +361,23 @@ class MediaPlaybackService : Service() {
         val openIntent = Intent(this, MediaViewerActivity::class.java).apply {
             flags = Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP
             data = track.uri
+            type = track.mime
             putExtra(MediaViewerActivity.EXTRA_FROM_NOTIFICATION, true)
+            if (playlist.isNotEmpty()) {
+                putParcelableArrayListExtra(
+                    MediaViewerActivity.EXTRA_PLAYLIST_URIS,
+                    ArrayList(playlist.map { it.uri })
+                )
+                putStringArrayListExtra(
+                    MediaViewerActivity.EXTRA_PLAYLIST_NAMES,
+                    ArrayList(playlist.map { it.name })
+                )
+                putStringArrayListExtra(
+                    MediaViewerActivity.EXTRA_PLAYLIST_MIMES,
+                    ArrayList(playlist.map { it.mime })
+                )
+                putExtra(MediaViewerActivity.EXTRA_PLAYLIST_INDEX, currentIndex)
+            }
         }
         val contentPi = PendingIntent.getActivity(
             this, 0, openIntent,

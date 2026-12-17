@@ -47,9 +47,9 @@ abstract class AppActivity : AppCompatActivity() {
 
     override fun onPostCreate(savedInstanceState: Bundle?) {
         super.onPostCreate(savedInstanceState)
-        if (me.zhanghai.android.files.theme.custom.GlassThemeHelper.isGlassEnabled()) {
-            me.zhanghai.android.files.theme.custom.GlassThemeHelper.applyWindowGlass(this)
-        }
+        // Glass is applied once, with immersive/translucent exclusions, by CustomThemeHelper.apply()
+        // during onCreate. Re-applying here would double-apply it and also leak it onto full-screen
+        // or translucent activities.
     }
 
     override fun onSupportNavigateUp(): Boolean {

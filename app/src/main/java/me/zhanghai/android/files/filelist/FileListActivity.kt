@@ -139,7 +139,7 @@ class FileListActivity : AppActivity(), NavigationFragment.Listener {
         if (currentFrag != null && currentFrag.onKeyShortcut(keyCode, event)) {
             return true
         }
-        return super.onKeyUp(keyCode, event)
+        return super.onKeyShortcut(keyCode, event)
     }
 
     private inner class TabsPagerAdapter : FragmentStateAdapter(this) {
