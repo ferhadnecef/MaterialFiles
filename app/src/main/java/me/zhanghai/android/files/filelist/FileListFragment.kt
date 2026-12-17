@@ -1289,10 +1289,44 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
             val mime = mimeType.value.lowercase()
             val ext = path.fileName?.toString()?.substringAfterLast('.', "")?.lowercase() ?: ""
             if (!withChooser && (mime.startsWith("video/") || mime.startsWith("audio/"))) {
+                val isAudio = mime.startsWith("audio/")
+                val prefix = if (isAudio) "audio/" else "video/"
+                val mediaFiles = mutableListOf<FileItem>()
+                for (i in 0 until adapter.itemCount) {
+                    val item = adapter.getItem(i)
+                    if (!item.attributes.isDirectory && !item.path.isArchivePath &&
+                        item.mimeType.value.lowercase().startsWith(prefix)
+                    ) {
+                        mediaFiles.add(item)
+                    }
+                }
+                var curIdx = mediaFiles.indexOfFirst { it.path == path }.coerceAtLeast(0)
+                val sliced = if (mediaFiles.size > 200) {
+                    val start = (curIdx - 100).coerceAtLeast(0)
+                    val end = (start + 200).coerceAtMost(mediaFiles.size)
+                    curIdx -= start
+                    mediaFiles.subList(start, end)
+                } else {
+                    mediaFiles
+                }
+                val uris = ArrayList<Uri>(sliced.size)
+                val names = ArrayList<String>(sliced.size)
+                val mimes = ArrayList<String>(sliced.size)
+                for (mf in sliced) {
+                    uris.add(mf.path.fileProviderUri)
+                    names.add(mf.name)
+                    mimes.add(mf.mimeType.value)
+                }
                 val mediaIntent = Intent(requireContext(), MediaViewerActivity::class.java).apply {
                     setDataAndType(path.fileProviderUri, mimeType.value)
                     addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
                     extraPath = path
+                    if (uris.isNotEmpty()) {
+                        putParcelableArrayListExtra(MediaViewerActivity.EXTRA_PLAYLIST_URIS, uris)
+                        putStringArrayListExtra(MediaViewerActivity.EXTRA_PLAYLIST_NAMES, names)
+                        putStringArrayListExtra(MediaViewerActivity.EXTRA_PLAYLIST_MIMES, mimes)
+                        putExtra(MediaViewerActivity.EXTRA_PLAYLIST_INDEX, curIdx)
+                    }
                 }
                 startActivitySafe(mediaIntent)
                 return

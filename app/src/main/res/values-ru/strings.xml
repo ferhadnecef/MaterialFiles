@@ -785,6 +785,11 @@
     <string name="media_viewer_title">Медиапросмотрщик</string>
     <string name="media_viewer_open_external">Открыть с помощью…</string>
     <string name="media_viewer_error">Не удалось воспроизвести файл</string>
+    <string name="media_viewer_seek_forward">+10 сек</string>
+    <string name="media_viewer_seek_backward">-10 сек</string>
+    <string name="media_viewer_repeat_none">Без повтора</string>
+    <string name="media_viewer_repeat_one">Повтор одного</string>
+    <string name="media_viewer_repeat_all">Повтор всех</string>
 
     <string name="html_viewer_title">Просмотр HTML</string>
     <string name="html_viewer_mode_source">Исходный код</string>

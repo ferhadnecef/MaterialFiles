@@ -1,15 +1,23 @@
 package me.zhanghai.android.files.viewer.media
 
+import android.annotation.SuppressLint
 import android.content.Intent
+import android.content.res.Configuration
+import android.media.AudioAttributes
 import android.media.MediaPlayer
 import android.net.Uri
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
+import android.view.GestureDetector
 import android.view.Menu
 import android.view.MenuItem
+import android.view.MotionEvent
 import android.widget.SeekBar
 import android.widget.Toast
+import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.WindowInsetsControllerCompat
 import androidx.core.view.isVisible
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.app.AppActivity
@@ -19,19 +27,45 @@ import me.zhanghai.android.files.util.startActivitySafe
 import java.util.Locale
 
 class MediaViewerActivity : AppActivity() {
+    companion object {
+        const val EXTRA_PLAYLIST_URIS = "extra_playlist_uris"
+        const val EXTRA_PLAYLIST_NAMES = "extra_playlist_names"
+        const val EXTRA_PLAYLIST_MIMES = "extra_playlist_mimes"
+        const val EXTRA_PLAYLIST_INDEX = "extra_playlist_index"
+    }
+
+    private enum class RepeatMode { NO_REPEAT, REPEAT_ONE, REPEAT_ALL }
+
+    private data class PlaylistItem(val uri: Uri, val name: String, val mime: String)
+
     private lateinit var binding: MediaViewerActivityBinding
     private val handler = Handler(Looper.getMainLooper())
-    private var mediaUri: Uri? = null
-    private var mediaMime: String? = null
+
+    private var playlist: List<PlaylistItem> = emptyList()
+    private var currentIndex = 0
+    private var repeatMode = RepeatMode.NO_REPEAT
+
+    private var audioPlayer: MediaPlayer? = null
     private var isAudio = false
     private var isUserSeeking = false
     private var isPrepared = false
+    private var controlsVisible = true
+
+    private val hideControlsRunnable = Runnable {
+        if (controlsVisible && !isAudio && isLandscape()) {
+            setControlsVisible(false)
+        }
+    }
+
+    private val hideSeekOverlayRunnable = Runnable {
+        binding.seekOverlayText.isVisible = false
+    }
 
     private val progressUpdater = object : Runnable {
         override fun run() {
             if (isPrepared && !isUserSeeking) {
-                val pos = binding.videoView.currentPosition
-                val dur = binding.videoView.duration.coerceAtLeast(0)
+                val pos = currentPos()
+                val dur = currentDur()
                 if (dur > 0) {
                     binding.seekBar.max = dur
                     binding.seekBar.progress = pos
@@ -44,6 +78,7 @@ class MediaViewerActivity : AppActivity() {
         }
     }
 
+    @SuppressLint("ClickableViewAccessibility")
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
@@ -52,49 +87,74 @@ class MediaViewerActivity : AppActivity() {
         setSupportActionBar(binding.toolbar)
         supportActionBar?.setDisplayHomeAsUpEnabled(true)
 
-        mediaUri = intent.data
-        mediaMime = intent.type
-        val title = intent.extraPath?.fileName?.toString()
-            ?: mediaUri?.lastPathSegment
-            ?: getString(R.string.media_viewer_title)
-        supportActionBar?.title = title
-        binding.audioTitleText.text = title
-
-        isAudio = mediaMime?.startsWith("audio/") == true
-        binding.audioPlaceholder.isVisible = isAudio
-        binding.videoView.isVisible = !isAudio
-
-        if (mediaUri == null) {
+        buildPlaylistFromIntent()
+        if (playlist.isEmpty()) {
             Toast.makeText(this, R.string.media_viewer_error, Toast.LENGTH_SHORT).show()
             finish()
             return
         }
 
-        binding.videoView.setOnPreparedListener { mp: MediaPlayer ->
-            isPrepared = true
-            val dur = mp.duration.coerceAtLeast(0)
-            binding.seekBar.max = dur
-            binding.durationText.text = formatTime(dur)
-            binding.videoView.start()
-            updatePlayPauseIcon()
-        }
-        binding.videoView.setOnCompletionListener {
-            updatePlayPauseIcon()
-        }
-        binding.videoView.setOnErrorListener { _, _, _ ->
-            Toast.makeText(this, R.string.media_viewer_error, Toast.LENGTH_LONG).show()
+        val gestureDetector = GestureDetector(this, object : GestureDetector.SimpleOnGestureListener() {
+            override fun onSingleTapConfirmed(e: MotionEvent): Boolean {
+                if (!isAudio) {
+                    setControlsVisible(!controlsVisible)
+                }
+                return true
+            }
+
+            override fun onDoubleTap(e: MotionEvent): Boolean {
+                if (!isPrepared) return true
+                val forward = e.x > binding.rootContainer.width / 2f
+                seekBy(if (forward) 10_000 else -10_000)
+                return true
+            }
+        })
+
+        binding.rootContainer.setOnTouchListener { _, event ->
+            gestureDetector.onTouchEvent(event)
             true
         }
-        binding.videoView.setVideoURI(mediaUri)
 
         binding.playPauseButton.setOnClickListener {
             if (!isPrepared) return@setOnClickListener
-            if (binding.videoView.isPlaying) {
-                binding.videoView.pause()
+            if (isPlayingNow()) {
+                pausePlayback()
             } else {
-                binding.videoView.start()
+                startPlayback()
             }
             updatePlayPauseIcon()
+            scheduleAutoHideIfNeeded()
+        }
+
+        binding.prevButton.setOnClickListener {
+            if (playlist.size > 1) {
+                val prev = if (currentIndex > 0) currentIndex - 1 else playlist.lastIndex
+                playItemAt(prev)
+            } else if (isPrepared) {
+                seekToPos(0)
+            }
+        }
+
+        binding.nextButton.setOnClickListener {
+            if (playlist.size > 1) {
+                val next = (currentIndex + 1) % playlist.size
+                playItemAt(next)
+            }
+        }
+
+        binding.repeatButton.setOnClickListener {
+            repeatMode = when (repeatMode) {
+                RepeatMode.NO_REPEAT -> RepeatMode.REPEAT_ONE
+                RepeatMode.REPEAT_ONE -> RepeatMode.REPEAT_ALL
+                RepeatMode.REPEAT_ALL -> RepeatMode.NO_REPEAT
+            }
+            updateRepeatButton()
+            val msgRes = when (repeatMode) {
+                RepeatMode.NO_REPEAT -> R.string.media_viewer_repeat_none
+                RepeatMode.REPEAT_ONE -> R.string.media_viewer_repeat_one
+                RepeatMode.REPEAT_ALL -> R.string.media_viewer_repeat_all
+            }
+            Toast.makeText(this, msgRes, Toast.LENGTH_SHORT).show()
         }
 
         binding.seekBar.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
@@ -106,30 +166,280 @@ class MediaViewerActivity : AppActivity() {
 
             override fun onStartTrackingTouch(seekBar: SeekBar?) {
                 isUserSeeking = true
+                handler.removeCallbacks(hideControlsRunnable)
             }
 
             override fun onStopTrackingTouch(seekBar: SeekBar?) {
                 isUserSeeking = false
                 if (isPrepared) {
-                    binding.videoView.seekTo(seekBar?.progress ?: 0)
+                    seekToPos(seekBar?.progress ?: 0)
                 }
+                scheduleAutoHideIfNeeded()
             }
         })
 
+        updateRepeatButton()
+        playItemAt(currentIndex)
         handler.post(progressUpdater)
+    }
+
+    override fun onConfigurationChanged(newConfig: Configuration) {
+        super.onConfigurationChanged(newConfig)
+        if (!isAudio && newConfig.orientation == Configuration.ORIENTATION_LANDSCAPE) {
+            scheduleAutoHideIfNeeded()
+        } else {
+            setControlsVisible(true)
+        }
+    }
+
+    private fun buildPlaylistFromIntent() {
+        @Suppress("DEPRECATION")
+        val uris = intent.getParcelableArrayListExtra<Uri>(EXTRA_PLAYLIST_URIS)
+        val names = intent.getStringArrayListExtra(EXTRA_PLAYLIST_NAMES)
+        val mimes = intent.getStringArrayListExtra(EXTRA_PLAYLIST_MIMES)
+        val idx = intent.getIntExtra(EXTRA_PLAYLIST_INDEX, 0)
+
+        if (!uris.isNullOrEmpty() && names != null && mimes != null &&
+            uris.size == names.size && uris.size == mimes.size
+        ) {
+            playlist = uris.indices.map { i -> PlaylistItem(uris[i], names[i], mimes[i]) }
+            currentIndex = idx.coerceIn(0, playlist.lastIndex)
+            return
+        }
+
+        val singleUri = intent.data ?: return
+        val mime = intent.type ?: "*/*"
+        val name = intent.extraPath?.fileName?.toString()
+            ?: singleUri.lastPathSegment
+            ?: getString(R.string.media_viewer_title)
+        playlist = listOf(PlaylistItem(singleUri, name, mime))
+        currentIndex = 0
+    }
+
+    private fun playItemAt(index: Int) {
+        currentIndex = index.coerceIn(0, playlist.lastIndex)
+        val item = playlist[currentIndex]
+        isPrepared = false
+        isAudio = item.mime.startsWith("audio/")
+
+        supportActionBar?.title = item.name
+        binding.audioTitleText.text = item.name
+        binding.audioPlaceholder.isVisible = isAudio
+        binding.videoView.isVisible = !isAudio
+        binding.seekBar.progress = 0
+        binding.positionText.text = "00:00"
+        binding.durationText.text = "00:00"
+
+        releaseAudioPlayer()
+        binding.videoView.stopPlayback()
+
+        if (isAudio) {
+            setControlsVisible(true)
+            startAudioPlayback(item.uri)
+        } else {
+            startVideoPlayback(item.uri)
+            scheduleAutoHideIfNeeded()
+        }
+    }
+
+    private fun startAudioPlayback(uri: Uri) {
+        try {
+            val mp = MediaPlayer().apply {
+                setAudioAttributes(
+                    AudioAttributes.Builder()
+                        .setUsage(AudioAttributes.USAGE_MEDIA)
+                        .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC)
+                        .build()
+                )
+                setDataSource(this@MediaViewerActivity, uri)
+                setOnPreparedListener { player ->
+                    isPrepared = true
+                    val dur = player.duration.coerceAtLeast(0)
+                    binding.seekBar.max = dur
+                    binding.durationText.text = formatTime(dur)
+                    player.start()
+                    updatePlayPauseIcon()
+                }
+                setOnCompletionListener { onMediaCompleted() }
+                setOnErrorListener { _, _, _ ->
+                    Toast.makeText(this@MediaViewerActivity, R.string.media_viewer_error, Toast.LENGTH_LONG).show()
+                    true
+                }
+                prepareAsync()
+            }
+            audioPlayer = mp
+        } catch (_: Exception) {
+            Toast.makeText(this, R.string.media_viewer_error, Toast.LENGTH_LONG).show()
+        }
+    }
+
+    private fun startVideoPlayback(uri: Uri) {
+        binding.videoView.setOnPreparedListener { mp ->
+            isPrepared = true
+            val dur = mp.duration.coerceAtLeast(0)
+            binding.seekBar.max = dur
+            binding.durationText.text = formatTime(dur)
+            binding.videoView.start()
+            updatePlayPauseIcon()
+        }
+        binding.videoView.setOnCompletionListener { onMediaCompleted() }
+        binding.videoView.setOnErrorListener { _, _, _ ->
+            Toast.makeText(this, R.string.media_viewer_error, Toast.LENGTH_LONG).show()
+            true
+        }
+        binding.videoView.setVideoURI(uri)
+    }
+
+    private fun onMediaCompleted() {
+        when (repeatMode) {
+            RepeatMode.NO_REPEAT -> {
+                updatePlayPauseIcon()
+                setControlsVisible(true)
+            }
+            RepeatMode.REPEAT_ONE -> {
+                seekToPos(0)
+                startPlayback()
+                updatePlayPauseIcon()
+            }
+            RepeatMode.REPEAT_ALL -> {
+                if (playlist.size > 1) {
+                    playItemAt((currentIndex + 1) % playlist.size)
+                } else {
+                    seekToPos(0)
+                    startPlayback()
+                    updatePlayPauseIcon()
+                }
+            }
+        }
+    }
+
+    private fun seekBy(deltaMs: Int) {
+        val dur = currentDur()
+        val target = (currentPos() + deltaMs).coerceIn(0, dur.coerceAtLeast(0))
+        seekToPos(target)
+        binding.seekBar.progress = target
+        binding.positionText.text = formatTime(target)
+        binding.seekOverlayText.setText(
+            if (deltaMs > 0) R.string.media_viewer_seek_forward else R.string.media_viewer_seek_backward
+        )
+        binding.seekOverlayText.isVisible = true
+        handler.removeCallbacks(hideSeekOverlayRunnable)
+        handler.postDelayed(hideSeekOverlayRunnable, 700)
+        scheduleAutoHideIfNeeded()
+    }
+
+    private fun isLandscape(): Boolean =
+        resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
+
+    private fun scheduleAutoHideIfNeeded() {
+        handler.removeCallbacks(hideControlsRunnable)
+        if (!isAudio && isLandscape() && controlsVisible) {
+            handler.postDelayed(hideControlsRunnable, 2800)
+        }
+    }
+
+    private fun setControlsVisible(visible: Boolean) {
+        controlsVisible = visible
+        binding.toolbar.animate().cancel()
+        binding.controlsLayout.animate().cancel()
+        if (visible) {
+            binding.toolbar.isVisible = true
+            binding.controlsLayout.isVisible = true
+            binding.toolbar.animate().alpha(1f).setDuration(180).start()
+            binding.controlsLayout.animate().alpha(1f).setDuration(180).start()
+            showSystemBars(true)
+            scheduleAutoHideIfNeeded()
+        } else {
+            binding.toolbar.animate().alpha(0f).setDuration(180).withEndAction {
+                if (!controlsVisible) binding.toolbar.isVisible = false
+            }.start()
+            binding.controlsLayout.animate().alpha(0f).setDuration(180).withEndAction {
+                if (!controlsVisible) binding.controlsLayout.isVisible = false
+            }.start()
+            showSystemBars(false)
+        }
+    }
+
+    private fun showSystemBars(show: Boolean) {
+        val controller = WindowCompat.getInsetsController(window, binding.rootContainer)
+        controller.systemBarsBehavior =
+            WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+        if (show) {
+            controller.show(WindowInsetsCompat.Type.systemBars())
+        } else {
+            controller.hide(WindowInsetsCompat.Type.systemBars())
+        }
+    }
+
+    private fun currentPos(): Int = if (isAudio) {
+        try { audioPlayer?.currentPosition ?: 0 } catch (_: Exception) { 0 }
+    } else {
+        binding.videoView.currentPosition
+    }
+
+    private fun currentDur(): Int = if (isAudio) {
+        try { (audioPlayer?.duration ?: 0).coerceAtLeast(0) } catch (_: Exception) { 0 }
+    } else {
+        binding.videoView.duration.coerceAtLeast(0)
+    }
+
+    private fun isPlayingNow(): Boolean = if (isAudio) {
+        try { audioPlayer?.isPlaying == true } catch (_: Exception) { false }
+    } else {
+        binding.videoView.isPlaying
+    }
+
+    private fun startPlayback() {
+        if (isAudio) {
+            try { audioPlayer?.start() } catch (_: Exception) {}
+        } else {
+            binding.videoView.start()
+        }
+    }
+
+    private fun pausePlayback() {
+        if (isAudio) {
+            try { audioPlayer?.pause() } catch (_: Exception) {}
+        } else {
+            binding.videoView.pause()
+        }
+    }
+
+    private fun seekToPos(ms: Int) {
+        if (isAudio) {
+            try { audioPlayer?.seekTo(ms) } catch (_: Exception) {}
+        } else {
+            binding.videoView.seekTo(ms)
+        }
+    }
+
+    private fun releaseAudioPlayer() {
+        val mp = audioPlayer ?: return
+        audioPlayer = null
+        try { if (mp.isPlaying) mp.stop() } catch (_: Exception) {}
+        try { mp.release() } catch (_: Exception) {}
+    }
+
+    private fun updateRepeatButton() {
+        binding.repeatButton.text = when (repeatMode) {
+            RepeatMode.NO_REPEAT -> "1x"
+            RepeatMode.REPEAT_ONE -> "↻1"
+            RepeatMode.REPEAT_ALL -> "↻∞"
+        }
     }
 
     override fun onPause() {
         super.onPause()
-        if (binding.videoView.isPlaying) {
-            binding.videoView.pause()
+        if (isPlayingNow()) {
+            pausePlayback()
             updatePlayPauseIcon()
         }
     }
 
     override fun onDestroy() {
         super.onDestroy()
-        handler.removeCallbacks(progressUpdater)
+        handler.removeCallbacksAndMessages(null)
+        releaseAudioPlayer()
         binding.videoView.stopPlayback()
     }
 
@@ -145,9 +455,9 @@ class MediaViewerActivity : AppActivity() {
                 true
             }
             R.id.action_open_external -> {
-                val uri = mediaUri ?: return true
+                val cur = playlist.getOrNull(currentIndex) ?: return true
                 val extIntent = Intent(Intent.ACTION_VIEW).apply {
-                    setDataAndType(uri, mediaMime ?: "*/*")
+                    setDataAndType(cur.uri, cur.mime)
                     addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
                 }
                 startActivitySafe(Intent.createChooser(extIntent, getString(R.string.media_viewer_open_external)))
@@ -158,7 +468,7 @@ class MediaViewerActivity : AppActivity() {
     }
 
     private fun updatePlayPauseIcon() {
-        val iconRes = if (binding.videoView.isPlaying) {
+        val iconRes = if (isPlayingNow()) {
             android.R.drawable.ic_media_pause
         } else {
             android.R.drawable.ic_media_play

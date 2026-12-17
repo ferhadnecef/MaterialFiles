@@ -855,6 +855,11 @@
     <string name="media_viewer_title">Media viewer</string>
     <string name="media_viewer_open_external">Open with…</string>
     <string name="media_viewer_error">Cannot play this media file</string>
+    <string name="media_viewer_seek_forward">+10s</string>
+    <string name="media_viewer_seek_backward">-10s</string>
+    <string name="media_viewer_repeat_none">No repeat</string>
+    <string name="media_viewer_repeat_one">Repeat one</string>
+    <string name="media_viewer_repeat_all">Repeat all</string>
 
     <string name="html_viewer_title">HTML viewer</string>
     <string name="html_viewer_mode_source">Source</string>
