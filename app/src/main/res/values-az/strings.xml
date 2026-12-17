@@ -1,0 +1,165 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Fayllar</string>
+
+    <string name="ok">Oldu</string>
+    <string name="cancel">Ləğv et</string>
+    <string name="close">Bağla</string>
+    <string name="save">Yadda saxla</string>
+    <string name="reload">Yenidən yüklə</string>
+    <string name="search">Axtar</string>
+    <string name="copy">Kopyala</string>
+    <string name="cut">Kəs</string>
+    <string name="delete">Sil</string>
+    <string name="rename">Adını dəyiş</string>
+    <string name="share">Paylaş</string>
+    <string name="select_all">Hamısını seç</string>
+    <string name="refresh">Yenilə</string>
+    <string name="create">Yarat</string>
+    <string name="properties">Xüsusiyyətlər</string>
+
+    <string name="navigation_root">Kök (Root)</string>
+    <string name="navigation_primary_storage">Daxili yaddaş</string>
+    <string name="navigation_add_storage">Yaddaş əlavə et…</string>
+    <string name="navigation_standard_directory_dcim">DCIM</string>
+    <string name="navigation_standard_directory_downloads">Yükləmələr</string>
+    <string name="navigation_standard_directory_movies">Filmlər</string>
+    <string name="navigation_standard_directory_music">Musiqi</string>
+    <string name="navigation_standard_directory_pictures">Şəkillər</string>
+    <string name="navigation_standard_directory_documents">Sənədlər</string>
+    <string name="navigation_installed_apps">Quraşdırılmış tətbiqlər</string>
+    <string name="navigation_ftp_server">FTP server</string>
+    <string name="navigation_customize_drawer">Paneli tənzimlə</string>
+    <string name="navigation_settings">Ayarlar</string>
+    <string name="navigation_about">Proqram haqqında</string>
+
+    <string name="file_list_empty">Boşdur</string>
+    <string name="file_list_search_hint">Fayl axtar…</string>
+    <string name="file_list_action_new_window">Yeni pəncərə</string>
+    <string name="file_list_action_navigate_to">Keçid et</string>
+    <string name="file_list_action_refresh">Yenilə</string>
+    <string name="file_list_action_select_all">Hamısını seç</string>
+    <string name="file_list_action_show_hidden_files">Gizli faylları göstər</string>
+    <string name="file_list_action_share">Paylaş</string>
+    <string name="file_list_action_copy_path">Yolu kopyala</string>
+    <string name="file_list_action_open_in_terminal">Terminalda aç</string>
+    <string name="file_list_action_add_bookmark">Əlfəcin əlavə et</string>
+    <string name="file_list_action_create_shortcut">Qısayol yarat</string>
+    <string name="file_list_action_create_file">Fayl yarat</string>
+    <string name="file_list_action_create_directory">Qovluq yarat</string>
+
+    <string name="file_item_action_open_with">Bununla aç…</string>
+    <string name="file_item_action_extract">Çıxar</string>
+    <string name="file_item_action_archive">Arxivlə</string>
+    <string name="file_item_action_copy_path">Yolu kopyala</string>
+    <string name="file_item_action_add_bookmark">Əlfəcin əlavə et</string>
+    <string name="file_item_action_create_shortcut">Qısayol yarat</string>
+    <string name="file_item_pin">Yuxarıda bərkit</string>
+    <string name="file_item_unpin">Bərkitməni ləğv et</string>
+    <string name="file_item_pinned_toast">Yuxarıda bərkidildi</string>
+    <string name="file_item_unpinned_toast">Bərkitmə ləğv edildi</string>
+
+    <string name="settings_title">Ayarlar</string>
+    <string name="settings_interface_title">İnterfeys</string>
+    <string name="settings_locale_title">Dil</string>
+    <string name="settings_theme_color_title">Tema rəngi</string>
+    <string name="settings_theme_color_summary">Tətbiqdəki elementlərin rəngi</string>
+    <string name="settings_material_design_3_title">Material Design 3</string>
+    <string name="settings_night_mode_title">Gecə rejimi</string>
+    <string name="settings_black_night_mode">Qara AMOLED tema</string>
+    <string name="settings_glass_theme_title">Şəffaf rejim</string>
+    <string name="settings_glass_theme_summary">Divar kağızı üzərində maye və ya tutqun şüşə</string>
+    <string name="settings_glass_style_title">Şüşə stili</string>
+    <string-array name="settings_glass_style_entries">
+        <item>Maye şüşə</item>
+        <item>Tutqun şüşə</item>
+    </string-array>
+    <string name="settings_glass_alpha_title">Şəffaflıq</string>
+    <string name="settings_file_list_dividers_title">Siyahıda ayırıcı xətlər</string>
+    <string name="settings_file_list_animation_title">Fayl siyahısı animasiyası</string>
+    <string name="settings_file_name_ellipsize_title">Uzun fayl adlarının göstərilməsi</string>
+
+    <string name="settings_behavior_title">Davranış</string>
+    <string name="settings_default_directory_title">Standart qovluq</string>
+    <string name="settings_drawer_customize_title">Yan paneli tənzimlə</string>
+    <string name="settings_drawer_customize_summary">Panel bölmələrini gizlət və ya əlavə et</string>
+    <string name="settings_storages_title">Yaddaşlar</string>
+    <string name="settings_standard_directories_title">Standart qovluqlar</string>
+    <string name="settings_bookmark_directories_title">Qovluq əlfəcinləri</string>
+    <string name="settings_root_strategy_title">Root giriş strategiyası</string>
+    <string name="settings_archive_file_name_encoding_title">Arxiv adlarının kodlaşdırılması</string>
+    <string name="settings_open_apk_default_action_title">APK açılışı</string>
+    <string name="settings_read_remote_files_for_thumbnail_title">Şəbəkə faylları üçün miniatürlər</string>
+
+    <string name="settings_backup_restore_category">Ehtiyat nüsxə</string>
+    <string name="settings_export_title">Ayarları kopyala</string>
+    <string name="settings_export_summary">Bütün ayarları JSON faylına saxla</string>
+    <string name="settings_import_title">Ayarları bərpa et</string>
+    <string name="settings_import_summary">Ayarları JSON faylından yüklə</string>
+    <string name="settings_export_success">Ayarlar saxlanıldı</string>
+    <string name="settings_import_success">Ayarlar bərpa edildi</string>
+    <string name="settings_backup_error">Xəta: %s</string>
+
+    <string name="installed_apps_title">Quraşdırılmış tətbiqlər</string>
+    <string name="installed_apps_search_hint">Tətbiq axtar…</string>
+    <string name="installed_apps_show_system">Sistem tətbiqləri</string>
+    <string name="installed_apps_system_badge">Sistem</string>
+    <string name="installed_apps_copy_apk">APK-nı Yükləmələrə kopyala</string>
+    <string name="installed_apps_share_apk">APK paylaş</string>
+    <string name="installed_apps_uninstall">Sil</string>
+    <string name="installed_apps_app_info">Tətbiq haqqında</string>
+    <string name="installed_apps_copied_to">%s qovluğuna kopyalandı</string>
+    <string name="installed_apps_copy_failed">APK kopyalana bilmədi: %s</string>
+    <string name="installed_apps_empty">Tətbiq tapılmadı</string>
+
+    <string name="drawer_editor_title">Yan panel</string>
+    <string name="drawer_editor_section_tabs">Yan panel bölmələri</string>
+    <string name="drawer_editor_show_installed_apps">Quraşdırılmış tətbiqlər</string>
+    <string name="drawer_editor_show_ftp_server">FTP server</string>
+    <string name="drawer_editor_show_add_storage">Yaddaş əlavə et</string>
+    <string name="drawer_editor_show_standard_directories">Standart qovluqlar</string>
+    <string name="drawer_editor_show_bookmarks">Əlfəcinlər</string>
+    <string name="drawer_editor_manage_storages">Yaddaşların idarə edilməsi</string>
+    <string name="drawer_editor_manage_standard_directories">Standart qovluqların seçimi</string>
+    <string name="drawer_editor_manage_bookmarks">Əlfəcinlərin idarə edilməsi</string>
+    <string name="drawer_editor_section_order">Başlıqların sırası</string>
+    <string name="drawer_section_storages">Yaddaşlar</string>
+    <string name="drawer_section_standard">Standart qovluqlar</string>
+    <string name="drawer_section_bookmarks">Əlfəcinlər</string>
+    <string name="drawer_section_menu">Tətbiqlər və menyu</string>
+    <string name="drawer_hide_confirm_title">Bölmə gizlədilsin?</string>
+    <string name="drawer_hide_confirm_message">«%s» yan paneldən gizlədilsin? Sonra «Paneli tənzimlə» bölməsindən qaytara bilərsiniz.</string>
+    <string name="drawer_hide_action">Gizlət</string>
+    <string name="drawer_hidden_items_title">Gizli bölmələr</string>
+    <string name="drawer_hidden_items_summary">Gizli bölmələri bərpa et (%d)</string>
+    <string name="drawer_hidden_items_empty">Gizli bölmə yoxdur</string>
+    <string name="drawer_restore_action">Qaytar</string>
+    <string name="drawer_restore_all_action">Hamısını qaytar</string>
+
+    <string name="media_viewer_title">Media pleyer</string>
+    <string name="media_viewer_open_external">Bununla aç…</string>
+    <string name="media_viewer_error">Fayl oxudula bilmədi</string>
+    <string name="media_viewer_seek_forward">+10 san</string>
+    <string name="media_viewer_seek_backward">-10 san</string>
+    <string name="media_viewer_repeat_none">Təkrarsız</string>
+    <string name="media_viewer_repeat_one">Birini təkrarla</string>
+    <string name="media_viewer_repeat_all">Hamısını təkrarla</string>
+
+    <string name="html_viewer_title">HTML baxışı</string>
+    <string name="html_viewer_mode_source">Mənbə kodu</string>
+    <string name="html_viewer_mode_render">Baxış</string>
+    <string name="html_viewer_open_external">Brauzerdə aç</string>
+
+    <string name="text_editor_format_json">JSON formatla</string>
+    <string name="text_editor_json_formatted">JSON formatlandı</string>
+    <string name="text_editor_json_invalid">Yanlış JSON: %s</string>
+
+    <string name="about_title">Proqram haqqında</string>
+    <string name="about_version_title">Versiya</string>
+    <string name="about_github_title">GitHub-da bax</string>
+    <string name="about_licenses_title">Lisenziyalar</string>
+    <string name="about_privacy_policy_title">Məxfilik siyasəti</string>
+    <string name="about_author_title">Müəllif</string>
+    <string name="about_author_name_title">ferhadnecef (Hai Zhang forku)</string>
+    <string name="about_author_github_title">GitHub-da izlə</string>
+</resources>
