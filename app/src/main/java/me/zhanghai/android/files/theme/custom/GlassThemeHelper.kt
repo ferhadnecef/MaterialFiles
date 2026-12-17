@@ -32,7 +32,8 @@ object GlassThemeHelper {
         }
         window.setBackgroundDrawable(ColorDrawable(bgColor))
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-            window.setBackgroundBlurRadius(if (isLiquidStyle()) 56 else 32)
+            window.addFlags(WindowManager.LayoutParams.FLAG_BLUR_BEHIND)
+            window.setBackgroundBlurRadius(if (isLiquidStyle()) 60 else 32)
         }
     }
 

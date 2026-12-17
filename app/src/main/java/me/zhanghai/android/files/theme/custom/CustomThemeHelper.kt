@@ -74,7 +74,7 @@ object CustomThemeHelper {
                     && isBlackThemeChange(currentThemeRes, customThemeRes, activity)) {
                     continue
                 }
-                if (!glassChanged && activity is OnThemeChangedListener) {
+                if (activity is OnThemeChangedListener) {
                     (activity as OnThemeChangedListener).onThemeChanged(customThemeRes)
                 } else {
                     activity.recreateCompat()
