@@ -897,4 +897,9 @@
     <string name="installed_apps_copied_to_clipboard">Copied %1$d APK(s) — open any folder and tap Paste</string>
     <string name="settings_font_scale_title">Font size</string>
     <string name="about_licenses_summary" translatable="false">GNU GPL v3.0</string>
+    <string name="media_viewer_notification_channel">Media playback</string>
+    <string name="media_viewer_play">Play</string>
+    <string name="media_viewer_pause">Pause</string>
+    <string name="media_viewer_previous">Previous</string>
+    <string name="media_viewer_next">Next</string>
 </resources>

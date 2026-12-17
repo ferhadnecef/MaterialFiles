@@ -823,4 +823,9 @@
     <string name="settings_drawer_dividers_title">Разделители в боковой панели</string>
     <string name="installed_apps_copied_to_clipboard">Скопировано APK: %1$d — откройте нужную папку и нажмите «Вставить»</string>
     <string name="settings_font_scale_title">Размер шрифта</string>
+    <string name="media_viewer_notification_channel">Воспроизведение медиа</string>
+    <string name="media_viewer_play">Воспроизвести</string>
+    <string name="media_viewer_pause">Пауза</string>
+    <string name="media_viewer_previous">Предыдущий</string>
+    <string name="media_viewer_next">Следующий</string>
 </resources>

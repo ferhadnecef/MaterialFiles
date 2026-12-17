@@ -1,13 +1,16 @@
 package me.zhanghai.android.files.viewer.media
 
 import android.annotation.SuppressLint
+import android.content.ComponentName
+import android.content.Context
 import android.content.Intent
+import android.content.ServiceConnection
 import android.content.res.Configuration
-import android.media.AudioAttributes
 import android.media.MediaPlayer
 import android.net.Uri
 import android.os.Bundle
 import android.os.Handler
+import android.os.IBinder
 import android.os.Looper
 import android.view.GestureDetector
 import android.view.Menu
@@ -34,6 +37,7 @@ class MediaViewerActivity : AppActivity() {
         const val EXTRA_PLAYLIST_NAMES = "extra_playlist_names"
         const val EXTRA_PLAYLIST_MIMES = "extra_playlist_mimes"
         const val EXTRA_PLAYLIST_INDEX = "extra_playlist_index"
+        const val EXTRA_FROM_NOTIFICATION = "extra_from_notification"
     }
 
     private enum class RepeatMode { NO_REPEAT, REPEAT_ONE, REPEAT_ALL }
@@ -47,14 +51,92 @@ class MediaViewerActivity : AppActivity() {
     private var currentIndex = 0
     private var repeatMode = RepeatMode.NO_REPEAT
 
-    private var audioPlayer: MediaPlayer? = null
+    private var mediaService: MediaPlaybackService? = null
+    private var serviceBound = false
+    private var pendingAudioStartIndex: Int? = null
     private var videoMediaPlayer: MediaPlayer? = null
     private var isAudio = false
     private var isUserSeeking = false
     private var isPrepared = false
     private var controlsVisible = true
+    private var handedOffVideoToService = false
+    private var pendingVideoSeekMs = 0
     private var appVolume = 1.0f
     private var appBrightness = -1.0f
+
+    private val serviceConnection = object : ServiceConnection {
+        override fun onServiceConnected(name: ComponentName?, service: IBinder?) {
+            val s = (service as MediaPlaybackService.LocalBinder).getService()
+            mediaService = s
+            s.appVolume = appVolume
+            s.repeatMode = when (repeatMode) {
+                RepeatMode.NO_REPEAT -> MediaPlaybackService.RepeatMode.NO_REPEAT
+                RepeatMode.REPEAT_ONE -> MediaPlaybackService.RepeatMode.REPEAT_ONE
+                RepeatMode.REPEAT_ALL -> MediaPlaybackService.RepeatMode.REPEAT_ALL
+            }
+            s.listener = serviceListener
+            serviceBound = true
+
+            val pendingIdx = pendingAudioStartIndex
+            if (pendingIdx != null && isAudio) {
+                pendingAudioStartIndex = null
+                s.playPlaylist(
+                    playlist.map { MediaPlaybackService.Track(it.uri, it.name, it.mime) },
+                    pendingIdx
+                )
+            } else if (s.isPrepared && s.playlist.isNotEmpty() && isAudio) {
+                isPrepared = true
+                val dur = s.duration()
+                binding.seekBar.max = dur
+                binding.durationText.text = formatTime(dur)
+                updatePlayPauseIcon()
+            }
+        }
+
+        override fun onServiceDisconnected(name: ComponentName?) {
+            mediaService?.listener = null
+            mediaService = null
+            serviceBound = false
+        }
+    }
+
+    private val serviceListener = object : MediaPlaybackService.Listener {
+        override fun onTrackChanged(index: Int, track: MediaPlaybackService.Track) {
+            runOnUiThread {
+                if (isFinishing || isDestroyed) return@runOnUiThread
+                currentIndex = index
+                supportActionBar?.title = track.name
+                binding.audioTitleText.text = track.name
+                binding.seekBar.progress = 0
+                binding.positionText.text = "00:00"
+                binding.durationText.text = "00:00"
+            }
+        }
+
+        override fun onPrepared(durationMs: Int) {
+            runOnUiThread {
+                if (isFinishing || isDestroyed) return@runOnUiThread
+                isPrepared = true
+                binding.seekBar.max = durationMs
+                binding.durationText.text = formatTime(durationMs)
+                updatePlayPauseIcon()
+            }
+        }
+
+        override fun onPlaybackStateChanged(isPlaying: Boolean) {
+            runOnUiThread {
+                if (isFinishing || isDestroyed) return@runOnUiThread
+                updatePlayPauseIcon()
+            }
+        }
+
+        override fun onError() {
+            runOnUiThread {
+                if (isFinishing || isDestroyed) return@runOnUiThread
+                Toast.makeText(this@MediaViewerActivity, R.string.media_viewer_error, Toast.LENGTH_LONG).show()
+            }
+        }
+    }
 
     private val hideControlsRunnable = Runnable {
         if (controlsVisible && !isAudio && isLandscape()) {
@@ -98,6 +180,10 @@ class MediaViewerActivity : AppActivity() {
             finish()
             return
         }
+
+        val serviceIntent = Intent(this, MediaPlaybackService::class.java)
+        startService(serviceIntent)
+        bindService(serviceIntent, serviceConnection, Context.BIND_AUTO_CREATE)
 
         val gestureDetector = GestureDetector(this, object : GestureDetector.SimpleOnGestureListener() {
             override fun onSingleTapConfirmed(e: MotionEvent): Boolean {
@@ -205,6 +291,11 @@ class MediaViewerActivity : AppActivity() {
                 RepeatMode.REPEAT_ONE -> RepeatMode.NO_REPEAT
             }
             updateRepeatButton()
+            mediaService?.repeatMode = when (repeatMode) {
+                RepeatMode.NO_REPEAT -> MediaPlaybackService.RepeatMode.NO_REPEAT
+                RepeatMode.REPEAT_ONE -> MediaPlaybackService.RepeatMode.REPEAT_ONE
+                RepeatMode.REPEAT_ALL -> MediaPlaybackService.RepeatMode.REPEAT_ALL
+            }
             val msgRes = when (repeatMode) {
                 RepeatMode.NO_REPEAT -> R.string.media_viewer_repeat_none
                 RepeatMode.REPEAT_ONE -> R.string.media_viewer_repeat_one
@@ -286,48 +377,27 @@ class MediaViewerActivity : AppActivity() {
         binding.positionText.text = "00:00"
         binding.durationText.text = "00:00"
 
-        releaseAudioPlayer()
         videoMediaPlayer = null
         binding.videoView.stopPlayback()
 
         if (isAudio) {
             setControlsVisible(true)
-            startAudioPlayback(item.uri)
+            startAudioPlayback(index)
         } else {
             startVideoPlayback(item.uri)
             scheduleAutoHideIfNeeded()
         }
     }
 
-    private fun startAudioPlayback(uri: Uri) {
-        try {
-            val mp = MediaPlayer().apply {
-                setAudioAttributes(
-                    AudioAttributes.Builder()
-                        .setUsage(AudioAttributes.USAGE_MEDIA)
-                        .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC)
-                        .build()
-                )
-                setDataSource(this@MediaViewerActivity, uri)
-                setOnPreparedListener { player ->
-                    isPrepared = true
-                    player.setVolume(appVolume, appVolume)
-                    val dur = player.duration.coerceAtLeast(0)
-                    binding.seekBar.max = dur
-                    binding.durationText.text = formatTime(dur)
-                    player.start()
-                    updatePlayPauseIcon()
-                }
-                setOnCompletionListener { onMediaCompleted() }
-                setOnErrorListener { _, _, _ ->
-                    Toast.makeText(this@MediaViewerActivity, R.string.media_viewer_error, Toast.LENGTH_LONG).show()
-                    true
-                }
-                prepareAsync()
-            }
-            audioPlayer = mp
-        } catch (_: Exception) {
-            Toast.makeText(this, R.string.media_viewer_error, Toast.LENGTH_LONG).show()
+    private fun startAudioPlayback(index: Int) {
+        val s = mediaService
+        if (s != null) {
+            s.playPlaylist(
+                playlist.map { MediaPlaybackService.Track(it.uri, it.name, it.mime) },
+                index
+            )
+        } else {
+            pendingAudioStartIndex = index
         }
     }
 
@@ -341,6 +411,10 @@ class MediaViewerActivity : AppActivity() {
             val dur = mp.duration.coerceAtLeast(0)
             binding.seekBar.max = dur
             binding.durationText.text = formatTime(dur)
+            if (pendingVideoSeekMs > 0) {
+                binding.videoView.seekTo(pendingVideoSeekMs)
+                pendingVideoSeekMs = 0
+            }
             binding.videoView.start()
             updatePlayPauseIcon()
         }
@@ -376,9 +450,7 @@ class MediaViewerActivity : AppActivity() {
     }
 
     private fun applyAppVolume() {
-        try {
-            audioPlayer?.setVolume(appVolume, appVolume)
-        } catch (_: IllegalStateException) {}
+        mediaService?.appVolume = appVolume
         try {
             videoMediaPlayer?.setVolume(appVolume, appVolume)
         } catch (_: IllegalStateException) {}
@@ -460,26 +532,26 @@ class MediaViewerActivity : AppActivity() {
     }
 
     private fun currentPos(): Int = if (isAudio) {
-        try { audioPlayer?.currentPosition ?: 0 } catch (_: Exception) { 0 }
+        mediaService?.currentPosition() ?: 0
     } else {
         binding.videoView.currentPosition
     }
 
     private fun currentDur(): Int = if (isAudio) {
-        try { (audioPlayer?.duration ?: 0).coerceAtLeast(0) } catch (_: Exception) { 0 }
+        mediaService?.duration() ?: 0
     } else {
         binding.videoView.duration.coerceAtLeast(0)
     }
 
     private fun isPlayingNow(): Boolean = if (isAudio) {
-        try { audioPlayer?.isPlaying == true } catch (_: Exception) { false }
+        mediaService?.isPlaying() == true
     } else {
         binding.videoView.isPlaying
     }
 
     private fun startPlayback() {
         if (isAudio) {
-            try { audioPlayer?.start() } catch (_: Exception) {}
+            mediaService?.startPlayback()
         } else {
             binding.videoView.start()
         }
@@ -487,7 +559,7 @@ class MediaViewerActivity : AppActivity() {
 
     private fun pausePlayback() {
         if (isAudio) {
-            try { audioPlayer?.pause() } catch (_: Exception) {}
+            mediaService?.pausePlayback()
         } else {
             binding.videoView.pause()
         }
@@ -495,17 +567,10 @@ class MediaViewerActivity : AppActivity() {
 
     private fun seekToPos(ms: Int) {
         if (isAudio) {
-            try { audioPlayer?.seekTo(ms) } catch (_: Exception) {}
+            mediaService?.seekTo(ms)
         } else {
             binding.videoView.seekTo(ms)
         }
-    }
-
-    private fun releaseAudioPlayer() {
-        val mp = audioPlayer ?: return
-        audioPlayer = null
-        try { if (mp.isPlaying) mp.stop() } catch (_: Exception) {}
-        try { mp.release() } catch (_: Exception) {}
     }
 
     private fun updateRepeatButton() {
@@ -525,18 +590,45 @@ class MediaViewerActivity : AppActivity() {
         }
     }
 
-    override fun onPause() {
-        super.onPause()
-        if (isPlayingNow()) {
-            pausePlayback()
-            updatePlayPauseIcon()
+    override fun onStart() {
+        super.onStart()
+        if (!isAudio && handedOffVideoToService) {
+            handedOffVideoToService = false
+            val s = mediaService
+            if (s != null) {
+                pendingVideoSeekMs = s.currentPosition()
+                val idx = s.currentIndex
+                s.stopPlaybackAndService()
+                playItemAt(idx)
+            }
+        }
+    }
+
+    override fun onStop() {
+        super.onStop()
+        if (!isAudio && !isFinishing && binding.videoView.isPlaying) {
+            val pos = binding.videoView.currentPosition
+            binding.videoView.pause()
+            handedOffVideoToService = true
+            mediaService?.playPlaylist(
+                playlist.map { MediaPlaybackService.Track(it.uri, it.name, it.mime) },
+                currentIndex,
+                pos
+            )
         }
     }
 
     override fun onDestroy() {
         super.onDestroy()
         handler.removeCallbacksAndMessages(null)
-        releaseAudioPlayer()
+        if (isFinishing) {
+            mediaService?.stopPlaybackAndService()
+        }
+        mediaService?.listener = null
+        if (serviceBound) {
+            unbindService(serviceConnection)
+            serviceBound = false
+        }
         videoMediaPlayer = null
         binding.videoView.stopPlayback()
     }

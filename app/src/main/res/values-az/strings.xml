@@ -750,4 +750,9 @@
     <string name="settings_drawer_dividers_title">Yan paneldə ayırıcı xətlər</string>
     <string name="installed_apps_copied_to_clipboard">Kopyalandı: %1$d APK — istənilən qovluğa keçib Yapışdır düyməsinə toxunun</string>
     <string name="settings_font_scale_title">Şrift ölçüsü</string>
+    <string name="media_viewer_notification_channel">Media oxutma</string>
+    <string name="media_viewer_play">Oxut</string>
+    <string name="media_viewer_pause">Fasilə</string>
+    <string name="media_viewer_previous">Əvvəlki</string>
+    <string name="media_viewer_next">Növbəti</string>
 </resources>
