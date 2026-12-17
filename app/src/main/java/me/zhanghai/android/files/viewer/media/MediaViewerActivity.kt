@@ -24,6 +24,7 @@ import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
 import androidx.core.view.isVisible
+import androidx.preference.PreferenceManager
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.app.AppActivity
 import me.zhanghai.android.files.databinding.MediaViewerActivityBinding
@@ -253,6 +254,13 @@ class MediaViewerActivity : AppActivity() {
             return
         }
 
+        val prefs = PreferenceManager.getDefaultSharedPreferences(this)
+        appVolume = prefs.getFloat("media_player_volume", 1.0f).coerceIn(0f, 1f)
+        appBrightness = prefs.getFloat("media_player_brightness", -1.0f)
+        if (appBrightness in 0.05f..1.0f) {
+            applyAppBrightness()
+        }
+
         val serviceIntent = Intent(this, MediaPlaybackService::class.java)
         startService(serviceIntent)
         bindService(serviceIntent, serviceConnection, Context.BIND_AUTO_CREATE)
@@ -319,6 +327,10 @@ class MediaViewerActivity : AppActivity() {
                 MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
                     if (isVerticalDrag) {
                         isVerticalDrag = false
+                        PreferenceManager.getDefaultSharedPreferences(this).edit()
+                            .putFloat("media_player_volume", appVolume)
+                            .putFloat("media_player_brightness", appBrightness)
+                            .apply()
                         scheduleOverlayHide()
                         return@setOnTouchListener true
                     }
