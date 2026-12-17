@@ -1,7 +1,6 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
     <string name="app_name">Fayllar</string>
-
     <string name="close">Bağla</string>
     <string name="save">Yadda saxla</string>
     <string name="reload">Yenidən yüklə</string>
@@ -25,7 +24,6 @@
     <string name="navigation_customize_drawer">Paneli tənzimlə</string>
     <string name="navigation_settings">Ayarlar</string>
     <string name="navigation_about">Proqram haqqında</string>
-
     <string name="file_list_empty">Boşdur</string>
     <string name="file_list_action_navigate_to">Keçid et</string>
     <string name="file_list_action_show_hidden_files">Gizli faylları göstər</string>
@@ -35,7 +33,6 @@
     <string name="file_list_action_create_shortcut">Qısayol yarat</string>
     <string name="file_list_action_create_file">Fayl yarat</string>
     <string name="file_list_action_create_directory">Qovluq yarat</string>
-
     <string name="file_item_action_open_with">Bununla aç…</string>
     <string name="file_item_action_extract">Çıxar</string>
     <string name="file_item_action_archive">Arxivlə</string>
@@ -46,7 +43,6 @@
     <string name="file_item_unpin">Bərkitməni ləğv et</string>
     <string name="file_item_pinned_toast">Yuxarıda bərkidildi</string>
     <string name="file_item_unpinned_toast">Bərkitmə ləğv edildi</string>
-
     <string name="settings_title">Ayarlar</string>
     <string name="settings_interface_title">İnterfeys</string>
     <string name="settings_locale_title">Dil</string>
@@ -66,7 +62,6 @@
     <string name="settings_file_list_dividers_title">Siyahıda ayırıcı xətlər</string>
     <string name="settings_file_list_animation_title">Fayl siyahısı animasiyası</string>
     <string name="settings_file_name_ellipsize_title">Uzun fayl adlarının göstərilməsi</string>
-
     <string name="settings_behavior_title">Davranış</string>
     <string name="settings_default_directory_title">Standart qovluq</string>
     <string name="settings_drawer_customize_title">Yan paneli tənzimlə</string>
@@ -78,7 +73,6 @@
     <string name="settings_archive_file_name_encoding_title">Arxiv adlarının kodlaşdırılması</string>
     <string name="settings_open_apk_default_action_title">APK açılışı</string>
     <string name="settings_read_remote_files_for_thumbnail_title">Şəbəkə faylları üçün miniatürlər</string>
-
     <string name="settings_backup_restore_category">Ehtiyat nüsxə</string>
     <string name="settings_export_title">Ayarları kopyala</string>
     <string name="settings_export_summary">Bütün ayarları JSON faylına saxla</string>
@@ -87,7 +81,6 @@
     <string name="settings_export_success">Ayarlar saxlanıldı</string>
     <string name="settings_import_success">Ayarlar bərpa edildi</string>
     <string name="settings_backup_error">Xəta: %s</string>
-
     <string name="installed_apps_title">Quraşdırılmış tətbiqlər</string>
     <string name="installed_apps_search_hint">Tətbiq axtar…</string>
     <string name="installed_apps_show_system">Sistem tətbiqləri</string>
@@ -99,7 +92,6 @@
     <string name="installed_apps_copied_to">%s qovluğuna kopyalandı</string>
     <string name="installed_apps_copy_failed">APK kopyalana bilmədi: %s</string>
     <string name="installed_apps_empty">Tətbiq tapılmadı</string>
-
     <string name="drawer_editor_title">Yan panel</string>
     <string name="drawer_editor_section_tabs">Yan panel bölmələri</string>
     <string name="drawer_editor_show_installed_apps">Quraşdırılmış tətbiqlər</string>
@@ -123,7 +115,6 @@
     <string name="drawer_hidden_items_empty">Gizli bölmə yoxdur</string>
     <string name="drawer_restore_action">Qaytar</string>
     <string name="drawer_restore_all_action">Hamısını qaytar</string>
-
     <string name="media_viewer_title">Media pleyer</string>
     <string name="media_viewer_open_external">Bununla aç…</string>
     <string name="media_viewer_error">Fayl oxudula bilmədi</string>
@@ -132,16 +123,13 @@
     <string name="media_viewer_repeat_none">Təkrarsız</string>
     <string name="media_viewer_repeat_one">Birini təkrarla</string>
     <string name="media_viewer_repeat_all">Hamısını təkrarla</string>
-
     <string name="html_viewer_title">HTML baxışı</string>
     <string name="html_viewer_mode_source">Mənbə kodu</string>
     <string name="html_viewer_mode_render">Baxış</string>
     <string name="html_viewer_open_external">Brauzerdə aç</string>
-
     <string name="text_editor_format_json">JSON formatla</string>
     <string name="text_editor_json_formatted">JSON formatlandı</string>
     <string name="text_editor_json_invalid">Yanlış JSON: %s</string>
-
     <string name="about_title">Proqram haqqında</string>
     <string name="about_version_title">Versiya</string>
     <string name="about_github_title">GitHub-da bax</string>
@@ -150,4 +138,610 @@
     <string name="about_author_title">Müəllif</string>
     <string name="about_author_name_title">ferhadnecef (Hai Zhang forku)</string>
     <string name="about_author_github_title">GitHub-da izlə</string>
+    <string name="default_">Susmaya görə</string>
+    <string name="discard">İmtina et</string>
+    <string name="edit">Redaktə et</string>
+    <string name="empty">Boş</string>
+    <string name="empty_placeholder">(Boş)</string>
+    <string name="error">Xəta</string>
+    <string name="hide">Gizlət</string>
+    <string name="install">Quraşdır</string>
+    <string name="keep_editing">Redaktəyə davam et</string>
+    <string name="loading">Yüklənir…</string>
+    <string name="maybe_later">Bəlkə sonra</string>
+    <string name="merge">Birləşdir</string>
+    <string name="none">Heç biri</string>
+    <string name="open_navigation_drawer">Naviqasiya panelini aç</string>
+    <string name="paste">Yapışdır</string>
+    <string name="remove">Sil</string>
+    <string name="replace">Əvəz et</string>
+    <string name="reset">Sıfırla</string>
+    <string name="retry">Yenidən cəhd et</string>
+    <string name="select">Seç</string>
+    <string name="show">Göstər</string>
+    <string name="skip">Ötür</string>
+    <string name="stop">Dayandır</string>
+    <string name="system_default">Sistem susmaya görə</string>
+    <string name="unknown">Naməlum</string>
+    <string name="view">Bax</string>
+    <string name="activity_not_found">Bu əməliyyatı icra etmək üçün tətbiq tapılmadı</string>
+    <string name="open_settings">Ayarları aç</string>
+    <string name="shortcut_created">Qısayol yaradıldı</string>
+    <string name="all_files_access_rationale_message">Tətbiqə bütün faylları idarə etmək üçün icazə lazımdır. Zəhmət olmasa, açılan sistem ayarlarında icazə verin.</string>
+    <string name="storage_permission_rationale_message">Tətbiqə fayllara daxil olmaq üçün icazə lazımdır. Zəhmət olmasa, açılan sistem dialoqunda “İCAZƏ VER” düyməsinə toxunun.</string>
+    <string name="storage_permission_permanently_denied_message">Tətbiqə fayllara daxil olmaq üçün icazə lazımdır. Zəhmət olmasa, sistem ayarlarında “Yaddaş” icazəsini verin.</string>
+    <string name="notification_permission_rationale_message">Tətbiqə fayl əməliyyatları barədə bildiriş göndərmək üçün icazə lazımdır. Zəhmət olmasa, açılan sistem dialoqunda “İcazə ver” düyməsinə toxunun.</string>
+    <string name="notification_permission_permanently_denied_message">Tətbiqə fayl əməliyyatları barədə bildiriş göndərmək üçün icazə lazımdır. Zəhmət olmasa, sistem ayarlarında “Bildirişlər” icazəsini verin.</string>
+    <string name="notification_channel_background_activity_start_name">Arxa fonda əməliyyatlar</string>
+    <string name="notification_channel_background_activity_start_description">Tətbiq arxa fonda olarkən əməliyyatları yerinə yetir</string>
+    <string name="notification_channel_file_job_name">Fayl əməliyyatları</string>
+    <string name="notification_channel_file_job_description">Fayl əməliyyatlarını göstər və idarə et</string>
+    <string name="notification_channel_ftp_server_name">FTP server</string>
+    <string name="notification_channel_ftp_server_description">FTP serveri göstər və idarə et</string>
+    <string name="file_action_archive_password_title">Parol tələb olunur</string>
+    <string name="file_action_archive_password_message_format">“%1$s” parol ilə qorunur.</string>
+    <string name="file_action_archive_password_error_empty">Parol boş ola bilməz</string>
+    <string name="file_job_archive_notification_title_one_format">“%1$s” “%2$s” arxivinə sıxılır</string>
+    <string name="file_job_copy_notification_title_one_format">“%1$s” “%2$s” qovluğuna kopyalanır</string>
+    <string name="file_job_extract_notification_title_one_format">“%1$s” “%2$s” qovluğuna çıxarılır</string>
+    <string name="file_job_move_notification_title_one_format">“%1$s” “%2$s” qovluğuna köçürülür</string>
+    <string name="file_job_transfer_size_notification_text_one_format">%1$s / %2$s</string>
+    <string name="file_job_transfer_size_notification_text_multiple_format">%1$,d / %2$,d</string>
+    <string name="file_job_delete_notification_title_one_format">“%1$s” silinir</string>
+    <string name="file_job_set_owner_notification_title_one_format">“%1$s” üçün sahibi dəyişdirilir</string>
+    <string name="file_job_set_group_notification_title_one_format">“%1$s” üçün qrup dəyişdirilir</string>
+    <string name="file_job_set_mode_notification_title_one_format">“%1$s” üçün icazələr dəyişdirilir</string>
+    <string name="file_job_set_selinux_context_notification_title_one_format">“%1$s” üçün SELinux konteksti dəyişdirilir</string>
+    <string name="file_job_restore_selinux_context_notification_title_one_format">“%1$s” üçün SELinux konteksti bərpa olunur</string>
+    <string name="file_job_transfer_count_notification_text_multiple_format">%1$,d / %2$,d</string>
+    <string name="file_job_write_notification_title_format">“%1$s” yazılır</string>
+    <string name="file_job_create_error_title">Yaradılma xətası</string>
+    <string name="file_job_create_error_message_format">“%1$s” yaradılarkən xəta baş verdi.
+%2$s</string>
+    <string name="file_job_cannot_copy_into_itself_title">Qovluğu öz içinə kopyalamaq mümkün deyil</string>
+    <string name="file_job_cannot_extract_into_itself_title">Qovluğu öz içinə çıxarmaq mümkün deyil</string>
+    <string name="file_job_cannot_move_into_itself_title">Qovluğu öz içinə köçürmək mümkün deyil</string>
+    <string name="file_job_cannot_copy_move_into_itself_message">Təyinat qovluğu mənbə qovluğunun içindədir.</string>
+    <string name="file_job_cannot_copy_over_itself_title">Faylı öz üzərinə kopyalamaq mümkün deyil</string>
+    <string name="file_job_cannot_extract_over_itself_title">Faylı öz üzərinə çıxarmaq mümkün deyil</string>
+    <string name="file_job_cannot_move_over_itself_title">Faylı öz üzərinə köçürmək mümkün deyil</string>
+    <string name="file_job_cannot_copy_move_over_itself_message">Mənbə faylı təyinat faylı tərəfindən əvəz olunacaq.</string>
+    <string name="file_job_replace_title_format">“%1$s” faylı əvəz edilsin?</string>
+    <string name="file_job_replace_message_format">“%1$s” qovluğunda eyni adlı başqa fayl artıq mövcuddur.
+Əvəz etmək onun məzmununu siləcək.</string>
+    <string name="file_job_replace_target_name">Orijinal fayl</string>
+    <string name="file_job_replace_source_name">Bununla əvəz et</string>
+    <string name="file_job_merge_title_format">“%1$s” qovluğu birləşdirilsin?</string>
+    <string name="file_job_merge_copy_message_format">Birləşdirmə zamanı kopyalanan fayllarla ziddiyyət təşkil edən faylları əvəz etməzdən əvvəl təsdiq istəniləcək.</string>
+    <string name="file_job_merge_extract_message_format">Birləşdirmə zamanı çıxarılan fayllarla ziddiyyət təşkil edən faylları əvəz etməzdən əvvəl təsdiq istəniləcək.</string>
+    <string name="file_job_merge_move_message_format">Birləşdirmə zamanı köçürülən fayllarla ziddiyyət təşkil edən faylları əvəz etməzdən əvvəl təsdiq istəniləcək.</string>
+    <string name="file_job_merge_target_name">Orijinal qovluq</string>
+    <string name="file_job_merge_source_name">Bununla birləşdir</string>
+    <string name="file_job_conflict_show_name">Təyinat üçün yeni ad seçin</string>
+    <string name="file_job_conflict_name_hint">Yeni ad</string>
+    <string name="file_job_archive_error_title_format">“%1$s” sıxılarkən xəta</string>
+    <string name="file_job_archive_error_message_format">Fayl “%1$s” arxivinə sıxılarkən xəta baş verdi.
+%2$s</string>
+    <string name="file_job_copy_error_title_format">“%1$s” kopyalanarkən xəta</string>
+    <string name="file_job_copy_error_message_format">Fayl “%1$s” qovluğuna kopyalanarkən xəta baş verdi.
+%2$s</string>
+    <string name="file_job_extract_error_title_format">“%1$s” çıxarılarkən xəta</string>
+    <string name="file_job_extract_error_message_format">Fayl “%1$s” qovluğuna çıxarılarkən xəta baş verdi.
+%2$s</string>
+    <string name="file_job_move_error_title_format">“%1$s” köçürülərkən xəta</string>
+    <string name="file_job_move_error_message_format">Fayl “%1$s” qovluğuna köçürülərkən xəta baş verdi.
+%2$s</string>
+    <string name="file_job_delete_error_title">Silmə xətası</string>
+    <string name="file_job_delete_error_message_format">“%1$s” silinərkən xəta baş verdi.
+%2$s</string>
+    <string name="file_job_rename_error_title_format">“%1$s” adı dəyişdirilərkən xəta</string>
+    <string name="file_job_rename_error_message_format">Faylın adı “%1$s” olaraq dəyişdirilərkən xəta baş verdi.
+%2$s</string>
+    <string name="file_job_set_owner_error_title_format">“%1$s” üçün sahibi dəyişdirərkən xəta</string>
+    <string name="file_job_set_owner_error_message_format">Sahibi “%1$s” olaraq dəyişdirərkən xəta baş verdi.
+%2$s</string>
+    <string name="file_job_set_group_error_title_format">“%1$s” üçün qrup dəyişdirərkən xəta</string>
+    <string name="file_job_set_group_error_message_format">Qrup “%1$s” olaraq dəyişdirilərkən xəta baş verdi.
+%2$s</string>
+    <string name="file_job_set_mode_error_title_format">“%1$s” üçün icazələri dəyişdirərkən xəta</string>
+    <string name="file_job_set_mode_error_message_format">İcazələr “%1$s” olaraq dəyişdirilərkən xəta baş verdi.
+%2$s</string>
+    <string name="file_job_set_selinux_context_error_title_format">“%1$s” üçün SELinux konteksti dəyişdirilərkən xəta</string>
+    <string name="file_job_set_selinux_context_error_message_format">SELinux konteksti “%1$s” olaraq dəyişdirilərkən xəta baş verdi.
+%2$s</string>
+    <string name="file_job_restore_selinux_context_error_title">SELinux konteksti bərpa edilərkən xəta</string>
+    <string name="file_job_restore_selinux_context_error_message_format">“%1$s” üçün SELinux konteksti bərpa edilərkən xəta baş verdi.
+%2$s</string>
+    <string name="file_job_write_error_title">Yazma xətası</string>
+    <string name="file_job_write_error_message_format">“%1$s” yazılarkən xəta baş verdi.
+%2$s</string>
+    <string name="file_job_get_information_error_message_format">“%1$s” haqqında məlumat alınarkən xəta baş verdi.</string>
+    <string name="file_job_remount_format">“%1$s” oxuma-yazma rejimində yenidən qoşulsun</string>
+    <string name="file_job_remount_loading_format">“%1$s” oxuma-yazma rejimində yenidən qoşulur…</string>
+    <string name="file_job_remount_success_format">“%1$s” oxuma-yazma rejimində yenidən qoşuldu</string>
+    <string name="file_job_action_all">Bu əməliyyatı bütün fayllara tətbiq et</string>
+    <string name="file_open_apk_message">Bu fayl Android paketidir. Onu quraşdırmaq, yoxsa məzmununa baxmaq istəyirsiniz?</string>
+    <string name="file_open_as_title">Fərqli aç…</string>
+    <string name="file_open_as_title_format">“%1$s” faylını bu cür aç</string>
+    <string name="file_open_as_type_text">Mətn</string>
+    <string name="file_open_as_type_image">Şəkil</string>
+    <string name="file_open_as_type_audio">Audio</string>
+    <string name="file_open_as_type_video">Video</string>
+    <string name="file_open_as_type_directory">Qovluq</string>
+    <string name="file_open_as_type_any">Digər</string>
+    <string name="file_install_apk_from_background_title_format">“%1$s” quraşdırmağa hazırdır</string>
+    <string name="file_install_apk_from_background_text">Quraşdırmaq üçün toxunun</string>
+    <string name="file_open_from_background_title_format">“%1$s” açılmağa hazırdır</string>
+    <string name="file_open_from_background_text">Açmaq üçün toxunun</string>
+    <string name="file_name_error_empty">Fayl adı boş ola bilməz</string>
+    <string name="file_name_error_invalid">Yanlış fayl adı</string>
+    <string name="file_name_error_already_exists">Bu adlı fayl artıq mövcuddur</string>
+    <string name="file_replace_message_format">“%1$s” əvəz edilsin?</string>
+    <string name="file_delete_message_file_format">“%1$s” silinsin?</string>
+    <string name="file_delete_message_directory_format">“%1$s” qovluğu və onun məzmunu silinsin?</string>
+    <string name="file_create_archive_title">Arxiv yarat</string>
+    <string name="file_create_archive_type_zip">.zip</string>
+    <string name="file_create_archive_type_tar_xz">.tar.xz</string>
+    <string name="file_create_archive_type_7z">.7z</string>
+    <string name="file_create_archive_password">Parol (isteğe bağlı)</string>
+    <string name="file_add_bookmark_success">Əlfəcin əlavə edildi</string>
+    <string name="file_create_file_title">Yeni fayl</string>
+    <string name="file_create_directory_title">Yeni qovluq</string>
+    <string name="file_list_title">Fayllar</string>
+    <string name="file_list_title_create_file">Faylı saxla</string>
+    <string name="file_list_subtitle_separator">, </string>
+    <string name="file_list_path_error_empty">Yol boş ola bilməz</string>
+    <string name="file_list_path_error_invalid">Yanlış yol</string>
+    <string name="file_list_action_view_sort">Görünüş və çeşidləmə</string>
+    <string name="file_list_action_view_list">Siyahı</string>
+    <string name="file_list_action_view_grid">Şəbəkə</string>
+    <string name="file_list_action_sort_by_name">Ad</string>
+    <string name="file_list_action_sort_by_type">Növ</string>
+    <string name="file_list_action_sort_by_size">Ölçü</string>
+    <string name="file_list_action_sort_by_last_modified">Son dəyişiklik</string>
+    <string name="file_list_action_sort_order_ascending">Artan sıra</string>
+    <string name="file_list_action_sort_directories_first">Əvvəlcə qovluqlar</string>
+    <string name="file_list_action_view_sort_path_specific">Yalnız bu qovluq üçün</string>
+    <string name="file_list_action_new_task">Yeni pəncərə</string>
+    <string name="file_list_action_navigate_up">Yuxarı qalx</string>
+    <string name="file_list_breadcrumb_action_open_in_new_task">Yeni pəncərədə aç</string>
+    <string name="file_list_select_title_format">%1$,d</string>
+    <string name="file_list_create_file_name_hint">Fayl adı</string>
+    <string name="file_list_open_current_directory_format">“%1$s” seç</string>
+    <string name="file_list_paste_move_title_format">Köçürülür: %1$,d</string>
+    <string name="file_list_paste_copy_title_format">Kopyalanır: %1$,d</string>
+    <string name="file_list_paste_extract_title_format">Çıxarılır: %1$,d</string>
+    <string name="file_list_paste_action_extract_here">Buraya çıxar</string>
+    <string name="file_item_description_separator">    </string>
+    <string name="file_item_action_properties">Xüsusiyyətlər</string>
+    <string name="file_properties_title_format">“%1$s” xüsusiyyətləri</string>
+    <string name="file_properties_basic">Əsas</string>
+    <string name="file_properties_basic_name">Ad</string>
+    <string name="file_properties_basic_type">Növ</string>
+    <string name="file_properties_basic_type_format">%1$s (%2$s)</string>
+    <string name="file_properties_basic_type_symbolic_link_format">%1$s üçün keçid (%2$s)</string>
+    <string name="file_properties_basic_symbolic_link_target">Keçid hədəfi</string>
+    <string name="file_properties_basic_size">Ölçü</string>
+    <string name="file_properties_basic_size_with_human_readable_format">%1$s (%2$s)</string>
+    <string name="file_properties_basic_contents">Məzmun</string>
+    <string name="file_properties_basic_last_modification_time">Son dəyişiklik</string>
+    <string name="file_properties_basic_parent_directory">Ana qovluq</string>
+    <string name="file_properties_basic_archive_file">Arxiv faylı</string>
+    <string name="file_properties_basic_archive_entry">Arxiv elementi</string>
+    <string name="file_properties_basic_free_space">Boş yer</string>
+    <string name="file_properties_permission">İcazələr</string>
+    <string name="file_properties_permission_owner">Sahib</string>
+    <string name="file_properties_permission_group">Qrup</string>
+    <string name="file_properties_permission_principal_format">%1$s (%2$d)</string>
+    <string name="file_properties_permission_set_owner_title">Sahibi dəyişdir</string>
+    <string name="file_properties_permission_set_group_title">Qrupu dəyişdir</string>
+    <string name="file_properties_permission_set_principal_filter_hint">Ad və ya ID daxil edin</string>
+    <string name="file_properties_permission_set_principal_system">Sistem</string>
+    <string name="file_properties_permission_mode">Rejim</string>
+    <string name="file_properties_permission_mode_format">%1$s (%2$04o)</string>
+    <string name="file_properties_permission_set_mode_title">Rejimi dəyişdir</string>
+    <string name="file_properties_permission_set_mode_others">Digərləri</string>
+    <string name="file_properties_permission_set_mode_special">Xüsusi</string>
+    <string name="file_properties_permission_set_mode_uppercase_x">Daxili fayllar üçün “İcra” əlavə etmə</string>
+    <string name="file_properties_permission_selinux_context">SELinux konteksti</string>
+    <string name="file_properties_permission_set_selinux_context_title">SELinux kontekstini dəyişdir</string>
+    <string name="file_properties_permission_set_selinux_context_restore">Bərpa et</string>
+    <string name="file_properties_permission_recursive">Daxili fayllara tətbiq et</string>
+    <string name="file_properties_image">Şəkil</string>
+    <string name="file_properties_media_dimensions">Ölçülər</string>
+    <string name="file_properties_media_dimensions_format">%1$d × %2$d</string>
+    <string name="file_properties_media_date_time">Çəkilmə tarixi</string>
+    <string name="file_properties_media_coordinates">Koordinatlar</string>
+    <string name="file_properties_media_coordinates_format">%1$.3f, %2$.3f</string>
+    <string name="file_properties_media_address">Məkan</string>
+    <string name="file_properties_image_gps_altitude">Yüksəklik</string>
+    <string name="file_properties_image_gps_altitude_format">%1$,.3f m</string>
+    <string name="file_properties_image_equipment">Kamera</string>
+    <string name="file_properties_image_equipment_format">%1$s %2$s</string>
+    <string name="file_properties_image_f_number">Diafraqma</string>
+    <string name="file_properties_image_shutter_speed">Çəkim sürəti</string>
+    <string name="file_properties_image_focal_length">Fokus məsafəsi</string>
+    <string name="file_properties_image_focal_length_format">%1$.2f mm</string>
+    <string name="file_properties_image_photographic_sensitivity">ISO ekvivalenti</string>
+    <string name="file_properties_image_photographic_sensitivity_format">ISO %1$d</string>
+    <string name="file_properties_image_software">Proqram təminatı</string>
+    <string name="file_properties_image_description">Təsvir</string>
+    <string name="file_properties_image_artist">Müəllif</string>
+    <string name="file_properties_image_copyright">Müəllif hüququ</string>
+    <string name="file_properties_audio">Audio</string>
+    <string name="file_properties_media_title">Başlıq</string>
+    <string name="file_properties_audio_artist">İfaçı</string>
+    <string name="file_properties_audio_album">Albom</string>
+    <string name="file_properties_audio_album_artist">Albom ifaçısı</string>
+    <string name="file_properties_audio_composer">Bəstəkar</string>
+    <string name="file_properties_audio_disc_number">Disk</string>
+    <string name="file_properties_audio_track_number">Trek</string>
+    <string name="file_properties_audio_year">İl</string>
+    <string name="file_properties_audio_genre">Janr</string>
+    <string name="file_properties_media_duration">Müddət</string>
+    <string name="file_properties_media_bit_rate">Bitreyt</string>
+    <string name="file_properties_media_bit_rate_format">%1$d kbps</string>
+    <string name="file_properties_audio_sample_rate">Nümunə tezliyi</string>
+    <string name="file_properties_audio_sample_rate_format">%1$d Hz</string>
+    <string name="file_properties_video">Video</string>
+    <string name="file_properties_apk">APK</string>
+    <string name="file_properties_apk_label">Ad</string>
+    <string name="file_properties_apk_package_name">Paket adı</string>
+    <string name="file_properties_apk_version">Versiya</string>
+    <string name="file_properties_apk_version_format">%1$s (%2$d)</string>
+    <string name="file_properties_apk_min_sdk_version">Minimum sistem versiyası</string>
+    <string name="file_properties_apk_target_sdk_version">Hədəf sistem versiyası</string>
+    <string name="file_properites_apk_sdk_version_format">%1$s (%2$s, %3$d)</string>
+    <string name="file_properties_apk_requested_permissions">İcazələr</string>
+    <string name="file_properties_apk_requested_permissions_zero">İcazə tələb olunmur</string>
+    <string name="file_properties_apk_signature_digests">İmzalar</string>
+    <string name="file_properties_apk_signature_digests_empty">Etibarlı imza yoxdur</string>
+    <string name="file_properties_apk_past_signature_digests">Köhnə imzalar</string>
+    <string name="file_properties_checksum">Yoxlama cəmləri</string>
+    <string name="file_properties_checksum_compare">Müqayisə et</string>
+    <string name="file_properties_checksum_compare_placeholder">İstənilən yoxlama cəmi</string>
+    <string name="file_properties_checksum_compare_match_format">%1$s yoxlama cəminə uyğundur</string>
+    <string name="file_properties_checksum_compare_prefix_match_format">%1$s yoxlama cəminin prefiksinə uyğundur</string>
+    <string name="file_properties_checksum_compare_no_match">Uyğun yoxlama cəmi tapılmadı</string>
+    <string name="storage_file_system_root_title">Kök (Root)</string>
+    <string name="storage_list_title">Yaddaş</string>
+    <string name="storage_list_empty">Yaddaş yoxdur</string>
+    <string name="storage_add_storage_title">Yaddaş əlavə et</string>
+    <string name="storage_add_storage_document_tree">Xarici yaddaş</string>
+    <string name="storage_add_storage_ftp_server">FTP server</string>
+    <string name="storage_add_storage_sftp_server">SFTP server</string>
+    <string name="storage_add_storage_smb_server">SMB server</string>
+    <string name="storage_add_storage_webdav_server">WebDAV server</string>
+    <string name="storage_edit_device_storage_title">Cihaz yaddaşını redaktə et</string>
+    <string name="storage_edit_device_storage_name">Ad</string>
+    <string name="storage_edit_device_storage_path">Yol</string>
+    <string name="storage_add_external_storage_shortcut_title">Xarici yaddaş qısayolu əlavə et</string>
+    <string name="storage_edit_external_storage_shortcut_title">Xarici yaddaş qısayolunu redaktə et</string>
+    <string name="storage_edit_external_storage_shortcut_root_id">Yaddaş bölməsi</string>
+    <string name="storage_edit_external_storage_shortcut_root_id_error_empty">Yaddaş bölməsi daxil edin</string>
+    <string name="storage_edit_external_storage_shortcut_path">Yol</string>
+    <string name="storage_add_document_tree_title">Xarici yaddaş əlavə et</string>
+    <string name="storage_edit_document_tree_title">Xarici yaddaşı redaktə et</string>
+    <string name="storage_edit_document_tree_name">Ad</string>
+    <string name="storage_edit_document_tree_uri">URI</string>
+    <string name="storage_edit_document_tree_path">Yol</string>
+    <string name="storage_edit_ftp_server_title_edit">FTP serveri redaktə et</string>
+    <string name="storage_edit_ftp_server_title_add">FTP server əlavə et</string>
+    <string name="storage_edit_ftp_server_host">Host adı</string>
+    <string name="storage_edit_ftp_server_host_error_empty">Host adı daxil edin</string>
+    <string name="storage_edit_ftp_server_host_error_invalid">Yanlış host adı</string>
+    <string name="storage_edit_ftp_server_port">Port</string>
+    <string name="storage_edit_ftp_server_port_error_invalid">Yanlış port</string>
+    <string name="storage_edit_ftp_server_path">Yol</string>
+    <string name="storage_edit_ftp_server_path_placeholder">Boş qala bilər</string>
+    <string name="storage_edit_ftp_server_name">Ad</string>
+    <string name="storage_edit_ftp_server_name_placeholder">Host adından istifadə et</string>
+    <string name="storage_edit_ftp_server_protocol">Protokol</string>
+    <string name="storage_edit_ftp_server_authentication_type">Doğrulama</string>
+    <string name="storage_edit_ftp_server_username">İstifadəçi adı</string>
+    <string name="storage_edit_ftp_server_username_error_empty">İstifadəçi adı daxil edin</string>
+    <string name="storage_edit_ftp_server_password">Parol</string>
+    <string name="storage_edit_ftp_server_mode">Rejim</string>
+    <string name="storage_edit_ftp_server_encoding">Kodlaşdırma</string>
+    <string name="storage_edit_ftp_server_connect_and_add">Qoşul və əlavə et</string>
+    <string name="storage_edit_ftp_server_add">Əlavə et</string>
+    <string name="storage_edit_sftp_server_title_edit">SFTP serveri redaktə et</string>
+    <string name="storage_edit_sftp_server_title_add">SFTP server əlavə et</string>
+    <string name="storage_edit_sftp_server_host">Host adı</string>
+    <string name="storage_edit_sftp_server_host_error_empty">Host adı daxil edin</string>
+    <string name="storage_edit_sftp_server_host_error_invalid">Yanlış host adı</string>
+    <string name="storage_edit_sftp_server_port">Port</string>
+    <string name="storage_edit_sftp_server_port_error_invalid">Yanlış port</string>
+    <string name="storage_edit_sftp_server_path">Yol</string>
+    <string name="storage_edit_sftp_server_path_placeholder">Boş qala bilər</string>
+    <string name="storage_edit_sftp_server_name">Ad</string>
+    <string name="storage_edit_sftp_server_name_placeholder">Host adından istifadə et</string>
+    <string name="storage_edit_sftp_server_authentication_type">Doğrulama</string>
+    <string name="storage_edit_sftp_server_username">İstifadəçi adı</string>
+    <string name="storage_edit_sftp_server_username_error_empty">İstifadəçi adı daxil edin</string>
+    <string name="storage_edit_sftp_server_password">Parol</string>
+    <string name="storage_edit_sftp_server_private_key">Şəxsi açar</string>
+    <string name="storage_edit_sftp_server_private_key_open_file">Faylı aç</string>
+    <string name="storage_edit_sftp_server_private_key_error_empty">Şəxsi açar daxil edin</string>
+    <string name="storage_edit_sftp_server_private_key_error_invalid">Yanlış şəxsi açar</string>
+    <string name="storage_edit_sftp_server_private_key_password">Şəxsi açar parolu</string>
+    <string name="storage_edit_sftp_server_private_key_password_placeholder">Boş qala bilər</string>
+    <string name="storage_edit_sftp_server_private_key_password_error_invalid">Yanlış şəxsi açar parolu</string>
+    <string name="storage_edit_sftp_server_connect_and_add">Qoşul və əlavə et</string>
+    <string name="storage_edit_sftp_server_add">Əlavə et</string>
+    <string name="storage_add_lan_smb_server_loading">SMB serverlər axtarılır…</string>
+    <string name="storage_add_lan_smb_server_add">Əl ilə əlavə et</string>
+    <string name="storage_edit_smb_server_title_edit">SMB serveri redaktə et</string>
+    <string name="storage_edit_smb_server_title_add">SMB server əlavə et</string>
+    <string name="storage_edit_smb_server_host">Host adı</string>
+    <string name="storage_edit_smb_server_host_error_empty">Host adı daxil edin</string>
+    <string name="storage_edit_smb_server_host_error_invalid">Yanlış host adı</string>
+    <string name="storage_edit_smb_server_port">Port</string>
+    <string name="storage_edit_smb_server_port_error_invalid">Yanlış port</string>
+    <string name="storage_edit_smb_server_path">Yol</string>
+    <string name="storage_edit_smb_server_path_placeholder">Boş qala bilər</string>
+    <string name="storage_edit_smb_server_name">Ad</string>
+    <string name="storage_edit_smb_server_name_placeholder">Host adından istifadə et</string>
+    <string name="storage_edit_smb_server_authentication_type">Doğrulama</string>
+    <string name="storage_edit_smb_server_username">İstifadəçi adı</string>
+    <string name="storage_edit_smb_server_username_error_empty">İstifadəçi adı daxil edin</string>
+    <string name="storage_edit_smb_server_password">Parol</string>
+    <string name="storage_edit_smb_server_domain">Domen</string>
+    <string name="storage_edit_smb_server_connect_and_add">Qoşul və əlavə et</string>
+    <string name="storage_edit_smb_server_add">Əlavə et</string>
+    <string name="storage_edit_webdav_server_title_edit">WebDAV serveri redaktə et</string>
+    <string name="storage_edit_webdav_server_title_add">WebDAV server əlavə et</string>
+    <string name="storage_edit_webdav_server_host">Host adı</string>
+    <string name="storage_edit_webdav_server_host_error_empty">Host adı daxil edin</string>
+    <string name="storage_edit_webdav_server_host_error_invalid">Yanlış host adı</string>
+    <string name="storage_edit_webdav_server_port">Port</string>
+    <string name="storage_edit_webdav_server_port_error_invalid">Yanlış port</string>
+    <string name="storage_edit_webdav_server_path">Yol</string>
+    <string name="storage_edit_webdav_server_path_placeholder">Boş qala bilər</string>
+    <string name="storage_edit_webdav_server_name">Ad</string>
+    <string name="storage_edit_webdav_server_name_placeholder">Host adından istifadə et</string>
+    <string name="storage_edit_webdav_server_protocol">Protokol</string>
+    <string name="storage_edit_webdav_server_authentication_type">Doğrulama</string>
+    <string name="storage_edit_webdav_server_username">İstifadəçi adı</string>
+    <string name="storage_edit_webdav_server_username_error_empty">İstifadəçi adı daxil edin</string>
+    <string name="storage_edit_webdav_server_password">Parol</string>
+    <string name="storage_edit_webdav_server_access_token">Giriş tokeni</string>
+    <string name="storage_edit_webdav_server_access_token_error_empty">Giriş tokeni daxil edin</string>
+    <string name="storage_edit_webdav_server_connect_and_add">Qoşul və əlavə et</string>
+    <string name="storage_edit_webdav_server_add">Əlavə et</string>
+    <string name="navigation_storage_subtitle_format">%2$s-dən %1$s boş</string>
+    <string name="navigation_standard_directory_alarms">Zəngli saatlar</string>
+    <string name="navigation_standard_directory_notifications">Bildirişlər</string>
+    <string name="navigation_standard_directory_podcasts">Podkastlar</string>
+    <string name="navigation_standard_directory_ringtones">Zəng səsləri</string>
+    <string name="navigation_standard_directory_qq">QQ</string>
+    <string name="navigation_standard_directory_tim">TIM</string>
+    <string name="navigation_standard_directory_wechat">WeChat</string>
+    <string name="navigation_edit_bookmark_directory_title">Əlfəcin qovluğu</string>
+    <string name="navigation_edit_bookmark_directory_name">Ad</string>
+    <string name="navigation_edit_bookmark_directory_path">Yol</string>
+    <string name="archive_viewer_title">Arxiv görüntüləyicisi</string>
+    <string name="image_viewer_title">Şəkil görüntüləyicisi</string>
+    <string name="image_viewer_subtitle_format">%1$,d/%2$,d</string>
+    <string name="save_as_title">Fərqli saxla</string>
+    <string name="save_as_error">Fayl saxlanılarkən xəta baş verdi</string>
+    <string name="save_as_success_format">“%1$s” “%2$s” qovluğunda saxlanıldı</string>
+    <string name="text_editor_title">Mətn redaktoru</string>
+    <string name="text_editor_title_format">%1$s</string>
+    <string name="text_editor_title_changed_format">*%1$s</string>
+    <string name="text_editor_save_success">Saxlanıldı</string>
+    <string name="text_editor_reload_message">Yenidən yükləmək istədiyinizə əminsiniz? Bu sənəddə saxlanılmamış dəyişikliklər itiriləcək.</string>
+    <string name="text_editor_encoding">Kodlaşdırma</string>
+    <string name="text_editor_close_message">Bu sənəddə saxlanılmamış dəyişikliklərdən imtina etmək istədiyinizə əminsiniz?</string>
+    <string name="ftp_server_title">FTP server</string>
+    <string name="ftp_server_state_title">Status</string>
+    <string name="ftp_server_state_summary_starting">Başladılır…</string>
+    <string name="ftp_server_state_summary_running">İşləyir</string>
+    <string name="ftp_server_state_summary_stopping">Dayandırılır…</string>
+    <string name="ftp_server_state_summary_stopped">Başladılmayıb</string>
+    <string name="ftp_server_url_title">URL</string>
+    <string name="ftp_server_url_summary_no_local_inet_address">Yerli IP ünvanı naməlumdur</string>
+    <string name="ftp_server_url_menu_copy_url">URL-i kopyala</string>
+    <string name="ftp_server_url_menu_copy_password">Parolu kopyala</string>
+    <string name="ftp_server_add_tile_title">Cəld Ayarlara əlavə et</string>
+    <string name="ftp_server_add_tile_result_added">“FTP server” Cəld Ayarlara əlavə edildi</string>
+    <string name="ftp_server_add_tile_result_already_added">“FTP server” artıq Cəld Ayarlara əlavə edilib</string>
+    <string name="ftp_server_add_tile_result_error">“FTP server” Cəld Ayarlara əlavə edilərkən xəta baş verdi</string>
+    <string name="ftp_server_configuration_title">Konfiqurasiya</string>
+    <string name="ftp_server_anonymous_login_title">Anonim giriş</string>
+    <string name="ftp_server_username_title">İstifadəçi adı</string>
+    <string name="ftp_server_password_title">Parol</string>
+    <string name="ftp_server_port_title">Port</string>
+    <string name="ftp_server_home_directory_title">Kök qovluq</string>
+    <string name="ftp_server_writable_title">Yazmağa icazə ver</string>
+    <string name="settings_standard_directories_summary_empty">Standart qovluqlar aktiv deyil</string>
+    <string name="settings_bookmark_directory_screenshots">Ekran görüntüləri</string>
+    <string name="settings_bookmark_directories_summary_empty">Əlfəcin qovluğu yoxdur</string>
+    <string name="settings_show_pdf_thumbnail_pre_28_title">PDF sənədləri üçün miniatür göstər</string>
+    <string name="settings_show_pdf_thumbnail_pre_28_summary">Köhnə Android versiyalarında tətbiqin qeyri-sabit işləməsinə səbəb ola bilər</string>
+    <string name="about_author_twitter_title">Twitter-də izlə</string>
+    <plurals name="size_in_bytes_format">
+        <item quantity="one">%1$,d bayt</item>
+        <item quantity="other">%1$,d bayt</item>
+    </plurals>
+    <plurals name="file_job_archive_scan_notification_title_format">
+        <item quantity="one">%1$,d faylı sıxmağa hazırlıq (%2$s)</item>
+        <item quantity="other">%1$,d faylı sıxmağa hazırlıq (%2$s)</item>
+    </plurals>
+    <plurals name="file_job_archive_notification_title_multiple_format">
+        <item quantity="one">%1$,d fayl “%2$s” arxivinə sıxılır</item>
+        <item quantity="other">%1$,d fayl “%2$s” arxivinə sıxılır</item>
+    </plurals>
+    <plurals name="file_job_copy_scan_notification_title_format">
+        <item quantity="one">%1$,d faylı kopyalamağa hazırlıq (%2$s)</item>
+        <item quantity="other">%1$,d faylı kopyalamağa hazırlıq (%2$s)</item>
+    </plurals>
+    <plurals name="file_job_copy_notification_title_multiple_format">
+        <item quantity="one">%1$,d fayl “%2$s” qovluğuna kopyalanır</item>
+        <item quantity="other">%1$,d fayl “%2$s” qovluğuna kopyalanır</item>
+    </plurals>
+    <plurals name="file_job_extract_scan_notification_title_format">
+        <item quantity="one">%1$,d faylı çıxarmağa hazırlıq (%2$s)</item>
+        <item quantity="other">%1$,d faylı çıxarmağa hazırlıq (%2$s)</item>
+    </plurals>
+    <plurals name="file_job_extract_notification_title_multiple_format">
+        <item quantity="one">%1$,d fayl “%2$s” qovluğuna çıxarılır</item>
+        <item quantity="other">%1$,d fayl “%2$s” qovluğuna çıxarılır</item>
+    </plurals>
+    <plurals name="file_job_move_scan_notification_title_format">
+        <item quantity="one">%1$,d faylı köçürməyə hazırlıq (%2$s)</item>
+        <item quantity="other">%1$,d faylı köçürməyə hazırlıq (%2$s)</item>
+    </plurals>
+    <plurals name="file_job_move_notification_title_multiple_format">
+        <item quantity="one">%1$,d fayl “%2$s” qovluğuna köçürülür</item>
+        <item quantity="other">%1$,d fayl “%2$s” qovluğuna köçürülür</item>
+    </plurals>
+    <plurals name="file_job_delete_scan_notification_title_format">
+        <item quantity="one">%1$,d faylı silməyə hazırlıq</item>
+        <item quantity="other">%1$,d faylı silməyə hazırlıq</item>
+    </plurals>
+    <plurals name="file_job_delete_notification_title_multiple_format">
+        <item quantity="one">%1$,d fayl silinir</item>
+        <item quantity="other">%1$,d fayl silinir</item>
+    </plurals>
+    <plurals name="file_job_set_owner_scan_notification_title_format">
+        <item quantity="one">%1$,d fayl üçün sahibi dəyişdirməyə hazırlıq</item>
+        <item quantity="other">%1$,d fayl üçün sahibi dəyişdirməyə hazırlıq</item>
+    </plurals>
+    <plurals name="file_job_set_owner_notification_title_multiple_format">
+        <item quantity="one">%1$,d fayl üçün sahibi dəyişdirilir</item>
+        <item quantity="other">%1$,d fayl üçün sahibi dəyişdirilir</item>
+    </plurals>
+    <plurals name="file_job_set_group_scan_notification_title_format">
+        <item quantity="one">%1$,d fayl üçün qrupu dəyişdirməyə hazırlıq</item>
+        <item quantity="other">%1$,d fayl üçün qrupu dəyişdirməyə hazırlıq</item>
+    </plurals>
+    <plurals name="file_job_set_group_notification_title_multiple_format">
+        <item quantity="one">%1$,d fayl üçün qrup dəyişdirilir</item>
+        <item quantity="other">%1$,d fayl üçün qrup dəyişdirilir</item>
+    </plurals>
+    <plurals name="file_job_set_mode_scan_notification_title_format">
+        <item quantity="one">%1$,d fayl üçün icazələri dəyişdirməyə hazırlıq</item>
+        <item quantity="other">%1$,d fayl üçün icazələri dəyişdirməyə hazırlıq</item>
+    </plurals>
+    <plurals name="file_job_set_mode_notification_title_multiple_format">
+        <item quantity="one">%1$,d fayl üçün icazələr dəyişdirilir</item>
+        <item quantity="other">%1$,d fayl üçün icazələr dəyişdirilir</item>
+    </plurals>
+    <plurals name="file_job_set_selinux_context_scan_notification_title_format">
+        <item quantity="one">%1$,d fayl üçün SELinux kontekstini dəyişdirməyə hazırlıq</item>
+        <item quantity="other">%1$,d fayl üçün SELinux kontekstini dəyişdirməyə hazırlıq</item>
+    </plurals>
+    <plurals name="file_job_set_selinux_context_notification_title_multiple_format">
+        <item quantity="one">%1$,d fayl üçün SELinux konteksti dəyişdirilir</item>
+        <item quantity="other">%1$,d fayl üçün SELinux konteksti dəyişdirilir</item>
+    </plurals>
+    <plurals name="file_job_restore_selinux_context_scan_notification_title_format">
+        <item quantity="one">%1$,d fayl üçün SELinux kontekstini bərpa etməyə hazırlıq</item>
+        <item quantity="other">%1$,d fayl üçün SELinux kontekstini bərpa etməyə hazırlıq</item>
+    </plurals>
+    <plurals name="file_job_restore_selinux_context_notification_title_multiple_format">
+        <item quantity="one">%1$,d fayl üçün SELinux konteksti bərpa edilir</item>
+        <item quantity="other">%1$,d fayl üçün SELinux konteksti bərpa edilir</item>
+    </plurals>
+    <plurals name="file_delete_message_multiple_files_format">
+        <item quantity="one">%1$,d fayl silinsin?</item>
+        <item quantity="other">%1$,d fayl silinsin?</item>
+    </plurals>
+    <plurals name="file_delete_message_multiple_directories_format">
+        <item quantity="one">%1$,d qovluq və onun məzmunu silinsin?</item>
+        <item quantity="other">%1$,d qovluq və onların məzmunu silinsin?</item>
+    </plurals>
+    <plurals name="file_delete_message_multiple_mixed_format">
+        <item quantity="one">%1$,d element silinsin?</item>
+        <item quantity="other">%1$,d element silinsin?</item>
+    </plurals>
+    <plurals name="file_list_title_open_file">
+        <item quantity="one">Fayl seçin</item>
+        <item quantity="other">Fayllar seçin</item>
+    </plurals>
+    <plurals name="file_list_title_open_directory">
+        <item quantity="one">Qovluq seçin</item>
+        <item quantity="other">Qovluqlar seçin</item>
+    </plurals>
+    <plurals name="file_list_subtitle_directory_count_format">
+        <item quantity="one">%1$,d qovluq</item>
+        <item quantity="other">%1$,d qovluq</item>
+    </plurals>
+    <plurals name="file_list_subtitle_file_count_format">
+        <item quantity="one">%1$,d fayl</item>
+        <item quantity="other">%1$,d fayl</item>
+    </plurals>
+    <plurals name="file_properties_basic_contents_format">
+        <item quantity="one">%1$,d element, ölçüsü %2$s</item>
+        <item quantity="other">%1$,d element, cəmi %2$s</item>
+    </plurals>
+    <plurals name="file_properties_apk_requested_permissions_positive_format">
+        <item quantity="one">%1$,d icazə tələb olunur</item>
+        <item quantity="other">%1$,d icazə tələb olunur</item>
+    </plurals>
+    <plurals name="settings_root_strategy_message_format">
+        <item quantity="one">%1$,d aktiv fayl əməliyyatı var və root giriş rejimini indi dəyişdirmək gözlənilməz xətaya səbəb ola bilər. İndi dəyişdirmək istədiyinizə əminsiniz?</item>
+        <item quantity="other">%1$,d aktiv fayl əməliyyatı var və root giriş rejimini indi dəyişdirmək gözlənilməz xətaya səbəb ola bilər. İndi dəyişdirmək istədiyinizə əminsiniz?</item>
+    </plurals>
+    <string-array name="file_properties_permission_set_mode_normal_mode_bits_file">
+        <item>Oxu</item>
+        <item>Yaz</item>
+        <item>İcra et</item>
+    </string-array>
+    <string-array name="file_properties_permission_set_mode_normal_mode_bits_directory">
+        <item>Oxu</item>
+        <item>Yaz</item>
+        <item>Axtar</item>
+    </string-array>
+    <string-array name="file_properties_permission_set_mode_special_mode_bits">
+        <item>Set UID</item>
+        <item>Set GID</item>
+        <item>Sticky bit</item>
+    </string-array>
+    <string-array name="storage_edit_ftp_server_authentication_type_entries">
+        <item>Parol</item>
+        <item>Anonim</item>
+    </string-array>
+    <string-array name="storage_edit_ftp_server_mode_entries">
+        <item>Aktiv</item>
+        <item>Passiv</item>
+    </string-array>
+    <string-array name="storage_edit_sftp_server_authentication_type_entries">
+        <item>Parol</item>
+        <item>İctimai açar</item>
+    </string-array>
+    <string-array name="storage_edit_smb_server_authentication_type_entries">
+        <item>Parol</item>
+        <item>Qonaq</item>
+        <item>Anonim</item>
+    </string-array>
+    <string-array name="storage_edit_webdav_server_authentication_type_entries">
+        <item>Parol</item>
+        <item>Giriş tokeni</item>
+        <item>Heç biri</item>
+    </string-array>
+    <string-array name="settings_night_mode_entries">
+        <item>Sistemə uyğun</item>
+        <item>Söndürülü</item>
+        <item>Aktiv</item>
+        <item>Vaxta görə</item>
+        <item>Enerji qənaətinə görə</item>
+    </string-array>
+    <string-array name="settings_file_name_ellipsize_entries">
+        <item>Əvvəldən qısalt</item>
+        <item>Ortadan qısalt</item>
+        <item>Sondan qısalt</item>
+        <item>Sürüşən mətn</item>
+    </string-array>
+    <string-array name="settings_root_strategy_entries">
+        <item>Yalnız adi giriş</item>
+        <item>Avtomatik</item>
+        <item>Yalnız root girişi</item>
+    </string-array>
+    <string-array name="settings_open_apk_default_action_entries">
+        <item>Quraşdır</item>
+        <item>Məzmuna bax</item>
+        <item>Nə edəcəyini soruş</item>
+    </string-array>
 </resources>

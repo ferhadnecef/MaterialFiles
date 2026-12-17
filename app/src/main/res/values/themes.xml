@@ -99,8 +99,13 @@
         <item name="colorSurfaceContainerHigh">@color/glass_popup_surface</item>
         <item name="colorSurfaceContainerHighest">@color/glass_popup_surface</item>
         <item name="colorBackgroundFloating">@color/glass_popup_surface</item>
-        <item name="android:popupBackground">@color/glass_popup_surface</item>
-        <item name="popupMenuBackground">@color/glass_popup_surface</item>
+        <item name="android:popupBackground">@drawable/glass_popup_background</item>
+        <item name="popupMenuBackground">@drawable/glass_popup_background</item>
+        <item name="simpleMenuPreferenceStyle">@style/Preference.MaterialFiles.Glass.SimpleMenuPreference</item>
+        <item name="popupMenuStyle">@style/Widget.MaterialFiles.Glass.PopupMenu</item>
+        <item name="android:popupMenuStyle">@style/Widget.MaterialFiles.Glass.PopupMenu</item>
+        <item name="listPopupWindowStyle">@style/Widget.MaterialFiles.Glass.ListPopupWindow</item>
+        <item name="android:listPopupWindowStyle">@style/Widget.MaterialFiles.Glass.ListPopupWindow</item>
         <item name="actionBarPopupTheme">@style/ThemeOverlay.MaterialFiles.Glass.Popup</item>
         <item name="popupTheme">@style/ThemeOverlay.MaterialFiles.Glass.Popup</item>
         <item name="android:colorBackground">@color/glass_surface</item>
@@ -115,7 +120,23 @@
         <item name="colorSurfaceContainer">@color/glass_popup_surface</item>
         <item name="colorSurfaceContainerHigh">@color/glass_popup_surface</item>
         <item name="android:colorBackground">@color/glass_popup_surface</item>
-        <item name="android:popupBackground">@color/glass_popup_surface</item>
-        <item name="popupMenuBackground">@color/glass_popup_surface</item>
+        <item name="android:popupBackground">@drawable/glass_popup_background</item>
+        <item name="popupMenuBackground">@drawable/glass_popup_background</item>
+    </style>
+
+    <style name="Preference.MaterialFiles.Glass.SimpleMenuPreference" parent="Preference.MaterialFiles.Material3.SimpleMenuPreference">
+        <item name="android:popupMenuStyle">@style/Widget.MaterialFiles.Glass.SimpleMenuPreference.PopupMenu</item>
+    </style>
+
+    <style name="Widget.MaterialFiles.Glass.SimpleMenuPreference.PopupMenu" parent="Widget.MaterialFiles.Material3.Preference.SimpleMenuPreference.PopupMenu">
+        <item name="android:popupBackground">@drawable/glass_popup_background</item>
+    </style>
+
+    <style name="Widget.MaterialFiles.Glass.PopupMenu" parent="Widget.Material3.PopupMenu">
+        <item name="android:popupBackground">@drawable/glass_popup_background</item>
+    </style>
+
+    <style name="Widget.MaterialFiles.Glass.ListPopupWindow" parent="Widget.Material3.ListPopupWindow">
+        <item name="android:popupBackground">@drawable/glass_popup_background</item>
     </style>
 </resources>
