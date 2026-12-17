@@ -30,6 +30,7 @@ import me.zhanghai.android.files.R
 import me.zhanghai.android.files.app.AppActivity
 import me.zhanghai.android.files.databinding.MediaViewerActivityBinding
 import me.zhanghai.android.files.util.extraPath
+import me.zhanghai.android.files.util.getColorByAttr
 import me.zhanghai.android.files.util.startActivitySafe
 import java.util.Locale
 
@@ -702,6 +703,7 @@ class MediaViewerActivity : AppActivity() {
     }
 
     private fun updateRepeatButton() {
+        val accentColor = getColorByAttr(com.google.android.material.R.attr.colorPrimary)
         when (repeatMode) {
             RepeatMode.NO_REPEAT -> {
                 binding.repeatButton.setImageResource(R.drawable.media_repeat_24dp)
@@ -709,11 +711,11 @@ class MediaViewerActivity : AppActivity() {
             }
             RepeatMode.REPEAT_ALL -> {
                 binding.repeatButton.setImageResource(R.drawable.media_repeat_24dp)
-                binding.repeatButton.setColorFilter(0xFF4CC9F0.toInt())
+                binding.repeatButton.setColorFilter(accentColor)
             }
             RepeatMode.REPEAT_ONE -> {
                 binding.repeatButton.setImageResource(R.drawable.media_repeat_one_24dp)
-                binding.repeatButton.setColorFilter(0xFF4CC9F0.toInt())
+                binding.repeatButton.setColorFilter(accentColor)
             }
         }
     }
@@ -800,9 +802,9 @@ class MediaViewerActivity : AppActivity() {
 
     private fun updatePlayPauseIcon() {
         val iconRes = if (isPlayingNow()) {
-            android.R.drawable.ic_media_pause
+            R.drawable.media_pause_24dp
         } else {
-            android.R.drawable.ic_media_play
+            R.drawable.media_play_24dp
         }
         binding.playPauseButton.setImageResource(iconRes)
     }

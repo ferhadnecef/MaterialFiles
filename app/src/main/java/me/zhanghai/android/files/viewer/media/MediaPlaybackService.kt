@@ -392,9 +392,9 @@ class MediaPlaybackService : Service() {
             )
 
         val playPauseIcon = if (playing) {
-            android.R.drawable.ic_media_pause
+            R.drawable.media_pause_24dp
         } else {
-            android.R.drawable.ic_media_play
+            R.drawable.media_play_24dp
         }
         val playPauseTitle = getString(
             if (playing) R.string.media_viewer_pause else R.string.media_viewer_play
@@ -409,7 +409,7 @@ class MediaPlaybackService : Service() {
             .setOnlyAlertOnce(true)
             .addAction(
                 Notification.Action.Builder(
-                    android.R.drawable.ic_media_previous,
+                    R.drawable.media_previous_24dp,
                     getString(R.string.media_viewer_previous),
                     actionPi(ACTION_PREV, 1)
                 ).build()
@@ -423,7 +423,7 @@ class MediaPlaybackService : Service() {
             )
             .addAction(
                 Notification.Action.Builder(
-                    android.R.drawable.ic_media_next,
+                    R.drawable.media_next_24dp,
                     getString(R.string.media_viewer_next),
                     actionPi(ACTION_NEXT, 3)
                 ).build()

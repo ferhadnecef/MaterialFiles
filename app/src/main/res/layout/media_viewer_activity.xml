@@ -108,49 +108,57 @@
                 android:textSize="12sp" />
         </LinearLayout>
 
-        <LinearLayout
+        <FrameLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="4dp"
-            android:gravity="center"
-            android:orientation="horizontal">
+            android:layout_marginTop="4dp">
 
-            <ImageButton
-                android:id="@+id/prevButton"
-                android:layout_width="46dp"
-                android:layout_height="46dp"
-                android:background="?selectableItemBackgroundBorderless"
-                android:contentDescription="@null"
-                android:src="@android:drawable/ic_media_previous"
-                app:tint="@android:color/white" />
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center"
+                android:orientation="horizontal">
 
-            <ImageButton
-                android:id="@+id/playPauseButton"
-                android:layout_width="52dp"
-                android:layout_height="52dp"
-                android:layout_marginHorizontal="16dp"
-                android:background="?selectableItemBackgroundBorderless"
-                android:contentDescription="@null"
-                android:src="@android:drawable/ic_media_pause"
-                app:tint="@android:color/white" />
+                <ImageButton
+                    android:id="@+id/prevButton"
+                    android:layout_width="48dp"
+                    android:layout_height="48dp"
+                    android:background="?selectableItemBackgroundBorderless"
+                    android:contentDescription="@null"
+                    android:src="@drawable/media_previous_24dp"
+                    app:tint="@android:color/white" />
 
-            <ImageButton
-                android:id="@+id/nextButton"
-                android:layout_width="46dp"
-                android:layout_height="46dp"
-                android:background="?selectableItemBackgroundBorderless"
-                android:contentDescription="@null"
-                android:src="@android:drawable/ic_media_next"
-                app:tint="@android:color/white" />
+                <ImageButton
+                    android:id="@+id/playPauseButton"
+                    android:layout_width="60dp"
+                    android:layout_height="60dp"
+                    android:layout_marginHorizontal="20dp"
+                    android:background="@drawable/media_play_pause_button_bg"
+                    android:contentDescription="@null"
+                    android:padding="16dp"
+                    android:scaleType="centerInside"
+                    android:src="@drawable/media_pause_24dp"
+                    app:tint="@android:color/white" />
+
+                <ImageButton
+                    android:id="@+id/nextButton"
+                    android:layout_width="48dp"
+                    android:layout_height="48dp"
+                    android:background="?selectableItemBackgroundBorderless"
+                    android:contentDescription="@null"
+                    android:src="@drawable/media_next_24dp"
+                    app:tint="@android:color/white" />
+            </LinearLayout>
 
             <ImageButton
                 android:id="@+id/repeatButton"
-                android:layout_width="46dp"
-                android:layout_height="46dp"
-                android:layout_marginStart="20dp"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:layout_gravity="end|center_vertical"
+                android:layout_marginEnd="12dp"
                 android:background="?selectableItemBackgroundBorderless"
                 android:contentDescription="@null"
                 android:src="@drawable/media_repeat_24dp" />
-        </LinearLayout>
+        </FrameLayout>
     </LinearLayout>
 </FrameLayout>
