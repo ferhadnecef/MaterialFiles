@@ -834,7 +834,7 @@
     <string name="settings_drawer_customize_title">Customize navigation drawer</string>
     <string name="settings_drawer_customize_summary">Show, hide, or configure sidebar tabs</string>
 
-    <string name="navigation_installed_apps">Installed apps</string>
+    <string name="navigation_installed_apps">Apps</string>
     <string name="navigation_customize_drawer">Edit sidebar</string>
 
     <string name="installed_apps_title">Apps</string>

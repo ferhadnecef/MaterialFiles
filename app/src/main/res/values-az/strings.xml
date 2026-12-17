@@ -19,7 +19,7 @@
     <string name="navigation_standard_directory_music">Musiqi</string>
     <string name="navigation_standard_directory_pictures">Şəkillər</string>
     <string name="navigation_standard_directory_documents">Sənədlər</string>
-    <string name="navigation_installed_apps">Quraşdırılmış tətbiqlər</string>
+    <string name="navigation_installed_apps">Tətbiqlər</string>
     <string name="navigation_ftp_server">FTP server</string>
     <string name="navigation_customize_drawer">Paneli tənzimlə</string>
     <string name="navigation_settings">Ayarlar</string>

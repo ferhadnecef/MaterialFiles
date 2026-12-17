@@ -764,7 +764,7 @@
     <string name="settings_drawer_customize_title">Настроить боковую панель</string>
     <string name="settings_drawer_customize_summary">Скрытие и добавление вкладок панели</string>
 
-    <string name="navigation_installed_apps">Установленные приложения</string>
+    <string name="navigation_installed_apps">Приложения</string>
     <string name="navigation_customize_drawer">Настроить панель</string>
 
     <string name="installed_apps_title">Приложения</string>
