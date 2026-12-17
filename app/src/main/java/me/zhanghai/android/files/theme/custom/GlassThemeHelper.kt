@@ -18,6 +18,9 @@ object GlassThemeHelper {
     fun isLiquidStyle(): Boolean = Settings.GLASS_STYLE.valueCompat == "liquid"
 
     fun applyWindowGlass(activity: Activity) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            activity.setTranslucent(true)
+        }
         val window = activity.window ?: return
         window.addFlags(WindowManager.LayoutParams.FLAG_SHOW_WALLPAPER)
         window.setFormat(PixelFormat.TRANSLUCENT)

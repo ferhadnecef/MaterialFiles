@@ -30,6 +30,13 @@ abstract class AppActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
     }
 
+    override fun onPostCreate(savedInstanceState: Bundle?) {
+        super.onPostCreate(savedInstanceState)
+        if (me.zhanghai.android.files.theme.custom.GlassThemeHelper.isGlassEnabled()) {
+            me.zhanghai.android.files.theme.custom.GlassThemeHelper.applyWindowGlass(this)
+        }
+    }
+
     override fun onSupportNavigateUp(): Boolean {
         if (!super.onSupportNavigateUp()) {
             finish()
