@@ -703,7 +703,7 @@ class MediaViewerActivity : AppActivity() {
     }
 
     private fun updateRepeatButton() {
-        val accentColor = getColorByAttr(com.google.android.material.R.attr.colorPrimary)
+        val accentColor = getColorByAttr(androidx.appcompat.R.attr.colorPrimary)
         when (repeatMode) {
             RepeatMode.NO_REPEAT -> {
                 binding.repeatButton.setImageResource(R.drawable.media_repeat_24dp)

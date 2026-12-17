@@ -80,7 +80,7 @@ class AppIconFetcher(
         iconSize: Int,
         context: Context,
         shrinkNonAdaptiveIcons: Boolean = false,
-        round: Boolean = true
+        private val round: Boolean = true
     ) : Fetcher.Factory<T> {
         private val appIconLoader =
             AppIconLoader(iconSize, shrinkNonAdaptiveIcons, context)
