@@ -425,16 +425,16 @@ class InstalledAppsFragment : Fragment() {
 
     private fun showAppMenu(anchor: View, app: AppEntry) {
         val popup = PopupMenu(requireContext(), anchor)
-        popup.menu.add(0, 0, 0, R.string.copy)
+        popup.menu.add(0, 0, 0, R.string.installed_apps_launch)
         popup.menu.add(0, 1, 1, R.string.installed_apps_copy_apk)
-        popup.menu.add(0, 2, 2, R.string.installed_apps_share_apk)
+        popup.menu.add(0, 2, 2, R.string.share)
         if (!app.isSystem) {
             popup.menu.add(0, 3, 3, R.string.installed_apps_uninstall)
         }
         popup.menu.add(0, 4, 4, R.string.installed_apps_app_info)
         popup.setOnMenuItemClickListener { item ->
             when (item.itemId) {
-                0 -> copyAppsToPasteClipboard(listOf(app))
+                0 -> launchApp(app)
                 1 -> copyApkToDownloads(app)
                 2 -> shareApk(app)
                 3 -> uninstallApp(app)
@@ -443,6 +443,15 @@ class InstalledAppsFragment : Fragment() {
             true
         }
         popup.show()
+    }
+
+    private fun launchApp(app: AppEntry) {
+        val launchIntent = requireContext().packageManager.getLaunchIntentForPackage(app.packageName)
+        if (launchIntent != null) {
+            startActivitySafe(launchIntent)
+        } else {
+            Toast.makeText(requireContext(), R.string.activity_not_found, Toast.LENGTH_SHORT).show()
+        }
     }
 
     private fun toggleSelection(packageName: String) {

@@ -771,7 +771,7 @@
     <string name="installed_apps_search_hint">Поиск приложений…</string>
     <string name="installed_apps_show_system">Системные приложения</string>
     <string name="installed_apps_system_badge">Системное</string>
-    <string name="installed_apps_copy_apk">Копировать APK в Загрузки</string>
+    <string name="installed_apps_copy_apk">Сохранить</string>
     <string name="installed_apps_share_apk">Поделиться APK</string>
     <string name="installed_apps_uninstall">Удалить</string>
     <string name="installed_apps_app_info">О приложении</string>
@@ -834,4 +834,5 @@
     <string name="tab_pinned">Вкладка закреплена</string>
     <string name="tab_unpinned">Вкладка откреплена</string>
     <string name="open_in_new_tab">Открыть в новой вкладке</string>
+    <string name="installed_apps_launch">Запустить</string>
 </resources>
