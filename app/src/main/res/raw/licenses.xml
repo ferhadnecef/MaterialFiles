@@ -36,13 +36,6 @@
     </notice>
 
     <notice>
-        <name>Stetho</name>
-        <url>https://github.com/facebook/stetho</url>
-        <copyright>Copyright 2015 Facebook Inc.</copyright>
-        <license>BSD 3-Clause License</license>
-    </notice>
-
-    <notice>
         <name>dav4jvm</name>
         <url>https://github.com/bitfireAT/dav4jvm</url>
         <copyright>Copyright 2015 dav4jvm contributors</copyright>
@@ -81,13 +74,6 @@
         <name>SMBJ</name>
         <url>https://github.com/hierynomus/smbj</url>
         <copyright>Copyright 2016 SMBJ Contributors</copyright>
-        <license>Apache Software License 2.0</license>
-    </notice>
-
-    <notice>
-        <name>ThreeTenABP</name>
-        <url>https://github.com/JakeWharton/ThreeTenABP</url>
-        <copyright>Copyright 2015 Jake Wharton</copyright>
         <license>Apache Software License 2.0</license>
     </notice>
 
