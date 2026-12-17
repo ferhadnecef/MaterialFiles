@@ -48,10 +48,10 @@ class AppIconLargePackageNameFetcherFactory(
     private val context: Context
 ) : AppIconFetcher.Factory<AppIconLargePackageName>(
     // Used by InstalledAppsFragment. Loaded at the display size of the list/grid icon and rendered
-    // launcher-style: adaptive icons full-bleed with their mask, legacy icons shrunk for
-    // consistency, and no extra white-frame crop/rounding.
+    // launcher-style: adaptive icons full-bleed with their mask, legacy icons left at full size so
+    // they match the system launcher on OEMs that ship non-adaptive icons (e.g. Honor/MagicOS).
     context.getDimensionPixelSize(R.dimen.installed_apps_icon_size), context,
-    shrinkNonAdaptiveIcons = true,
+    shrinkNonAdaptiveIcons = false,
     round = false
 ) {
     override fun getApplicationInfo(data: AppIconLargePackageName): Pair<ApplicationInfo, Closeable?> {
