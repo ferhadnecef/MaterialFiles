@@ -125,6 +125,7 @@ class InstalledAppsFragment : Fragment() {
         binding.recyclerView.setItemViewCacheSize(24)
         updateLayoutManager()
         binding.recyclerView.adapter = adapter
+        binding.swipeRefreshLayout.setOnRefreshListener { loadApps() }
         if (me.zhanghai.android.files.theme.custom.GlassThemeHelper.isGlassEnabled()) {
             binding.appBarLayout.setBackgroundColor(android.graphics.Color.TRANSPARENT)
             binding.appBarLayout.outlineProvider = null
@@ -243,6 +244,7 @@ class InstalledAppsFragment : Fragment() {
                 activity?.runOnUiThread {
                     if (!isAdded) return@runOnUiThread
                     binding.progressBar.isVisible = false
+                    binding.swipeRefreshLayout.isRefreshing = false
                     allApps.clear()
                     allApps.addAll(userList)
                     applyFilter()
@@ -255,6 +257,7 @@ class InstalledAppsFragment : Fragment() {
             activity?.runOnUiThread {
                 if (!isAdded) return@runOnUiThread
                 binding.progressBar.isVisible = false
+                binding.swipeRefreshLayout.isRefreshing = false
                 allApps.clear()
                 allApps.addAll(list)
                 applyFilter()
