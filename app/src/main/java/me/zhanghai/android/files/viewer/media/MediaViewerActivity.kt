@@ -13,8 +13,10 @@ import android.view.GestureDetector
 import android.view.Menu
 import android.view.MenuItem
 import android.view.MotionEvent
+import android.view.ViewConfiguration
 import android.widget.SeekBar
 import android.widget.Toast
+import kotlin.math.abs
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
@@ -46,10 +48,13 @@ class MediaViewerActivity : AppActivity() {
     private var repeatMode = RepeatMode.NO_REPEAT
 
     private var audioPlayer: MediaPlayer? = null
+    private var videoMediaPlayer: MediaPlayer? = null
     private var isAudio = false
     private var isUserSeeking = false
     private var isPrepared = false
     private var controlsVisible = true
+    private var appVolume = 1.0f
+    private var appBrightness = -1.0f
 
     private val hideControlsRunnable = Runnable {
         if (controlsVisible && !isAudio && isLandscape()) {
@@ -110,8 +115,59 @@ class MediaViewerActivity : AppActivity() {
             }
         })
 
+        val touchSlop = ViewConfiguration.get(this).scaledTouchSlop
+        var downX = 0f
+        var downY = 0f
+        var isVerticalDrag = false
+        var dragRightSide = false
+        var startVolume = appVolume
+        var startBrightness = 0.5f
+
         binding.rootContainer.setOnTouchListener { _, event ->
-            gestureDetector.onTouchEvent(event)
+            when (event.actionMasked) {
+                MotionEvent.ACTION_DOWN -> {
+                    downX = event.x
+                    downY = event.y
+                    isVerticalDrag = false
+                    startVolume = appVolume
+                    startBrightness = if (appBrightness in 0.05f..1.0f) appBrightness else 0.5f
+                    gestureDetector.onTouchEvent(event)
+                }
+                MotionEvent.ACTION_MOVE -> {
+                    if (!isVerticalDrag) {
+                        val dx = abs(event.x - downX)
+                        val dy = abs(event.y - downY)
+                        if (dy > touchSlop && dy > dx * 1.3f) {
+                            isVerticalDrag = true
+                            dragRightSide = downX >= binding.rootContainer.width / 2f
+                        }
+                    }
+                    if (isVerticalDrag) {
+                        val h = binding.rootContainer.height.coerceAtLeast(1)
+                        val delta = (downY - event.y) / (h * 0.6f)
+                        if (dragRightSide) {
+                            appVolume = (startVolume + delta).coerceIn(0f, 1f)
+                            applyAppVolume()
+                            showOverlay("${(appVolume * 100).toInt()}% 🔊")
+                        } else if (!isAudio) {
+                            appBrightness = (startBrightness + delta).coerceIn(0.05f, 1f)
+                            applyAppBrightness()
+                            showOverlay("${(appBrightness * 100).toInt()}% ☀")
+                        }
+                        return@setOnTouchListener true
+                    }
+                    gestureDetector.onTouchEvent(event)
+                }
+                MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
+                    if (isVerticalDrag) {
+                        isVerticalDrag = false
+                        scheduleOverlayHide()
+                        return@setOnTouchListener true
+                    }
+                    gestureDetector.onTouchEvent(event)
+                }
+                else -> gestureDetector.onTouchEvent(event)
+            }
             true
         }
 
@@ -231,6 +287,7 @@ class MediaViewerActivity : AppActivity() {
         binding.durationText.text = "00:00"
 
         releaseAudioPlayer()
+        videoMediaPlayer = null
         binding.videoView.stopPlayback()
 
         if (isAudio) {
@@ -254,6 +311,7 @@ class MediaViewerActivity : AppActivity() {
                 setDataSource(this@MediaViewerActivity, uri)
                 setOnPreparedListener { player ->
                     isPrepared = true
+                    player.setVolume(appVolume, appVolume)
                     val dur = player.duration.coerceAtLeast(0)
                     binding.seekBar.max = dur
                     binding.durationText.text = formatTime(dur)
@@ -276,6 +334,10 @@ class MediaViewerActivity : AppActivity() {
     private fun startVideoPlayback(uri: Uri) {
         binding.videoView.setOnPreparedListener { mp ->
             isPrepared = true
+            videoMediaPlayer = mp
+            try {
+                mp.setVolume(appVolume, appVolume)
+            } catch (_: IllegalStateException) {}
             val dur = mp.duration.coerceAtLeast(0)
             binding.seekBar.max = dur
             binding.durationText.text = formatTime(dur)
@@ -311,6 +373,32 @@ class MediaViewerActivity : AppActivity() {
                 }
             }
         }
+    }
+
+    private fun applyAppVolume() {
+        try {
+            audioPlayer?.setVolume(appVolume, appVolume)
+        } catch (_: IllegalStateException) {}
+        try {
+            videoMediaPlayer?.setVolume(appVolume, appVolume)
+        } catch (_: IllegalStateException) {}
+    }
+
+    private fun applyAppBrightness() {
+        val lp = window.attributes
+        lp.screenBrightness = appBrightness
+        window.attributes = lp
+    }
+
+    private fun showOverlay(text: String) {
+        binding.seekOverlayText.text = text
+        binding.seekOverlayText.isVisible = true
+        handler.removeCallbacks(hideSeekOverlayRunnable)
+    }
+
+    private fun scheduleOverlayHide() {
+        handler.removeCallbacks(hideSeekOverlayRunnable)
+        handler.postDelayed(hideSeekOverlayRunnable, 700)
     }
 
     private fun seekBy(deltaMs: Int) {
@@ -449,6 +537,7 @@ class MediaViewerActivity : AppActivity() {
         super.onDestroy()
         handler.removeCallbacksAndMessages(null)
         releaseAudioPlayer()
+        videoMediaPlayer = null
         binding.videoView.stopPlayback()
     }
 
