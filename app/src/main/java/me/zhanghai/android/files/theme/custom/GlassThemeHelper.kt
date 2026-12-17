@@ -21,7 +21,7 @@ object GlassThemeHelper {
         val window = activity.window ?: return
         window.addFlags(WindowManager.LayoutParams.FLAG_SHOW_WALLPAPER)
         window.setFormat(PixelFormat.TRANSLUCENT)
-        val alphaPct = Settings.GLASS_ALPHA.valueCompat.coerceIn(40, 95)
+        val alphaPct = Settings.GLASS_ALPHA.valueCompat.coerceIn(15, 85)
         val alpha = (alphaPct * 255) / 100
         val isDark = (activity.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) ==
             Configuration.UI_MODE_NIGHT_YES
@@ -43,7 +43,7 @@ object GlassThemeHelper {
         val d = ctx.resources.displayMetrics.density
         val isDark = (ctx.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) ==
             Configuration.UI_MODE_NIGHT_YES
-        val alphaPct = Settings.GLASS_ALPHA.valueCompat.coerceIn(40, 95)
+        val alphaPct = Settings.GLASS_ALPHA.valueCompat.coerceIn(15, 85)
         val cardAlpha = ((alphaPct * 0.45f) * 255 / 100).toInt().coerceIn(24, 150)
         val topCol = if (isDark) Color.argb((cardAlpha + 26).coerceAtMost(255), 255, 255, 255)
         else Color.argb((cardAlpha + 40).coerceAtMost(255), 255, 255, 255)

@@ -60,8 +60,8 @@
             android:key="@string/pref_key_glass_alpha"
             android:title="@string/settings_glass_alpha_title"
             android:defaultValue="@integer/pref_default_value_glass_alpha"
-            android:min="40"
-            android:max="95"
+            android:min="15"
+            android:max="85"
             android:dependency="@string/pref_key_glass_theme"
             app:showSeekBarValue="true" />
 

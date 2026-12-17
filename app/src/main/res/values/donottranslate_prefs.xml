@@ -87,7 +87,7 @@
     <string name="pref_key_glass_style">key_glass_style</string>
     <string name="pref_default_value_glass_style">liquid</string>
     <string name="pref_key_glass_alpha">key_glass_alpha</string>
-    <integer name="pref_default_value_glass_alpha">72</integer>
+    <integer name="pref_default_value_glass_alpha">45</integer>
     <string name="pref_key_pinned_paths">key_pinned_paths</string>
     <string name="pref_key_drawer_section_order">key_drawer_section_order</string>
     <string name="pref_default_value_drawer_section_order">storages,standard,bookmarks,menu</string>
