@@ -272,6 +272,17 @@ class EditWebDavServerFragment : Fragment() {
 
     private fun getServerOrSetError(): WebDavServer? {
         var errorEdit: TextInputEditText? = null
+        val rawHost = binding.hostEdit.text.toString()
+        val parsed = parseHostInput(rawHost)
+        if (parsed.host != null && parsed.host != rawHost) {
+            binding.hostEdit.setText(parsed.host)
+        }
+        if (parsed.port != null && binding.portEdit.text.toString().isEmpty()) {
+            binding.portEdit.setText(parsed.port.toString())
+        }
+        if (parsed.path != null && binding.pathEdit.text.toString().trim().isEmpty()) {
+            binding.pathEdit.setText(parsed.path)
+        }
         val host = binding.hostEdit.text.toString().takeIfNotEmpty()
             ?.let { URI::class.canonicalizeHost(it) }
         if (host == null) {
@@ -341,5 +352,45 @@ class EditWebDavServerFragment : Fragment() {
         PASSWORD,
         ACCESS_TOKEN,
         NONE
+    }
+
+    private data class ParsedHostInput(
+        val host: String?,
+        val port: Int?,
+        val path: String?
+    )
+
+    // Splits a pasted full URL (e.g. "https://cloud.example.com/remote.php/dav/files/user/")
+    // into its host, port and path, so users can paste an address into the hostname field.
+    private fun parseHostInput(input: String): ParsedHostInput {
+        var s = input.trim()
+        val schemeIndex = s.indexOf("://")
+        if (schemeIndex >= 0) {
+            s = s.substring(schemeIndex + 3)
+        }
+        val slashIndex = s.indexOf('/')
+        val hostPort = (if (slashIndex >= 0) s.substring(0, slashIndex) else s).trim()
+        val path = if (slashIndex >= 0) {
+            s.substring(slashIndex)
+                .replaceFirst(Regex("^/\\s+"), "/")
+                .trim()
+                .takeIf { it.isNotEmpty() }
+        } else {
+            null
+        }
+        var host = hostPort.takeIf { it.isNotEmpty() }
+        var port: Int? = null
+        if (host != null && !host.startsWith('[')) {
+            val colonIndex = host.lastIndexOf(':')
+            if (colonIndex >= 0 && colonIndex == host.indexOf(':')) {
+                val portText = host.substring(colonIndex + 1)
+                val parsedPort = portText.toIntOrNull()
+                if (parsedPort != null && parsedPort in 1..65535) {
+                    port = parsedPort
+                    host = host.substring(0, colonIndex)
+                }
+            }
+        }
+        return ParsedHostInput(host, port, path)
     }
 }

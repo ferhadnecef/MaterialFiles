@@ -33,9 +33,10 @@ fun KClass<URI>.createOrLog(
     }
 
 fun KClass<URI>.isValidHost(host: String): Boolean =
-    try {
-        URI(null, null, host, -1, null, null, null)
-        true
-    } catch (e: URISyntaxException) {
-        false
-    }
+    host.none { it.isWhitespace() || it == '/' || it == '\\' || it == '?' || it == '#' } &&
+        try {
+            URI(null, null, host, -1, null, null, null)
+            true
+        } catch (e: URISyntaxException) {
+            false
+        }
