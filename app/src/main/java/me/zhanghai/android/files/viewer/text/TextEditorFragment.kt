@@ -25,6 +25,7 @@ import kotlinx.coroutines.launch
 import kotlinx.parcelize.Parcelize
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.databinding.TextEditorFragmentBinding
+import me.zhanghai.android.files.settings.Settings
 import me.zhanghai.android.files.ui.ThemedFastScroller
 import me.zhanghai.android.files.util.ActionState
 import me.zhanghai.android.files.util.DataState
@@ -35,7 +36,9 @@ import me.zhanghai.android.files.util.extraPath
 import me.zhanghai.android.files.util.fadeInUnsafe
 import me.zhanghai.android.files.util.fadeOutUnsafe
 import me.zhanghai.android.files.util.isReady
+import me.zhanghai.android.files.util.putValue
 import me.zhanghai.android.files.util.showToast
+import me.zhanghai.android.files.util.valueCompat
 import me.zhanghai.android.files.util.viewModels
 import java.nio.charset.Charset
 
@@ -110,6 +113,7 @@ class TextEditorFragment : Fragment(), ConfirmReloadDialogFragment.Listener,
         ThemedFastScroller.create(binding.scrollView)
         // Manually save and restore state in view model to avoid TransactionTooLargeException.
         binding.textEdit.isSaveEnabled = false
+        binding.textEdit.textSize = Settings.TEXT_EDITOR_FONT_SIZE.valueCompat.coerceIn(10, 32).toFloat()
         val textEditSavedState = viewModel.removeEditTextSavedState()
         if (textEditSavedState != null) {
             binding.textEdit.onRestoreInstanceState(textEditSavedState)
@@ -159,6 +163,14 @@ class TextEditorFragment : Fragment(), ConfirmReloadDialogFragment.Listener,
             }
             R.id.action_format_json -> {
                 formatJson()
+                true
+            }
+            R.id.action_font_size_increase -> {
+                changeFontSize(2)
+                true
+            }
+            R.id.action_font_size_decrease -> {
+                changeFontSize(-2)
                 true
             }
             Menu.FIRST -> {
@@ -293,6 +305,13 @@ class TextEditorFragment : Fragment(), ConfirmReloadDialogFragment.Listener,
             // The error will be toasted by service so we should never show it in UI.
             is ActionState.Error -> viewModel.finishWritingFile()
         }
+    }
+
+    private fun changeFontSize(delta: Int) {
+        val next = (Settings.TEXT_EDITOR_FONT_SIZE.valueCompat + delta).coerceIn(10, 32)
+        Settings.TEXT_EDITOR_FONT_SIZE.putValue(next)
+        binding.textEdit.textSize = next.toFloat()
+        showToast("${next} sp")
     }
 
     private fun updateSaveMenuItem() {

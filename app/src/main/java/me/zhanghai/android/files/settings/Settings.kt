@@ -248,6 +248,12 @@ object Settings {
             R.bool.pref_default_value_drawer_show_bookmarks
         )
 
+    val TEXT_EDITOR_FONT_SIZE: SettingLiveData<Int> =
+        IntegerSettingLiveData(
+            R.string.pref_key_text_editor_font_size,
+            R.integer.pref_default_value_text_editor_font_size
+        )
+
     val DRAWER_ITEM_ORDER: SettingLiveData<String> =
         StringSettingLiveData(
             R.string.pref_key_drawer_item_order,

@@ -890,4 +890,7 @@
 
     <string name="shortcut_downloads_title" translatable="false">@string/navigation_standard_directory_downloads</string>
     <string name="shortcut_ftp_server_title" translatable="false">@string/ftp_server_title</string>
+    <string name="storage_primary_name">Internal storage</string>
+    <string name="text_editor_font_size_increase">Increase font size</string>
+    <string name="text_editor_font_size_decrease">Decrease font size</string>
 </resources>
