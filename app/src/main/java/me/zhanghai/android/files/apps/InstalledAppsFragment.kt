@@ -37,7 +37,7 @@ import coil.dispose
 import coil.load
 import java8.nio.file.Paths
 import me.zhanghai.android.files.R
-import me.zhanghai.android.files.coil.AppIconPackageName
+import me.zhanghai.android.files.coil.AppIconLargePackageName
 import me.zhanghai.android.files.compat.registerReceiverCompat
 import me.zhanghai.android.files.databinding.InstalledAppGridItemBinding
 import me.zhanghai.android.files.databinding.InstalledAppItemBinding
@@ -748,7 +748,7 @@ class InstalledAppsFragment : Fragment() {
             root.alpha = if (isSelected) 0.7f else 1.0f
             val iconView = holder.listBinding?.iconImage ?: holder.gridBinding!!.iconImage
             iconView.dispose()
-            iconView.load(AppIconPackageName(app.packageName))
+            iconView.load(AppIconLargePackageName(app.packageName))
             iconView.setOnClickListener { toggleSelection(app.packageName) }
 
             holder.listBinding?.let { b ->

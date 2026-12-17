@@ -28,12 +28,13 @@ import kotlin.math.min
 class AppIconFetcher(
     private val options: Options,
     private val appIconLoader: AppIconLoader,
+    private val round: Boolean,
     private val getApplicationInfo: () -> Pair<ApplicationInfo, Closeable?>
 ) : Fetcher {
     override suspend fun fetch(): FetchResult {
         val (applicationInfo, closeable) = getApplicationInfo()
         val rawIcon = closeable.use { appIconLoader.loadIcon(applicationInfo) }
-        val icon = roundBitmap(rawIcon)
+        val icon = if (round) roundBitmap(rawIcon) else rawIcon
         // Not sampled because we only load with one fixed size.
         return DrawableResult(icon.toDrawable(options.context.resources), false, DataSource.DISK)
     }
@@ -78,13 +79,14 @@ class AppIconFetcher(
     abstract class Factory<T : Any>(
         iconSize: Int,
         context: Context,
-        shrinkNonAdaptiveIcons: Boolean = false
+        shrinkNonAdaptiveIcons: Boolean = false,
+        round: Boolean = true
     ) : Fetcher.Factory<T> {
         private val appIconLoader =
             AppIconLoader(iconSize, shrinkNonAdaptiveIcons, context)
 
         override fun create(data: T, options: Options, imageLoader: ImageLoader): Fetcher =
-            AppIconFetcher(options, appIconLoader) { getApplicationInfo(data) }
+            AppIconFetcher(options, appIconLoader, round) { getApplicationInfo(data) }
 
         abstract fun getApplicationInfo(data: T): Pair<ApplicationInfo, Closeable?>
     }

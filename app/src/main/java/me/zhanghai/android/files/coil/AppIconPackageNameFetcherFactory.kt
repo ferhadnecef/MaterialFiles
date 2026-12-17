@@ -36,3 +36,27 @@ class AppIconPackageNameFetcherFactory(
         ) to null
     }
 }
+
+data class AppIconLargePackageName(val packageName: String)
+
+class AppIconLargePackageNameKeyer : Keyer<AppIconLargePackageName> {
+    override fun key(data: AppIconLargePackageName, options: Options): String =
+        "large:${data.packageName}"
+}
+
+class AppIconLargePackageNameFetcherFactory(
+    private val context: Context
+) : AppIconFetcher.Factory<AppIconLargePackageName>(
+    // Used by InstalledAppsFragment. Loaded at the display size of the list/grid icon and rendered
+    // launcher-style: adaptive icons full-bleed with their mask, legacy icons shrunk for
+    // consistency, and no extra white-frame crop/rounding.
+    context.getDimensionPixelSize(R.dimen.installed_apps_icon_size), context,
+    shrinkNonAdaptiveIcons = true,
+    round = false
+) {
+    override fun getApplicationInfo(data: AppIconLargePackageName): Pair<ApplicationInfo, Closeable?> {
+        return context.packageManager.getApplicationInfo(
+            data.packageName, PackageManagerCompat.MATCH_UNINSTALLED_PACKAGES
+        ) to null
+    }
+}
