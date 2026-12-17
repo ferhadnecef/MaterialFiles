@@ -64,6 +64,13 @@
         app:showAsAction="always" />
 
     <item
+        android:id="@+id/action_share_selected"
+        android:icon="@drawable/share_icon_control_normal_24dp"
+        android:title="@string/share"
+        android:visible="false"
+        app:showAsAction="always" />
+
+    <item
         android:id="@+id/action_delete_selected"
         android:icon="@drawable/delete_icon_control_normal_24dp"
         android:title="@string/delete"

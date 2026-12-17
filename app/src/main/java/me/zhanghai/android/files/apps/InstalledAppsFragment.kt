@@ -10,6 +10,8 @@ import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.os.Environment
+import android.os.Handler
+import android.os.Looper
 import android.provider.Settings
 import android.text.format.DateUtils
 import android.text.format.Formatter
@@ -87,6 +89,8 @@ class InstalledAppsFragment : Fragment() {
 
     private lateinit var binding: InstalledAppsFragmentBinding
     private val executor = Executors.newSingleThreadExecutor()
+    private val reloadHandler = Handler(Looper.getMainLooper())
+    private val reloadRunnable = Runnable { loadApps() }
     private var packageChangedReceiver: BroadcastReceiver? = null
     private val packageChangedFilter = IntentFilter().apply {
         addAction(Intent.ACTION_PACKAGE_ADDED)
@@ -187,7 +191,10 @@ class InstalledAppsFragment : Fragment() {
         super.onStart()
         val receiver = object : BroadcastReceiver() {
             override fun onReceive(context: Context, intent: Intent) {
-                loadApps()
+                // Debounce: package events often arrive in bursts (install/update/remove), so
+                // coalesce them into a single reload.
+                reloadHandler.removeCallbacks(reloadRunnable)
+                reloadHandler.postDelayed(reloadRunnable, 700)
             }
         }
         packageChangedReceiver = receiver
@@ -202,6 +209,7 @@ class InstalledAppsFragment : Fragment() {
 
     override fun onDestroy() {
         super.onDestroy()
+        reloadHandler.removeCallbacks(reloadRunnable)
         executor.shutdownNow()
     }
 
@@ -272,12 +280,11 @@ class InstalledAppsFragment : Fragment() {
                 )
             }
 
+            val list = packages.mapNotNull { toEntry(it) }.sortedBy { it.label.lowercase() }
+            cachedApps = list
+
             if (allApps.isEmpty() && !showSystem) {
-                val userList = packages.mapNotNull { pkgInfo ->
-                    val info = pkgInfo.applicationInfo ?: return@mapNotNull null
-                    if ((info.flags and ApplicationInfo.FLAG_SYSTEM) != 0) return@mapNotNull null
-                    toEntry(pkgInfo)
-                }.sortedBy { it.label.lowercase() }
+                val userList = list.filter { !it.isSystem }
                 activity?.runOnUiThread {
                     if (!isAdded) return@runOnUiThread
                     binding.progressBar.isVisible = false
@@ -288,9 +295,6 @@ class InstalledAppsFragment : Fragment() {
                 }
             }
 
-            val list = packages.mapNotNull { toEntry(it) }.sortedBy { it.label.lowercase() }
-
-            cachedApps = list
             activity?.runOnUiThread {
                 if (!isAdded) return@runOnUiThread
                 // Preserve the current scroll position across the refresh so the list does not
@@ -442,6 +446,12 @@ class InstalledAppsFragment : Fragment() {
                 clearSelection()
                 true
             }
+            R.id.action_share_selected -> {
+                val selected = filteredApps.filter { it.packageName in selectedPackages }
+                clearSelection()
+                shareApps(selected)
+                true
+            }
             R.id.action_delete_selected -> {
                 val selected = filteredApps.filter { it.packageName in selectedPackages && !it.isSystem }
                 clearSelection()
@@ -503,7 +513,7 @@ class InstalledAppsFragment : Fragment() {
             when (item.itemId) {
                 0 -> launchApp(app)
                 1 -> copyApkToDownloads(app)
-                2 -> shareApk(app)
+                2 -> shareApps(listOf(app))
                 3 -> uninstallApps(listOf(app))
                 4 -> openAppInfo(app)
             }
@@ -540,6 +550,7 @@ class InstalledAppsFragment : Fragment() {
         if (isEmbeddedTab) {
             if (inSelection) {
                 binding.toolbar.title = selectedPackages.size.toString()
+                binding.toolbar.subtitle = null
                 binding.toolbar.setNavigationIcon(R.drawable.close_icon_control_normal_24dp)
             } else {
                 binding.toolbar.setTitle(R.string.installed_apps_title)
@@ -550,6 +561,7 @@ class InstalledAppsFragment : Fragment() {
             activity.supportActionBar?.apply {
                 if (inSelection) {
                     title = selectedPackages.size.toString()
+                    subtitle = null
                     setHomeAsUpIndicator(R.drawable.close_icon_control_normal_24dp)
                 } else {
                     setTitle(R.string.installed_apps_title)
@@ -563,6 +575,7 @@ class InstalledAppsFragment : Fragment() {
             menu.findItem(R.id.action_show_system)?.isVisible = !inSelection
             menu.findItem(R.id.action_pin_tab)?.isVisible = !inSelection
             menu.findItem(R.id.action_copy_to_clipboard)?.isVisible = inSelection
+            menu.findItem(R.id.action_share_selected)?.isVisible = inSelection
             menu.findItem(R.id.action_delete_selected)?.isVisible = inSelection
             menu.findItem(R.id.action_select_all)?.isVisible = inSelection
         }
@@ -676,25 +689,43 @@ class InstalledAppsFragment : Fragment() {
         }
     }
 
-    private fun shareApk(app: AppEntry) {
-        warnIfSplitApk(app)
+    private fun shareApps(apps: List<AppEntry>) {
+        if (apps.isEmpty()) return
+        if (apps.any { it.hasSplits }) {
+            Toast.makeText(
+                requireContext(),
+                R.string.installed_apps_split_apk_warning,
+                Toast.LENGTH_LONG
+            ).show()
+        }
+        val chooserTitle = if (apps.size == 1) apps[0].label else getString(R.string.share)
         val ctx = requireContext().applicationContext
         executor.execute {
             try {
                 val cacheDir = File(ctx.cacheDir, "shared_apks")
                 if (!cacheDir.exists()) cacheDir.mkdirs()
-                val verPart = if (app.versionName.isNotBlank()) "_${sanitizeFileName(app.versionName)}" else ""
-                val cached = uniqueApkFile(cacheDir, "${sanitizeFileName(app.label)}$verPart")
-                File(app.sourcePath).copyTo(cached, overwrite = false)
-                val uri = Paths.get(cached.absolutePath).fileProviderUri
-                val sendIntent = Intent(Intent.ACTION_SEND).apply {
-                    type = "application/vnd.android.package-archive"
-                    putExtra(Intent.EXTRA_STREAM, uri)
-                    addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                val uris = ArrayList<Uri>(apps.size)
+                for (app in apps) {
+                    val verPart = if (app.versionName.isNotBlank()) "_${sanitizeFileName(app.versionName)}" else ""
+                    val cached = uniqueApkFile(cacheDir, "${sanitizeFileName(app.label)}$verPart")
+                    File(app.sourcePath).copyTo(cached, overwrite = false)
+                    uris.add(Paths.get(cached.absolutePath).fileProviderUri)
                 }
+                val sendIntent = if (uris.size == 1) {
+                    Intent(Intent.ACTION_SEND).apply {
+                        type = "application/vnd.android.package-archive"
+                        putExtra(Intent.EXTRA_STREAM, uris[0])
+                    }
+                } else {
+                    Intent(Intent.ACTION_SEND_MULTIPLE).apply {
+                        type = "application/vnd.android.package-archive"
+                        putParcelableArrayListExtra(Intent.EXTRA_STREAM, uris)
+                    }
+                }
+                sendIntent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
                 activity?.runOnUiThread {
                     if (isAdded) {
-                        startActivitySafe(Intent.createChooser(sendIntent, app.label))
+                        startActivitySafe(Intent.createChooser(sendIntent, chooserTitle))
                     }
                 }
             } catch (e: Exception) {
