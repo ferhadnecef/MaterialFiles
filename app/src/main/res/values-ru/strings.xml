@@ -822,4 +822,12 @@
     <string name="text_editor_font_size_decrease">Уменьшить шрифт</string>
     <string name="settings_drawer_dividers_title">Разделители в боковой панели</string>
     <string name="installed_apps_copied_to_clipboard">Скопировано APK: %1$d — откройте нужную папку и нажмите «Вставить»</string>
+    <string name="settings_font_scale_title">Размер шрифта</string>
+    <string-array name="settings_font_scale_entries">
+        <item>Системный</item>
+        <item>Мелкий (85%)</item>
+        <item>Обычный (100%)</item>
+        <item>Крупный (115%)</item>
+        <item>Очень крупный (130%)</item>
+    </string-array>
 </resources>

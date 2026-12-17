@@ -749,4 +749,12 @@
     <string name="text_editor_font_size_decrease">Şrifti kiçilt</string>
     <string name="settings_drawer_dividers_title">Yan paneldə ayırıcı xətlər</string>
     <string name="installed_apps_copied_to_clipboard">Kopyalandı: %1$d APK — istənilən qovluğa keçib Yapışdır düyməsinə toxunun</string>
+    <string name="settings_font_scale_title">Şrift ölçüsü</string>
+    <string-array name="settings_font_scale_entries">
+        <item>Sistem susmaya görə</item>
+        <item>Kiçik (85%)</item>
+        <item>Adi (100%)</item>
+        <item>Böyük (115%)</item>
+        <item>Çox böyük (130%)</item>
+    </string-array>
 </resources>

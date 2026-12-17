@@ -26,6 +26,7 @@ object CustomThemeHelper {
     private val activityGlassApplied = mutableMapOf<Activity, Boolean>()
     private val activityGlassStyle = mutableMapOf<Activity, String>()
     private val activityGlassAlpha = mutableMapOf<Activity, Int>()
+    private val activityFontScale = mutableMapOf<Activity, String>()
 
     fun initialize(application: Application) {
         application.registerActivityLifecycleCallbacks(object : SimpleActivityLifecycleCallbacks {
@@ -40,6 +41,7 @@ object CustomThemeHelper {
                 activityGlassApplied.remove(activity)
                 activityGlassStyle.remove(activity)
                 activityGlassAlpha.remove(activity)
+                activityFontScale.remove(activity)
             }
         })
     }
@@ -53,6 +55,7 @@ object CustomThemeHelper {
         activityGlassApplied[activity] = applyGlass
         activityGlassStyle[activity] = Settings.GLASS_STYLE.valueCompat
         activityGlassAlpha[activity] = Settings.GLASS_ALPHA.valueCompat
+        activityFontScale[activity] = Settings.FONT_SCALE.valueCompat
         if (applyGlass) {
             activity.theme.applyStyle(R.style.ThemeOverlay_MaterialFiles_Glass, true)
             GlassThemeHelper.applyWindowGlass(activity)
@@ -68,13 +71,14 @@ object CustomThemeHelper {
                     activityGlassStyle[activity] != Settings.GLASS_STYLE.valueCompat ||
                     activityGlassAlpha[activity] != Settings.GLASS_ALPHA.valueCompat
                 ))
-            if (currentThemeRes != customThemeRes || glassChanged) {
+            val fontScaleChanged = activityFontScale[activity] != Settings.FONT_SCALE.valueCompat
+            if (currentThemeRes != customThemeRes || glassChanged || fontScaleChanged) {
                 // Ignore ".Black" theme changes when not in night mode.
-                if (!glassChanged && !NightModeHelper.isInNightMode(activity as AppCompatActivity)
+                if (!glassChanged && !fontScaleChanged && !NightModeHelper.isInNightMode(activity as AppCompatActivity)
                     && isBlackThemeChange(currentThemeRes, customThemeRes, activity)) {
                     continue
                 }
-                if (glassChanged) {
+                if (glassChanged || fontScaleChanged) {
                     activity.recreate()
                 } else if (activity is OnThemeChangedListener) {
                     (activity as OnThemeChangedListener).onThemeChanged(customThemeRes)

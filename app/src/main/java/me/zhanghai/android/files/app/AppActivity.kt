@@ -5,14 +5,29 @@
 
 package me.zhanghai.android.files.app
 
+import android.content.Context
+import android.content.res.Configuration
 import android.os.Bundle
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.app.AppCompatDelegate
+import me.zhanghai.android.files.settings.Settings
 import me.zhanghai.android.files.theme.custom.CustomThemeHelper
 import me.zhanghai.android.files.theme.night.NightModeHelper
+import me.zhanghai.android.files.util.valueCompat
 
 abstract class AppActivity : AppCompatActivity() {
     private var isDelegateCreated = false
+
+    override fun attachBaseContext(newBase: Context) {
+        val scale = Settings.FONT_SCALE.valueCompat.toFloatOrNull()
+        if (scale != null) {
+            val config = Configuration(newBase.resources.configuration)
+            config.fontScale = scale
+            super.attachBaseContext(newBase.createConfigurationContext(config))
+        } else {
+            super.attachBaseContext(newBase)
+        }
+    }
 
     override fun getDelegate(): AppCompatDelegate {
         val delegate = super.getDelegate()

@@ -95,6 +95,7 @@ class SettingsPreferenceFragment : PreferenceFragmentCompat() {
         Settings.GLASS_THEME.observe(viewLifecycleOwner, this::onGlassThemeChanged)
         Settings.GLASS_STYLE.observe(viewLifecycleOwner, this::onGlassStyleChanged)
         Settings.GLASS_ALPHA.observe(viewLifecycleOwner, this::onGlassAlphaChanged)
+        Settings.FONT_SCALE.observe(viewLifecycleOwner, this::onFontScaleChanged)
     }
 
     private fun onThemeColorChanged(themeColor: ThemeColor) {
@@ -122,6 +123,10 @@ class SettingsPreferenceFragment : PreferenceFragmentCompat() {
     }
 
     private fun onGlassAlphaChanged(glassAlpha: Int) {
+        view?.post { CustomThemeHelper.sync() }
+    }
+
+    private fun onFontScaleChanged(fontScale: String) {
         view?.post { CustomThemeHelper.sync() }
     }
 

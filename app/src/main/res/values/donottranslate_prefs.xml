@@ -109,4 +109,13 @@
     <integer name="pref_default_value_text_editor_font_size">14</integer>
     <string name="pref_key_drawer_dividers">key_drawer_dividers</string>
     <bool name="pref_default_value_drawer_dividers">false</bool>
+    <string name="pref_key_font_scale">key_font_scale</string>
+    <string name="pref_default_value_font_scale">system</string>
+    <string-array name="pref_entry_values_font_scale">
+        <item>system</item>
+        <item>0.85</item>
+        <item>1.0</item>
+        <item>1.15</item>
+        <item>1.3</item>
+    </string-array>
 </resources>

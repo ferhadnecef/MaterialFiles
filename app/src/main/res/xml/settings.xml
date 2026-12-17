@@ -75,6 +75,14 @@
             android:title="@string/settings_drawer_dividers_title"
             android:defaultValue="@bool/pref_default_value_drawer_dividers" />
 
+        <rikka.preference.SimpleMenuPreference
+            android:key="@string/pref_key_font_scale"
+            android:title="@string/settings_font_scale_title"
+            android:defaultValue="@string/pref_default_value_font_scale"
+            android:entries="@array/settings_font_scale_entries"
+            android:entryValues="@array/pref_entry_values_font_scale"
+            app:useSimpleSummaryProvider="true" />
+
         <SwitchPreferenceCompat
             android:key="@string/pref_key_file_list_animation"
             android:title="@string/settings_file_list_animation_title"
