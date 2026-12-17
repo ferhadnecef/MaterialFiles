@@ -101,6 +101,12 @@
         app:showAsAction="never" />
 
     <item
+        android:id="@+id/action_pin_tab"
+        android:orderInCategory="100"
+        android:title="@string/pin_tab"
+        app:showAsAction="never" />
+
+    <item
         android:id="@+id/action_show_hidden_files"
         android:alphabeticShortcut="h"
         android:orderInCategory="100"

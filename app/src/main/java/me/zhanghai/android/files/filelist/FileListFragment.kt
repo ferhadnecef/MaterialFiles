@@ -385,6 +385,11 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
     override fun onResume() {
         super.onResume()
 
+        val activity = activity as? AppCompatActivity
+        if (activity != null && ::binding.isInitialized) {
+            activity.setSupportActionBar(binding.toolbar)
+            activity.invalidateOptionsMenu()
+        }
         if (!viewModel.isNotificationPermissionRequested) {
             ensureStorageAccess()
         }
@@ -453,6 +458,17 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
         updateViewSortMenuItems()
         updateSelectAllMenuItem()
         updateShowHiddenFilesMenuItem()
+        menu.findItem(R.id.action_pin_tab)?.apply {
+            val curPath = viewModel.currentPath
+            isVisible = curPath.isLinuxPath
+            setTitle(
+                if (PinnedTabsManager.isFolderPinned(requireContext(), curPath)) {
+                    R.string.unpin_tab
+                } else {
+                    R.string.pin_tab
+                }
+            )
+        }
     }
 
     override fun onOptionsItemSelected(item: MenuItem): Boolean {
@@ -526,6 +542,14 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
             }
             R.id.action_select_all -> {
                 selectAllFiles()
+                true
+            }
+            R.id.action_pin_tab -> {
+                val curPath = viewModel.currentPath
+                val label = curPath.fileName?.toString()
+                    ?: getString(R.string.storage_primary_name)
+                val added = PinnedTabsManager.toggleFolderTab(requireContext(), curPath, label)
+                showToast(if (added) R.string.tab_pinned else R.string.tab_unpinned)
                 true
             }
             R.id.action_show_hidden_files -> {

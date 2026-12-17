@@ -755,4 +755,9 @@
     <string name="media_viewer_pause">Fasilə</string>
     <string name="media_viewer_previous">Əvvəlki</string>
     <string name="media_viewer_next">Növbəti</string>
+    <string name="installed_apps_sort_by_install_time">Quraşdırılma vaxtı</string>
+    <string name="pin_tab">Vərəqi bərkit</string>
+    <string name="unpin_tab">Vərəqi ayır</string>
+    <string name="tab_pinned">Vərəq bərkidildi</string>
+    <string name="tab_unpinned">Vərəq ayrıldı</string>
 </resources>

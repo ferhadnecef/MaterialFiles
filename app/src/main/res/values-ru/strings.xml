@@ -828,4 +828,9 @@
     <string name="media_viewer_pause">Пауза</string>
     <string name="media_viewer_previous">Предыдущий</string>
     <string name="media_viewer_next">Следующий</string>
+    <string name="installed_apps_sort_by_install_time">Время установки</string>
+    <string name="pin_tab">Закрепить вкладку</string>
+    <string name="unpin_tab">Открепить вкладку</string>
+    <string name="tab_pinned">Вкладка закреплена</string>
+    <string name="tab_unpinned">Вкладка откреплена</string>
 </resources>

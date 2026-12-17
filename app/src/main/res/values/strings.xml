@@ -902,4 +902,9 @@
     <string name="media_viewer_pause">Pause</string>
     <string name="media_viewer_previous">Previous</string>
     <string name="media_viewer_next">Next</string>
+    <string name="installed_apps_sort_by_install_time">Install time</string>
+    <string name="pin_tab">Pin tab</string>
+    <string name="unpin_tab">Unpin tab</string>
+    <string name="tab_pinned">Tab pinned</string>
+    <string name="tab_unpinned">Tab unpinned</string>
 </resources>

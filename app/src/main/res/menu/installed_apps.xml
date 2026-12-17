@@ -10,9 +10,50 @@
         app:showAsAction="ifRoom|collapseActionView" />
 
     <item
+        android:id="@+id/action_view_sort"
+        android:icon="@drawable/sort_icon_control_normal_24dp"
+        android:title="@string/file_list_action_view_sort"
+        app:showAsAction="always">
+        <menu>
+            <group
+                android:id="@+id/group_view"
+                android:checkableBehavior="single">
+                <item
+                    android:id="@+id/action_view_list"
+                    android:title="@string/file_list_action_view_list" />
+                <item
+                    android:id="@+id/action_view_grid"
+                    android:title="@string/file_list_action_view_grid" />
+            </group>
+            <group
+                android:id="@+id/group_sort_by"
+                android:checkableBehavior="single">
+                <item
+                    android:id="@+id/action_sort_by_name"
+                    android:title="@string/file_list_action_sort_by_name" />
+                <item
+                    android:id="@+id/action_sort_by_size"
+                    android:title="@string/file_list_action_sort_by_size" />
+                <item
+                    android:id="@+id/action_sort_by_install_time"
+                    android:title="@string/installed_apps_sort_by_install_time" />
+            </group>
+            <item
+                android:id="@+id/action_sort_order_ascending"
+                android:checkable="true"
+                android:title="@string/file_list_action_sort_order_ascending" />
+        </menu>
+    </item>
+
+    <item
         android:id="@+id/action_show_system"
         android:checkable="true"
         android:title="@string/installed_apps_show_system"
+        app:showAsAction="never" />
+
+    <item
+        android:id="@+id/action_pin_tab"
+        android:title="@string/pin_tab"
         app:showAsAction="never" />
 
     <item

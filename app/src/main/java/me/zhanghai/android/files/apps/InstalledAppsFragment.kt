@@ -24,6 +24,8 @@ import androidx.core.view.MenuProvider
 import androidx.core.view.isVisible
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.Lifecycle
+import androidx.preference.PreferenceManager
+import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import coil.dispose
@@ -31,11 +33,13 @@ import coil.load
 import java8.nio.file.Paths
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.coil.AppIconPackageName
+import me.zhanghai.android.files.databinding.InstalledAppGridItemBinding
 import me.zhanghai.android.files.databinding.InstalledAppItemBinding
 import me.zhanghai.android.files.databinding.InstalledAppsFragmentBinding
 import me.zhanghai.android.files.file.fileProviderUri
 import me.zhanghai.android.files.file.loadFileItem
 import me.zhanghai.android.files.filelist.FileListViewModel
+import me.zhanghai.android.files.filelist.PinnedTabsManager
 import me.zhanghai.android.files.filelist.fileItemSetOf
 import me.zhanghai.android.files.util.startActivitySafe
 import java.io.File
@@ -49,13 +53,26 @@ class InstalledAppsFragment : Fragment() {
         val packageName: String,
         val versionName: String,
         val sourcePath: String,
+        val apkSize: Long,
+        val lastUpdateTime: Long,
         val metaText: String,
         val isSystem: Boolean
     )
 
+    private enum class SortBy { NAME, SIZE, INSTALL_TIME }
+
     companion object {
+        private const val ARG_EMBEDDED_TAB = "arg_embedded_tab"
+        private const val PREF_GRID = "installed_apps_view_grid"
+        private const val PREF_SORT_BY = "installed_apps_sort_by"
+        private const val PREF_SORT_ASC = "installed_apps_sort_asc"
+
         @Volatile
         private var cachedApps: List<AppEntry>? = null
+
+        fun newEmbeddedInstance(): InstalledAppsFragment = InstalledAppsFragment().apply {
+            arguments = Bundle().apply { putBoolean(ARG_EMBEDDED_TAB, true) }
+        }
     }
 
     private lateinit var binding: InstalledAppsFragmentBinding
@@ -65,8 +82,13 @@ class InstalledAppsFragment : Fragment() {
     private val selectedPackages = linkedSetOf<String>()
     private lateinit var adapter: AppsAdapter
     private var showSystem = false
+    private var isGridView = false
+    private var sortBy = SortBy.NAME
+    private var sortAsc = true
     private var searchQuery = ""
     private var currentMenu: Menu? = null
+    private val isEmbeddedTab: Boolean
+        get() = arguments?.getBoolean(ARG_EMBEDDED_TAB, false) == true
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -79,79 +101,47 @@ class InstalledAppsFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        val activity = requireActivity() as AppCompatActivity
-        activity.setSupportActionBar(binding.toolbar)
-        activity.supportActionBar?.apply {
-            setDisplayHomeAsUpEnabled(true)
-            setTitle(R.string.installed_apps_title)
+        val prefs = PreferenceManager.getDefaultSharedPreferences(requireContext())
+        isGridView = prefs.getBoolean(PREF_GRID, false)
+        sortBy = try {
+            SortBy.valueOf(prefs.getString(PREF_SORT_BY, SortBy.NAME.name) ?: SortBy.NAME.name)
+        } catch (_: Exception) {
+            SortBy.NAME
         }
+        sortAsc = prefs.getBoolean(PREF_SORT_ASC, true)
 
         adapter = AppsAdapter()
         binding.recyclerView.setHasFixedSize(true)
         binding.recyclerView.setItemViewCacheSize(24)
-        binding.recyclerView.layoutManager = LinearLayoutManager(activity)
+        updateLayoutManager()
         binding.recyclerView.adapter = adapter
 
-        activity.addMenuProvider(object : MenuProvider {
-            override fun onCreateMenu(menu: Menu, menuInflater: MenuInflater) {
-                currentMenu = menu
-                menuInflater.inflate(R.menu.installed_apps, menu)
-                val searchItem = menu.findItem(R.id.action_search)
-                val searchView = searchItem.actionView as SearchView
-                searchView.queryHint = getString(R.string.installed_apps_search_hint)
-                searchView.setOnQueryTextListener(object : SearchView.OnQueryTextListener {
-                    override fun onQueryTextSubmit(query: String?): Boolean = true
-                    override fun onQueryTextChange(newText: String?): Boolean {
-                        searchQuery = newText.orEmpty().trim()
-                        applyFilter()
-                        return true
-                    }
-                })
-                menu.findItem(R.id.action_show_system).isChecked = showSystem
-                updateSelectionUi()
+        if (isEmbeddedTab) {
+            binding.toolbar.setTitle(R.string.installed_apps_title)
+            binding.toolbar.navigationIcon = null
+            binding.toolbar.inflateMenu(R.menu.installed_apps)
+            setupMenu(binding.toolbar.menu)
+            binding.toolbar.setOnMenuItemClickListener { onMenuSelected(it) }
+            binding.toolbar.setNavigationOnClickListener {
+                if (selectedPackages.isNotEmpty()) clearSelection()
             }
-
-            override fun onMenuItemSelected(menuItem: MenuItem): Boolean {
-                return when (menuItem.itemId) {
-                    android.R.id.home -> {
-                        if (selectedPackages.isNotEmpty()) {
-                            clearSelection()
-                        } else {
-                            activity.onBackPressedDispatcher.onBackPressed()
-                        }
-                        true
-                    }
-                    R.id.action_show_system -> {
-                        showSystem = !menuItem.isChecked
-                        menuItem.isChecked = showSystem
-                        applyFilter()
-                        true
-                    }
-                    R.id.action_copy_to_clipboard -> {
-                        val selected = filteredApps.filter { it.packageName in selectedPackages }
-                        if (selected.isNotEmpty()) {
-                            copyAppsToPasteClipboard(selected)
-                        }
-                        clearSelection()
-                        true
-                    }
-                    R.id.action_delete_selected -> {
-                        val selected = filteredApps.filter { it.packageName in selectedPackages && !it.isSystem }
-                        clearSelection()
-                        selected.forEach { uninstallApp(it) }
-                        true
-                    }
-                    R.id.action_select_all -> {
-                        selectedPackages.clear()
-                        selectedPackages.addAll(filteredApps.map { it.packageName })
-                        adapter.notifyDataSetChanged()
-                        updateSelectionUi()
-                        true
-                    }
-                    else -> false
+        } else {
+            val activity = requireActivity() as AppCompatActivity
+            activity.setSupportActionBar(binding.toolbar)
+            activity.supportActionBar?.apply {
+                setDisplayHomeAsUpEnabled(true)
+                setTitle(R.string.installed_apps_title)
+            }
+            activity.addMenuProvider(object : MenuProvider {
+                override fun onCreateMenu(menu: Menu, menuInflater: MenuInflater) {
+                    menuInflater.inflate(R.menu.installed_apps, menu)
+                    setupMenu(menu)
                 }
-            }
-        }, viewLifecycleOwner, Lifecycle.State.RESUMED)
+
+                override fun onMenuItemSelected(menuItem: MenuItem): Boolean =
+                    onMenuSelected(menuItem)
+            }, viewLifecycleOwner, Lifecycle.State.RESUMED)
+        }
 
         cachedApps?.let { cached ->
             allApps.addAll(cached)
@@ -216,7 +206,7 @@ class InstalledAppsFragment : Fragment() {
                 }
                 val meta = parts.joinToString(" · ")
                 val isSys = (info.flags and ApplicationInfo.FLAG_SYSTEM) != 0
-                return AppEntry(label, pkgInfo.packageName, ver, src, meta, isSys)
+                return AppEntry(label, pkgInfo.packageName, ver, src, size, pkgInfo.lastUpdateTime, meta, isSys)
             }
 
             if (allApps.isEmpty() && !showSystem) {
@@ -247,6 +237,153 @@ class InstalledAppsFragment : Fragment() {
         }
     }
 
+    private fun setupMenu(menu: Menu) {
+        currentMenu = menu
+        val searchItem = menu.findItem(R.id.action_search)
+        val searchView = searchItem.actionView as SearchView
+        searchView.queryHint = getString(R.string.installed_apps_search_hint)
+        searchView.setOnQueryTextListener(object : SearchView.OnQueryTextListener {
+            override fun onQueryTextSubmit(query: String?): Boolean = true
+            override fun onQueryTextChange(newText: String?): Boolean {
+                searchQuery = newText.orEmpty().trim()
+                applyFilter()
+                return true
+            }
+        })
+        updateSortMenuChecks(menu)
+        updateSelectionUi()
+    }
+
+    private fun updateSortMenuChecks(menu: Menu) {
+        menu.findItem(if (isGridView) R.id.action_view_grid else R.id.action_view_list)?.isChecked = true
+        val sortItemId = when (sortBy) {
+            SortBy.NAME -> R.id.action_sort_by_name
+            SortBy.SIZE -> R.id.action_sort_by_size
+            SortBy.INSTALL_TIME -> R.id.action_sort_by_install_time
+        }
+        menu.findItem(sortItemId)?.isChecked = true
+        menu.findItem(R.id.action_sort_order_ascending)?.isChecked = sortAsc
+        menu.findItem(R.id.action_show_system)?.isChecked = showSystem
+        menu.findItem(R.id.action_pin_tab)?.setTitle(
+            if (PinnedTabsManager.isAppsPinned(requireContext())) R.string.unpin_tab else R.string.pin_tab
+        )
+    }
+
+    private fun saveSortPrefs() {
+        PreferenceManager.getDefaultSharedPreferences(requireContext())
+            .edit()
+            .putBoolean(PREF_GRID, isGridView)
+            .putString(PREF_SORT_BY, sortBy.name)
+            .putBoolean(PREF_SORT_ASC, sortAsc)
+            .apply()
+    }
+
+    private fun updateLayoutManager() {
+        binding.recyclerView.layoutManager = if (isGridView) {
+            GridLayoutManager(requireContext(), 3)
+        } else {
+            LinearLayoutManager(requireContext())
+        }
+        binding.recyclerView.adapter = adapter
+    }
+
+    private fun onMenuSelected(menuItem: MenuItem): Boolean {
+        return when (menuItem.itemId) {
+            android.R.id.home -> {
+                if (selectedPackages.isNotEmpty()) {
+                    clearSelection()
+                } else if (!isEmbeddedTab) {
+                    requireActivity().onBackPressedDispatcher.onBackPressed()
+                }
+                true
+            }
+            R.id.action_view_list -> {
+                if (isGridView) {
+                    isGridView = false
+                    saveSortPrefs()
+                    updateLayoutManager()
+                    currentMenu?.let { updateSortMenuChecks(it) }
+                }
+                true
+            }
+            R.id.action_view_grid -> {
+                if (!isGridView) {
+                    isGridView = true
+                    saveSortPrefs()
+                    updateLayoutManager()
+                    currentMenu?.let { updateSortMenuChecks(it) }
+                }
+                true
+            }
+            R.id.action_sort_by_name -> {
+                sortBy = SortBy.NAME
+                saveSortPrefs()
+                applyFilter()
+                currentMenu?.let { updateSortMenuChecks(it) }
+                true
+            }
+            R.id.action_sort_by_size -> {
+                sortBy = SortBy.SIZE
+                saveSortPrefs()
+                applyFilter()
+                currentMenu?.let { updateSortMenuChecks(it) }
+                true
+            }
+            R.id.action_sort_by_install_time -> {
+                sortBy = SortBy.INSTALL_TIME
+                saveSortPrefs()
+                applyFilter()
+                currentMenu?.let { updateSortMenuChecks(it) }
+                true
+            }
+            R.id.action_sort_order_ascending -> {
+                sortAsc = !sortAsc
+                saveSortPrefs()
+                applyFilter()
+                currentMenu?.let { updateSortMenuChecks(it) }
+                true
+            }
+            R.id.action_show_system -> {
+                showSystem = !menuItem.isChecked
+                menuItem.isChecked = showSystem
+                applyFilter()
+                true
+            }
+            R.id.action_pin_tab -> {
+                val added = PinnedTabsManager.toggleAppsTab(requireContext())
+                currentMenu?.let { updateSortMenuChecks(it) }
+                Toast.makeText(
+                    requireContext(),
+                    if (added) R.string.tab_pinned else R.string.tab_unpinned,
+                    Toast.LENGTH_SHORT
+                ).show()
+                true
+            }
+            R.id.action_copy_to_clipboard -> {
+                val selected = filteredApps.filter { it.packageName in selectedPackages }
+                if (selected.isNotEmpty()) {
+                    copyAppsToPasteClipboard(selected)
+                }
+                clearSelection()
+                true
+            }
+            R.id.action_delete_selected -> {
+                val selected = filteredApps.filter { it.packageName in selectedPackages && !it.isSystem }
+                clearSelection()
+                selected.forEach { uninstallApp(it) }
+                true
+            }
+            R.id.action_select_all -> {
+                selectedPackages.clear()
+                selectedPackages.addAll(filteredApps.map { it.packageName })
+                adapter.notifyDataSetChanged()
+                updateSelectionUi()
+                true
+            }
+            else -> false
+        }
+    }
+
     private fun applyFilter() {
         val q = searchQuery.lowercase()
         filteredApps.clear()
@@ -260,6 +397,12 @@ class InstalledAppsFragment : Fragment() {
             }
             filteredApps.add(app)
         }
+        val comparator = when (sortBy) {
+            SortBy.NAME -> compareBy<AppEntry> { it.label.lowercase() }
+            SortBy.SIZE -> compareBy<AppEntry> { it.apkSize }.thenBy { it.label.lowercase() }
+            SortBy.INSTALL_TIME -> compareBy<AppEntry> { it.lastUpdateTime }.thenBy { it.label.lowercase() }
+        }
+        filteredApps.sortWith(if (sortAsc) comparator else comparator.reversed())
         adapter.notifyDataSetChanged()
         binding.emptyText.isVisible = filteredApps.isEmpty() && !binding.progressBar.isVisible
     }
@@ -301,20 +444,32 @@ class InstalledAppsFragment : Fragment() {
     }
 
     private fun updateSelectionUi() {
-        val activity = activity as? AppCompatActivity ?: return
         val inSelection = selectedPackages.isNotEmpty()
-        activity.supportActionBar?.apply {
+        if (isEmbeddedTab) {
             if (inSelection) {
-                title = selectedPackages.size.toString()
-                setHomeAsUpIndicator(R.drawable.close_icon_control_normal_24dp)
+                binding.toolbar.title = selectedPackages.size.toString()
+                binding.toolbar.setNavigationIcon(R.drawable.close_icon_control_normal_24dp)
             } else {
-                setTitle(R.string.installed_apps_title)
-                setHomeAsUpIndicator(0)
+                binding.toolbar.setTitle(R.string.installed_apps_title)
+                binding.toolbar.navigationIcon = null
+            }
+        } else {
+            val activity = activity as? AppCompatActivity ?: return
+            activity.supportActionBar?.apply {
+                if (inSelection) {
+                    title = selectedPackages.size.toString()
+                    setHomeAsUpIndicator(R.drawable.close_icon_control_normal_24dp)
+                } else {
+                    setTitle(R.string.installed_apps_title)
+                    setHomeAsUpIndicator(0)
+                }
             }
         }
         currentMenu?.let { menu ->
             menu.findItem(R.id.action_search)?.isVisible = !inSelection
+            menu.findItem(R.id.action_view_sort)?.isVisible = !inSelection
             menu.findItem(R.id.action_show_system)?.isVisible = !inSelection
+            menu.findItem(R.id.action_pin_tab)?.isVisible = !inSelection
             menu.findItem(R.id.action_copy_to_clipboard)?.isVisible = inSelection
             menu.findItem(R.id.action_delete_selected)?.isVisible = inSelection
             menu.findItem(R.id.action_select_all)?.isVisible = inSelection
@@ -448,42 +603,57 @@ class InstalledAppsFragment : Fragment() {
     }
 
     private inner class AppsAdapter : RecyclerView.Adapter<AppsAdapter.ViewHolder>() {
-        inner class ViewHolder(val itemBinding: InstalledAppItemBinding) :
-            RecyclerView.ViewHolder(itemBinding.root)
+        inner class ViewHolder(
+            val listBinding: InstalledAppItemBinding?,
+            val gridBinding: InstalledAppGridItemBinding?
+        ) : RecyclerView.ViewHolder(listBinding?.root ?: gridBinding!!.root)
+
+        override fun getItemViewType(position: Int): Int = if (isGridView) 1 else 0
 
         override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ViewHolder {
-            val b = InstalledAppItemBinding.inflate(
-                LayoutInflater.from(parent.context), parent, false
-            )
-            return ViewHolder(b)
+            val inflater = LayoutInflater.from(parent.context)
+            return if (viewType == 1) {
+                ViewHolder(null, InstalledAppGridItemBinding.inflate(inflater, parent, false))
+            } else {
+                ViewHolder(InstalledAppItemBinding.inflate(inflater, parent, false), null)
+            }
         }
 
         override fun getItemCount(): Int = filteredApps.size
 
         override fun onBindViewHolder(holder: ViewHolder, position: Int) {
             val app = filteredApps[position]
-            val b = holder.itemBinding
-            b.iconImage.dispose()
-            b.iconImage.load(AppIconPackageName(app.packageName))
-            b.nameText.text = app.label
-            b.packageText.text = app.packageName
-            b.metaText.text = app.metaText
-            b.systemBadgeText.isVisible = app.isSystem
             val isSelected = app.packageName in selectedPackages
-            b.root.alpha = if (isSelected) 0.7f else 1.0f
-            b.iconImage.setOnClickListener { toggleSelection(app.packageName) }
-            b.root.setOnClickListener {
+            val root = holder.itemView
+            root.alpha = if (isSelected) 0.7f else 1.0f
+            val iconView = holder.listBinding?.iconImage ?: holder.gridBinding!!.iconImage
+            iconView.dispose()
+            iconView.load(AppIconPackageName(app.packageName))
+            iconView.setOnClickListener { toggleSelection(app.packageName) }
+
+            holder.listBinding?.let { b ->
+                b.nameText.text = app.label
+                b.packageText.text = app.packageName
+                b.metaText.text = app.metaText
+                b.systemBadgeText.isVisible = app.isSystem
+                b.moreButton.setOnClickListener { showAppMenu(b.moreButton, app) }
+            }
+            holder.gridBinding?.let { b ->
+                b.nameText.text = app.label
+                b.metaText.text = app.metaText
+            }
+
+            root.setOnClickListener {
                 if (selectedPackages.isNotEmpty()) {
                     toggleSelection(app.packageName)
                 } else {
-                    showAppMenu(b.moreButton, app)
+                    showAppMenu(holder.listBinding?.moreButton ?: root, app)
                 }
             }
-            b.root.setOnLongClickListener {
+            root.setOnLongClickListener {
                 toggleSelection(app.packageName)
                 true
             }
-            b.moreButton.setOnClickListener { showAppMenu(b.moreButton, app) }
         }
     }
 }
