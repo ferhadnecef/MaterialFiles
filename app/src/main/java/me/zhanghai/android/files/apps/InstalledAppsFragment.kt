@@ -227,7 +227,7 @@ class InstalledAppsFragment : Fragment() {
                 }
                 val meta = parts.joinToString(" · ")
                 val isSys = (info.flags and ApplicationInfo.FLAG_SYSTEM) != 0
-                val hasSplits = !pkgInfo.splitSourceDirs.isNullOrEmpty()
+                val hasSplits = !info.splitSourceDirs.isNullOrEmpty()
                 return AppEntry(
                     label, pkgInfo.packageName, ver, src, size, pkgInfo.lastUpdateTime, meta, isSys,
                     hasSplits
