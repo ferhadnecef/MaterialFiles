@@ -61,7 +61,7 @@ class MediaViewerActivity : AppActivity() {
     private var isPrepared = false
     private var controlsVisible = true
     private var handedOffVideoToService = false
-    private var wasVideoPlaying = false
+    private var userWantsVideoPlaying = false
     private var videoLastPos = 0
     private var pendingVideoSeekMs = 0
     private var appVolume = 1.0f
@@ -226,6 +226,9 @@ class MediaViewerActivity : AppActivity() {
             if (isPrepared && !isUserSeeking) {
                 val pos = currentPos()
                 val dur = currentDur()
+                if (!isAudio && isPlayingNow() && pos > 0) {
+                    videoLastPos = pos
+                }
                 if (dur > 0) {
                     binding.seekBar.max = dur
                     binding.seekBar.progress = pos
@@ -499,6 +502,7 @@ class MediaViewerActivity : AppActivity() {
                 binding.videoView.seekTo(pendingVideoSeekMs)
                 pendingVideoSeekMs = 0
             }
+            userWantsVideoPlaying = true
             binding.videoView.start()
             updatePlayPauseIcon()
             syncVideoCapsule()
@@ -514,6 +518,7 @@ class MediaViewerActivity : AppActivity() {
     private fun onMediaCompleted() {
         when (repeatMode) {
             RepeatMode.NO_REPEAT -> {
+                userWantsVideoPlaying = false
                 updatePlayPauseIcon()
                 setControlsVisible(true)
             }
@@ -638,6 +643,7 @@ class MediaViewerActivity : AppActivity() {
         if (isAudio) {
             mediaService?.startPlayback()
         } else {
+            userWantsVideoPlaying = true
             binding.videoView.start()
             syncVideoCapsule()
         }
@@ -647,6 +653,7 @@ class MediaViewerActivity : AppActivity() {
         if (isAudio) {
             mediaService?.pausePlayback()
         } else {
+            userWantsVideoPlaying = false
             binding.videoView.pause()
             syncVideoCapsule()
         }
@@ -695,17 +702,16 @@ class MediaViewerActivity : AppActivity() {
     override fun onPause() {
         super.onPause()
         if (!isAudio && !isFinishing && isPrepared) {
-            wasVideoPlaying = binding.videoView.isPlaying
-            if (wasVideoPlaying) {
-                videoLastPos = binding.videoView.currentPosition
+            val pos = binding.videoView.currentPosition
+            if (pos > 0) {
+                videoLastPos = pos
             }
         }
     }
 
     override fun onStop() {
         super.onStop()
-        if (!isAudio && !isFinishing && wasVideoPlaying) {
-            wasVideoPlaying = false
+        if (!isAudio && !isFinishing && userWantsVideoPlaying) {
             binding.videoView.pause()
             mediaService?.clearExternalSession()
             handedOffVideoToService = true

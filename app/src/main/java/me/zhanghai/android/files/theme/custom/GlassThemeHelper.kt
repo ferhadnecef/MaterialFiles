@@ -85,7 +85,8 @@ object GlassThemeHelper {
                 val child = view.getChildAt(i)
                 val name = child.javaClass.simpleName
                 if (!name.contains("AppBar") && !name.contains("Toolbar") &&
-                    !name.contains("Card") && !name.contains("NavigationView")
+                    !name.contains("Card") && !name.contains("Navigation") &&
+                    !name.contains("Drawer")
                 ) {
                     clearOpaqueRootBackgrounds(child, depth + 1)
                 }
@@ -98,7 +99,7 @@ object GlassThemeHelper {
         val ctx = view.context
         val isDark = (ctx.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) ==
             Configuration.UI_MODE_NIGHT_YES
-        val bgColor = if (isDark) Color.argb(250, 16, 17, 20) else Color.argb(250, 245, 246, 250)
+        val bgColor = if (isDark) Color.argb(252, 16, 17, 20) else Color.argb(252, 245, 246, 250)
         view.setBackgroundColor(bgColor)
     }
 

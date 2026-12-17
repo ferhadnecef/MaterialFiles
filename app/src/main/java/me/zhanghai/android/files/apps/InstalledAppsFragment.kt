@@ -641,6 +641,7 @@ class InstalledAppsFragment : Fragment() {
             val app = filteredApps[position]
             val isSelected = app.packageName in selectedPackages
             val root = holder.itemView
+            me.zhanghai.android.files.theme.custom.GlassThemeHelper.applyItemGlass(root)
             root.alpha = if (isSelected) 0.7f else 1.0f
             val iconView = holder.listBinding?.iconImage ?: holder.gridBinding!!.iconImage
             iconView.dispose()
