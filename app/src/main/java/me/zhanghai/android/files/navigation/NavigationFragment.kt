@@ -17,6 +17,7 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import java8.nio.file.Path
 import me.zhanghai.android.files.databinding.NavigationFragmentBinding
+import me.zhanghai.android.files.filelist.FileListDividerItemDecoration
 import me.zhanghai.android.files.settings.Settings
 import me.zhanghai.android.files.util.startActivitySafe
 
@@ -24,6 +25,8 @@ class NavigationFragment : Fragment(), NavigationItem.Listener {
     private lateinit var binding: NavigationFragmentBinding
 
     private lateinit var adapter: NavigationListAdapter
+
+    private var dividerDecoration: FileListDividerItemDecoration? = null
 
     lateinit var listener: Listener
 
@@ -121,6 +124,21 @@ class NavigationFragment : Fragment(), NavigationItem.Listener {
         val viewLifecycleOwner = viewLifecycleOwner
         NavigationItemListLiveData.observe(viewLifecycleOwner) { onNavigationItemsChanged(it) }
         listener.observeCurrentPath(viewLifecycleOwner) { onCurrentPathChanged(it) }
+        Settings.DRAWER_DIVIDERS.observe(viewLifecycleOwner) { onDrawerDividersChanged(it) }
+    }
+
+    private fun onDrawerDividersChanged(showDividers: Boolean) {
+        val existing = dividerDecoration
+        if (showDividers) {
+            if (existing == null) {
+                val deco = FileListDividerItemDecoration(requireContext())
+                dividerDecoration = deco
+                binding.recyclerView.addItemDecoration(deco)
+            }
+        } else if (existing != null) {
+            binding.recyclerView.removeItemDecoration(existing)
+            dividerDecoration = null
+        }
     }
 
     private fun onNavigationItemsChanged(navigationItems: List<NavigationItem?>) {

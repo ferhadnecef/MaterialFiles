@@ -254,6 +254,12 @@ object Settings {
             R.integer.pref_default_value_text_editor_font_size
         )
 
+    val DRAWER_DIVIDERS: SettingLiveData<Boolean> =
+        BooleanSettingLiveData(
+            R.string.pref_key_drawer_dividers,
+            R.bool.pref_default_value_drawer_dividers
+        )
+
     val DRAWER_ITEM_ORDER: SettingLiveData<String> =
         StringSettingLiveData(
             R.string.pref_key_drawer_item_order,

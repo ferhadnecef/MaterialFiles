@@ -107,4 +107,6 @@
     <string name="pref_key_drawer_hidden_keys">key_drawer_hidden_keys</string>
     <string name="pref_key_text_editor_font_size">key_text_editor_font_size</string>
     <integer name="pref_default_value_text_editor_font_size">14</integer>
+    <string name="pref_key_drawer_dividers">key_drawer_dividers</string>
+    <bool name="pref_default_value_drawer_dividers">false</bool>
 </resources>

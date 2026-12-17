@@ -747,4 +747,5 @@
     <string name="storage_primary_name">Daxili yaddaş</string>
     <string name="text_editor_font_size_increase">Şrifti böyüt</string>
     <string name="text_editor_font_size_decrease">Şrifti kiçilt</string>
+    <string name="settings_drawer_dividers_title">Yan paneldə ayırıcı xətlər</string>
 </resources>

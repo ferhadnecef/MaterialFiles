@@ -893,4 +893,5 @@
     <string name="storage_primary_name">Internal storage</string>
     <string name="text_editor_font_size_increase">Increase font size</string>
     <string name="text_editor_font_size_decrease">Decrease font size</string>
+    <string name="settings_drawer_dividers_title">Show sidebar dividers</string>
 </resources>
