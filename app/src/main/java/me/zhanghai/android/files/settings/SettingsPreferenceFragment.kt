@@ -11,6 +11,7 @@ import android.os.Bundle
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.preference.Preference
 import me.zhanghai.android.files.R
+import me.zhanghai.android.files.filelist.FileListDividerItemDecoration
 import me.zhanghai.android.files.navigation.DrawerCustomizationActivity
 import me.zhanghai.android.files.theme.custom.CustomThemeHelper
 import me.zhanghai.android.files.theme.custom.ThemeColor
@@ -23,6 +24,7 @@ import me.zhanghai.android.files.util.startActivitySafe
 
 class SettingsPreferenceFragment : PreferenceFragmentCompat() {
     private lateinit var localePreference: LocalePreference
+    private var dividerDecoration: FileListDividerItemDecoration? = null
 
     private val exportLauncher = registerForActivityResult(
         ActivityResultContracts.CreateDocument("application/json")
@@ -96,6 +98,22 @@ class SettingsPreferenceFragment : PreferenceFragmentCompat() {
         Settings.GLASS_STYLE.observe(viewLifecycleOwner, this::onGlassStyleChanged)
         Settings.GLASS_ALPHA.observe(viewLifecycleOwner, this::onGlassAlphaChanged)
         Settings.FONT_SCALE_PCT.observe(viewLifecycleOwner, this::onFontScaleChanged)
+        Settings.FILE_LIST_DIVIDERS.observe(viewLifecycleOwner, this::onDividersChanged)
+    }
+
+    private fun onDividersChanged(showDividers: Boolean) {
+        val rv = listView ?: return
+        val existing = dividerDecoration
+        if (showDividers) {
+            if (existing == null) {
+                val deco = FileListDividerItemDecoration(requireContext(), 16f)
+                dividerDecoration = deco
+                rv.addItemDecoration(deco)
+            }
+        } else if (existing != null) {
+            rv.removeItemDecoration(existing)
+            dividerDecoration = null
+        }
     }
 
     private fun onThemeColorChanged(themeColor: ThemeColor) {

@@ -8,12 +8,15 @@ import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import me.zhanghai.android.files.R
 
-class FileListDividerItemDecoration(context: Context) : RecyclerView.ItemDecoration() {
+class FileListDividerItemDecoration(
+    context: Context,
+    startInsetDp: Float = 72f
+) : RecyclerView.ItemDecoration() {
     private val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         color = ContextCompat.getColor(context, R.color.glass_divider)
         strokeWidth = context.resources.displayMetrics.density * 0.75f
     }
-    private val startInset = context.resources.displayMetrics.density * 72f
+    private val startInset = context.resources.displayMetrics.density * startInsetDp
     private val endInset = context.resources.displayMetrics.density * 16f
 
     override fun onDrawOver(c: Canvas, parent: RecyclerView, state: RecyclerView.State) {
