@@ -833,4 +833,5 @@
     <string name="unpin_tab">Открепить вкладку</string>
     <string name="tab_pinned">Вкладка закреплена</string>
     <string name="tab_unpinned">Вкладка откреплена</string>
+    <string name="open_in_new_tab">Открыть в новой вкладке</string>
 </resources>

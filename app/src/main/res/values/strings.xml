@@ -907,4 +907,5 @@
     <string name="unpin_tab">Unpin tab</string>
     <string name="tab_pinned">Tab pinned</string>
     <string name="tab_unpinned">Tab unpinned</string>
+    <string name="open_in_new_tab">Open in new tab</string>
 </resources>

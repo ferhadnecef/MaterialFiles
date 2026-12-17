@@ -38,6 +38,7 @@ import me.zhanghai.android.files.databinding.InstalledAppItemBinding
 import me.zhanghai.android.files.databinding.InstalledAppsFragmentBinding
 import me.zhanghai.android.files.file.fileProviderUri
 import me.zhanghai.android.files.file.loadFileItem
+import me.zhanghai.android.files.filelist.FileListActivity
 import me.zhanghai.android.files.filelist.FileListViewModel
 import me.zhanghai.android.files.filelist.PinnedTabsManager
 import me.zhanghai.android.files.filelist.fileItemSetOf
@@ -118,12 +119,16 @@ class InstalledAppsFragment : Fragment() {
 
         if (isEmbeddedTab) {
             binding.toolbar.setTitle(R.string.installed_apps_title)
-            binding.toolbar.navigationIcon = null
+            binding.toolbar.setNavigationIcon(R.drawable.menu_icon_control_normal_24dp)
             binding.toolbar.inflateMenu(R.menu.installed_apps)
             setupMenu(binding.toolbar.menu)
             binding.toolbar.setOnMenuItemClickListener { onMenuSelected(it) }
             binding.toolbar.setNavigationOnClickListener {
-                if (selectedPackages.isNotEmpty()) clearSelection()
+                if (selectedPackages.isNotEmpty()) {
+                    clearSelection()
+                } else {
+                    (activity as? FileListActivity)?.openDrawer()
+                }
             }
         } else {
             val activity = requireActivity() as AppCompatActivity
@@ -451,7 +456,7 @@ class InstalledAppsFragment : Fragment() {
                 binding.toolbar.setNavigationIcon(R.drawable.close_icon_control_normal_24dp)
             } else {
                 binding.toolbar.setTitle(R.string.installed_apps_title)
-                binding.toolbar.navigationIcon = null
+                binding.toolbar.setNavigationIcon(R.drawable.menu_icon_control_normal_24dp)
             }
         } else {
             val activity = activity as? AppCompatActivity ?: return

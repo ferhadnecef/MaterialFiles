@@ -1,8 +1,3 @@
-/*
- * Copyright (c) 2018 Hai Zhang <dreaming.in.code.zh@gmail.com>
- * All Rights Reserved.
- */
-
 package me.zhanghai.android.files.filelist
 
 import android.content.Context
@@ -10,29 +5,31 @@ import android.content.Intent
 import android.os.Bundle
 import android.view.KeyEvent
 import androidx.activity.result.contract.ActivityResultContract
-import androidx.core.view.ViewCompat
-import androidx.core.view.WindowInsetsCompat
-import androidx.core.view.isVisible
-import androidx.core.view.updatePadding
+import androidx.core.view.GravityCompat
 import androidx.fragment.app.Fragment
+import androidx.fragment.app.commit
+import androidx.lifecycle.LifecycleOwner
+import androidx.lifecycle.MutableLiveData
 import androidx.viewpager2.adapter.FragmentStateAdapter
-import com.google.android.material.dialog.MaterialAlertDialogBuilder
-import com.google.android.material.tabs.TabLayoutMediator
+import androidx.viewpager2.widget.ViewPager2
 import java8.nio.file.Path
+import java8.nio.file.Paths
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.app.AppActivity
 import me.zhanghai.android.files.apps.InstalledAppsFragment
 import me.zhanghai.android.files.databinding.FileListActivityBinding
 import me.zhanghai.android.files.file.MimeType
+import me.zhanghai.android.files.navigation.NavigationFragment
 import me.zhanghai.android.files.util.createIntent
 import me.zhanghai.android.files.util.extraPath
 import me.zhanghai.android.files.util.putArgs
 
-class FileListActivity : AppActivity() {
+class FileListActivity : AppActivity(), NavigationFragment.Listener {
     private lateinit var binding: FileListActivityBinding
     private lateinit var pagerAdapter: TabsPagerAdapter
-    private var tabMediator: TabLayoutMediator? = null
+    private lateinit var navigationFragment: NavigationFragment
     private var currentPinnedTabs: List<PinnedTabsManager.PinnedTab> = emptyList()
+    private val currentPathLiveData = MutableLiveData<Path>()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -40,53 +37,104 @@ class FileListActivity : AppActivity() {
         binding = FileListActivityBinding.inflate(layoutInflater)
         setContentView(binding.root)
 
-        ViewCompat.setOnApplyWindowInsetsListener(binding.tabLayout) { view, insets ->
-            val top = insets.getInsets(WindowInsetsCompat.Type.statusBars()).top
-            view.updatePadding(top = top)
-            insets
+        if (savedInstanceState == null) {
+            navigationFragment = NavigationFragment()
+            supportFragmentManager.commit { add(R.id.navigationFragment, navigationFragment) }
+        } else {
+            navigationFragment = supportFragmentManager.findFragmentById(R.id.navigationFragment)
+                as NavigationFragment
         }
+        navigationFragment.listener = this
 
         PinnedTabsManager.ensureLoaded(this)
         pagerAdapter = TabsPagerAdapter()
         binding.viewPager.adapter = pagerAdapter
         binding.viewPager.offscreenPageLimit = 3
+        binding.viewPager.getChildAt(0)?.overScrollMode = android.view.View.OVER_SCROLL_NEVER
+
+        binding.viewPager.registerOnPageChangeCallback(object : ViewPager2.OnPageChangeCallback() {
+            override fun onPageSelected(position: Int) {
+                val frag = findFragmentAt(position) as? FileListFragment
+                frag?.let { currentPathLiveData.value = it.currentPath }
+            }
+        })
 
         PinnedTabsManager.tabsLiveData.observe(this) { tabs ->
             currentPinnedTabs = tabs
             pagerAdapter.notifyDataSetChanged()
-            val showTabs = tabs.isNotEmpty()
-            binding.tabLayout.isVisible = showTabs
-            binding.viewPager.isUserInputEnabled = showTabs
-            tabMediator?.detach()
-            if (showTabs) {
-                tabMediator = TabLayoutMediator(binding.tabLayout, binding.viewPager) { tab, pos ->
-                    if (pos == 0) {
-                        tab.text = getString(R.string.storage_primary_name)
-                    } else {
-                        val pt = tabs.getOrNull(pos - 1)
-                        tab.text = pt?.title ?: ""
-                        tab.view.setOnLongClickListener {
-                            if (pt != null) {
-                                MaterialAlertDialogBuilder(this)
-                                    .setTitle(R.string.unpin_tab)
-                                    .setMessage(pt.title)
-                                    .setPositiveButton(android.R.string.ok) { _, _ ->
-                                        PinnedTabsManager.removeTab(this, pt.id)
-                                    }
-                                    .setNegativeButton(android.R.string.cancel, null)
-                                    .show()
-                            }
-                            true
-                        }
-                    }
-                }.also { it.attach() }
-            }
+            binding.viewPager.isUserInputEnabled = tabs.isNotEmpty()
         }
     }
 
+    private fun findFragmentAt(position: Int): Fragment? =
+        supportFragmentManager.findFragmentByTag("f${pagerAdapter.getItemId(position)}")
+
+    private fun mainFragment(): FileListFragment? = findFragmentAt(0) as? FileListFragment
+
+    fun openDrawer() {
+        binding.drawerLayout.openDrawer(GravityCompat.START)
+    }
+
+    fun switchToTab(id: String) {
+        val idx = currentPinnedTabs.indexOfFirst { it.id == id }
+        if (idx >= 0) {
+            binding.viewPager.setCurrentItem(idx + 1, true)
+        }
+    }
+
+    fun notifyFragmentPathChanged(fragment: FileListFragment, path: Path) {
+        val cur = findFragmentAt(binding.viewPager.currentItem)
+        if (cur === fragment) {
+            currentPathLiveData.value = path
+        }
+    }
+
+    override val currentPath: Path
+        get() = (findFragmentAt(binding.viewPager.currentItem) as? FileListFragment)?.currentPath
+            ?: mainFragment()?.currentPath
+            ?: currentPathLiveData.value
+            ?: Paths.get("/")
+
+    override fun navigateTo(path: Path) {
+        val cur = findFragmentAt(binding.viewPager.currentItem) as? FileListFragment
+        if (cur != null) {
+            cur.navigateTo(path)
+        } else {
+            binding.viewPager.setCurrentItem(0, false)
+            mainFragment()?.navigateTo(path)
+        }
+    }
+
+    override fun navigateToRoot(path: Path) {
+        val cur = findFragmentAt(binding.viewPager.currentItem) as? FileListFragment
+        if (cur != null) {
+            cur.navigateToRoot(path)
+        } else {
+            binding.viewPager.setCurrentItem(0, false)
+            mainFragment()?.navigateToRoot(path)
+        }
+    }
+
+    override fun navigateToDefaultRoot() {
+        val cur = findFragmentAt(binding.viewPager.currentItem) as? FileListFragment
+        if (cur != null) {
+            cur.navigateToDefaultRoot()
+        } else {
+            binding.viewPager.setCurrentItem(0, false)
+            mainFragment()?.navigateToDefaultRoot()
+        }
+    }
+
+    override fun observeCurrentPath(owner: LifecycleOwner, observer: (Path) -> Unit) {
+        currentPathLiveData.observe(owner, observer)
+    }
+
+    override fun closeNavigationDrawer() {
+        binding.drawerLayout.closeDrawer(GravityCompat.START)
+    }
+
     override fun onKeyShortcut(keyCode: Int, event: KeyEvent): Boolean {
-        val currentTag = "f${pagerAdapter.getItemId(binding.viewPager.currentItem)}"
-        val currentFrag = supportFragmentManager.findFragmentByTag(currentTag) as? FileListFragment
+        val currentFrag = findFragmentAt(binding.viewPager.currentItem) as? FileListFragment
         if (currentFrag != null && currentFrag.onKeyShortcut(keyCode, event)) {
             return true
         }

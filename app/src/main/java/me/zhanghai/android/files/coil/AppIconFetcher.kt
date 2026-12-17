@@ -7,6 +7,12 @@ package me.zhanghai.android.files.coil
 
 import android.content.Context
 import android.content.pm.ApplicationInfo
+import android.graphics.Bitmap
+import android.graphics.Canvas
+import android.graphics.Paint
+import android.graphics.PorterDuff
+import android.graphics.PorterDuffXfermode
+import android.graphics.RectF
 import androidx.core.graphics.drawable.toDrawable
 import coil.ImageLoader
 import coil.decode.DataSource
@@ -16,6 +22,7 @@ import coil.fetch.Fetcher
 import coil.request.Options
 import me.zhanghai.android.appiconloader.AppIconLoader
 import java.io.Closeable
+import kotlin.math.min
 
 class AppIconFetcher(
     private val options: Options,
@@ -24,9 +31,25 @@ class AppIconFetcher(
 ) : Fetcher {
     override suspend fun fetch(): FetchResult {
         val (applicationInfo, closeable) = getApplicationInfo()
-        val icon = closeable.use { appIconLoader.loadIcon(applicationInfo) }
+        val rawIcon = closeable.use { appIconLoader.loadIcon(applicationInfo) }
+        val icon = roundBitmap(rawIcon)
         // Not sampled because we only load with one fixed size.
         return DrawableResult(icon.toDrawable(options.context.resources), false, DataSource.DISK)
+    }
+
+    private fun roundBitmap(src: Bitmap): Bitmap {
+        val w = src.width
+        val h = src.height
+        if (w <= 0 || h <= 0) return src
+        val out = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
+        val canvas = Canvas(out)
+        val paint = Paint(Paint.ANTI_ALIAS_FLAG)
+        val rect = RectF(0f, 0f, w.toFloat(), h.toFloat())
+        val radius = min(w, h) * 0.22f
+        canvas.drawRoundRect(rect, radius, radius, paint)
+        paint.xfermode = PorterDuffXfermode(PorterDuff.Mode.SRC_IN)
+        canvas.drawBitmap(src, 0f, 0f, paint)
+        return out
     }
 
     abstract class Factory<T : Any>(

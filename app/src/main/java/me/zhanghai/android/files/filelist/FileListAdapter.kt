@@ -244,6 +244,7 @@ class FileListAdapter(
         val isReadOnly = path.fileSystem.isReadOnly
         menu.findItem(R.id.action_cut).isVisible = !hasPickOptions && !isReadOnly
         menu.findItem(R.id.action_copy).isVisible = !hasPickOptions
+        menu.findItem(R.id.action_open_in_new_tab)?.isVisible = isDirectory && path.isLinuxPath
         val checked = file in selectedFiles
         holder.itemLayout.isChecked = checked
         holder.nameText.apply {
@@ -400,6 +401,10 @@ class FileListAdapter(
                     listener.copyPath(file)
                     true
                 }
+                R.id.action_open_in_new_tab -> {
+                    listener.openInNewTab(file)
+                    true
+                }
                 R.id.action_add_bookmark -> {
                     listener.addBookmark(file)
                     true
@@ -512,6 +517,7 @@ class FileListAdapter(
         fun shareFile(file: FileItem)
         fun copyPath(file: FileItem)
         fun addBookmark(file: FileItem)
+        fun openInNewTab(file: FileItem)
         fun togglePin(file: FileItem)
         fun createShortcut(file: FileItem)
         fun showPropertiesDialog(file: FileItem)

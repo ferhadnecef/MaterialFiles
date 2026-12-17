@@ -213,6 +213,9 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
     override fun onActivityCreated(savedInstanceState: Bundle?) {
         super.onActivityCreated(savedInstanceState)
 
+        if (requireActivity() is FileListActivity) {
+            binding.drawerLayout?.setDrawerLockMode(androidx.drawerlayout.widget.DrawerLayout.LOCK_MODE_LOCKED_CLOSED)
+        }
         if (savedInstanceState == null) {
             navigationFragment = NavigationFragment()
             childFragmentManager.commit { add(R.id.navigationFragment, navigationFragment) }
@@ -474,7 +477,12 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
     override fun onOptionsItemSelected(item: MenuItem): Boolean {
         return when (item.itemId) {
             android.R.id.home -> {
-                binding.drawerLayout?.openDrawer(GravityCompat.START)
+                val fla = activity as? FileListActivity
+                if (fla != null) {
+                    fla.openDrawer()
+                } else {
+                    binding.drawerLayout?.openDrawer(GravityCompat.START)
+                }
                 if (binding.persistentDrawerLayout != null) {
                     Settings.FILE_LIST_PERSISTENT_DRAWER_OPEN.putValue(
                         !Settings.FILE_LIST_PERSISTENT_DRAWER_OPEN.valueCompat
@@ -546,8 +554,7 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
             }
             R.id.action_pin_tab -> {
                 val curPath = viewModel.currentPath
-                val label = curPath.fileName?.toString()
-                    ?: getString(R.string.storage_primary_name)
+                val label = tabLabelForPath(curPath)
                 val added = PinnedTabsManager.toggleFolderTab(requireContext(), curPath, label)
                 showToast(if (added) R.string.tab_pinned else R.string.tab_unpinned)
                 true
@@ -1480,6 +1487,23 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
 
     override fun addBookmark(file: FileItem) {
         addBookmark(file.path)
+    }
+
+    override fun openInNewTab(file: FileItem) {
+        val path = file.path
+        if (!PinnedTabsManager.isFolderPinned(requireContext(), path)) {
+            PinnedTabsManager.toggleFolderTab(requireContext(), path, tabLabelForPath(path))
+            showToast(R.string.tab_pinned)
+        }
+        (activity as? FileListActivity)?.switchToTab("folder:$path")
+    }
+
+    private fun tabLabelForPath(path: Path): String {
+        val s = path.toString()
+        if (s == "/storage/emulated/0" || s == "/" || path.fileName == null) {
+            return getString(R.string.storage_primary_name)
+        }
+        return path.fileName.toString()
     }
 
     override fun togglePin(file: FileItem) {

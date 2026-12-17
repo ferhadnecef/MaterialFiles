@@ -183,7 +183,11 @@ class MediaPlaybackService : Service() {
                     isPrepared = true
                     player.setVolume(appVolume, appVolume)
                     if (seekPosMs > 0) {
-                        player.seekTo(seekPosMs)
+                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                            player.seekTo(seekPosMs.toLong(), MediaPlayer.SEEK_CLOSEST)
+                        } else {
+                            player.seekTo(seekPosMs)
+                        }
                     }
                     player.start()
                     val dur = player.duration.coerceAtLeast(0)

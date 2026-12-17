@@ -760,4 +760,5 @@
     <string name="unpin_tab">Vərəqi ayır</string>
     <string name="tab_pinned">Vərəq bərkidildi</string>
     <string name="tab_unpinned">Vərəq ayrıldı</string>
+    <string name="open_in_new_tab">Yeni vərəqdə aç</string>
 </resources>
