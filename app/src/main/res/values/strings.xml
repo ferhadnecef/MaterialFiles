@@ -822,6 +822,14 @@
     <string name="drawer_section_standard">Standard directories</string>
     <string name="drawer_section_bookmarks">Bookmarks</string>
     <string name="drawer_section_menu">Apps &amp; Tools</string>
+    <string name="drawer_hide_confirm_title">Hide sidebar item?</string>
+    <string name="drawer_hide_confirm_message">Hide \"%s\" from the sidebar? You can restore it later in Edit sidebar.</string>
+    <string name="drawer_hide_action">Hide</string>
+    <string name="drawer_hidden_items_title">Hidden items</string>
+    <string name="drawer_hidden_items_summary">Restore hidden sidebar tabs (%d)</string>
+    <string name="drawer_hidden_items_empty">No hidden items</string>
+    <string name="drawer_restore_action">Restore</string>
+    <string name="drawer_restore_all_action">Restore all</string>
     <string name="settings_file_list_dividers_title">Show list dividers</string>
     <string name="settings_drawer_customize_title">Customize navigation drawer</string>
     <string name="settings_drawer_customize_summary">Show, hide, or configure sidebar tabs</string>

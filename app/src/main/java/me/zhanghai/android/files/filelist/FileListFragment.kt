@@ -236,6 +236,13 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
             )
         }
         binding.appBarLayout.syncBackgroundColorTo(binding.overlayToolbar)
+        if (me.zhanghai.android.files.theme.custom.GlassThemeHelper.isGlassEnabled()) {
+            val popupColor = androidx.core.content.ContextCompat.getColor(
+                requireContext(), R.color.glass_popup_surface
+            )
+            binding.overlayToolbar.setBackgroundColor(popupColor)
+            binding.appBarLayout.setBackgroundColor(popupColor)
+        }
         binding.breadcrumbLayout.setListener(this)
         if (!(activity.hasSw600Dp && activity.isOrientationLandscape)) {
             binding.swipeRefreshLayout.setProgressViewEndTarget(

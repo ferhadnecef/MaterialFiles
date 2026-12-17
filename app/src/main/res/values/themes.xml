@@ -99,10 +99,23 @@
         <item name="colorSurfaceContainerHigh">@color/glass_popup_surface</item>
         <item name="colorSurfaceContainerHighest">@color/glass_popup_surface</item>
         <item name="colorBackgroundFloating">@color/glass_popup_surface</item>
+        <item name="android:popupBackground">@color/glass_popup_surface</item>
+        <item name="popupMenuBackground">@color/glass_popup_surface</item>
+        <item name="actionBarPopupTheme">@style/ThemeOverlay.MaterialFiles.Glass.Popup</item>
+        <item name="popupTheme">@style/ThemeOverlay.MaterialFiles.Glass.Popup</item>
         <item name="android:colorBackground">@color/glass_surface</item>
         <item name="colorAppBarSurface">@color/glass_appbar_surface</item>
         <item name="android:windowShowWallpaper">true</item>
         <item name="android:windowIsTranslucent">true</item>
         <item name="android:windowBackground">@color/glass_surface</item>
+    </style>
+
+    <style name="ThemeOverlay.MaterialFiles.Glass.Popup" parent="ThemeOverlay.MaterialFiles.ActionBarPopup">
+        <item name="colorSurface">@color/glass_popup_surface</item>
+        <item name="colorSurfaceContainer">@color/glass_popup_surface</item>
+        <item name="colorSurfaceContainerHigh">@color/glass_popup_surface</item>
+        <item name="android:colorBackground">@color/glass_popup_surface</item>
+        <item name="android:popupBackground">@color/glass_popup_surface</item>
+        <item name="popupMenuBackground">@color/glass_popup_surface</item>
     </style>
 </resources>

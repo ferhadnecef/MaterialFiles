@@ -49,9 +49,25 @@ class NavigationFragment : Fragment(), NavigationItem.Listener {
         me.zhanghai.android.files.theme.custom.GlassThemeHelper.applyDrawerGlass(binding.root)
 
         val touchHelper = ItemTouchHelper(object : ItemTouchHelper.SimpleCallback(
-            ItemTouchHelper.UP or ItemTouchHelper.DOWN, 0
+            ItemTouchHelper.UP or ItemTouchHelper.DOWN,
+            ItemTouchHelper.START or ItemTouchHelper.END
         ) {
             override fun isLongPressDragEnabled(): Boolean = false
+
+            override fun getSwipeDirs(
+                recyclerView: RecyclerView,
+                viewHolder: RecyclerView.ViewHolder
+            ): Int {
+                val pos = viewHolder.bindingAdapterPosition
+                val item = if (pos in 0 until adapter.itemCount) adapter.getItem(pos) else null
+                if (item == null ||
+                    item.stableKey == "menu:${me.zhanghai.android.files.R.string.navigation_settings}" ||
+                    item.stableKey == "menu:${me.zhanghai.android.files.R.string.navigation_customize_drawer}"
+                ) {
+                    return 0
+                }
+                return super.getSwipeDirs(recyclerView, viewHolder)
+            }
 
             override fun onMove(
                 recyclerView: RecyclerView,
@@ -65,7 +81,28 @@ class NavigationFragment : Fragment(), NavigationItem.Listener {
                 return true
             }
 
-            override fun onSwiped(viewHolder: RecyclerView.ViewHolder, direction: Int) {}
+            override fun onSwiped(viewHolder: RecyclerView.ViewHolder, direction: Int) {
+                val pos = viewHolder.bindingAdapterPosition
+                if (pos == RecyclerView.NO_POSITION) return
+                val item = adapter.getItem(pos) ?: run {
+                    adapter.notifyItemChanged(pos)
+                    return
+                }
+                val title = item.getTitle(requireContext())
+                com.google.android.material.dialog.MaterialAlertDialogBuilder(requireContext())
+                    .setTitle(me.zhanghai.android.files.R.string.drawer_hide_confirm_title)
+                    .setMessage(getString(me.zhanghai.android.files.R.string.drawer_hide_confirm_message, title))
+                    .setPositiveButton(me.zhanghai.android.files.R.string.drawer_hide_action) { _, _ ->
+                        DrawerHiddenHelper.hide(item.stableKey, title)
+                    }
+                    .setNegativeButton(android.R.string.cancel) { _, _ ->
+                        adapter.notifyItemChanged(pos)
+                    }
+                    .setOnCancelListener {
+                        adapter.notifyItemChanged(pos)
+                    }
+                    .show()
+            }
 
             override fun clearView(
                 recyclerView: RecyclerView,

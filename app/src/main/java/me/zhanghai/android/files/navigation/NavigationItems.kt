@@ -37,9 +37,39 @@ import me.zhanghai.android.files.util.putArgs
 import me.zhanghai.android.files.util.supportsExternalStorageManager
 import me.zhanghai.android.files.util.valueCompat
 
+object DrawerHiddenHelper {
+    fun getHiddenEntries(): List<Pair<String, String>> {
+        val raw = Settings.DRAWER_HIDDEN_KEYS.valueCompat
+        if (raw.isBlank()) return emptyList()
+        return raw.split('\n').mapNotNull { line ->
+            if (line.isBlank()) return@mapNotNull null
+            val idx = line.indexOf('\t')
+            if (idx > 0) line.substring(0, idx) to line.substring(idx + 1) else line to line
+        }
+    }
+
+    fun getHiddenKeys(): Set<String> = getHiddenEntries().map { it.first }.toSet()
+
+    fun hide(key: String, label: String) {
+        val entries = getHiddenEntries().filterNot { it.first == key }.toMutableList()
+        entries.add(key to label.replace('\t', ' ').replace('\n', ' '))
+        Settings.DRAWER_HIDDEN_KEYS.putValue(entries.joinToString("\n") { "${it.first}\t${it.second}" })
+    }
+
+    fun restore(key: String) {
+        val entries = getHiddenEntries().filterNot { it.first == key }
+        Settings.DRAWER_HIDDEN_KEYS.putValue(entries.joinToString("\n") { "${it.first}\t${it.second}" })
+    }
+
+    fun restoreAll() {
+        Settings.DRAWER_HIDDEN_KEYS.putValue("")
+    }
+}
+
 val navigationItems: List<NavigationItem?>
     get() =
         mutableListOf<NavigationItem?>().apply {
+            val hiddenKeys = DrawerHiddenHelper.getHiddenKeys()
             val defaultOrder = listOf("storages", "standard", "bookmarks", "menu")
             val savedOrder = Settings.DRAWER_SECTION_ORDER.valueCompat
                 .split(',')
@@ -47,7 +77,7 @@ val navigationItems: List<NavigationItem?>
                 .filter { it in defaultOrder }
             val order = (savedOrder + defaultOrder).distinct()
             for (section in order) {
-                val sectionItems = when (section) {
+                val rawItems = when (section) {
                     "storages" -> buildList {
                         addAll(storageItems)
                         if (Environment::class.supportsExternalStorageManager()) {
@@ -66,6 +96,7 @@ val navigationItems: List<NavigationItem?>
                     "menu" -> menuItems
                     else -> emptyList()
                 }
+                val sectionItems = rawItems.filter { it.stableKey !in hiddenKeys }
                 if (sectionItems.isNotEmpty()) {
                     if (isNotEmpty()) add(null)
                     addAll(sectionItems)

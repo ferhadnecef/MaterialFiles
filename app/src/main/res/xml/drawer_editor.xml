@@ -32,6 +32,10 @@
         <Preference
             android:key="drawer_section_order_btn"
             android:title="@string/drawer_editor_section_order" />
+
+        <Preference
+            android:key="drawer_hidden_items_btn"
+            android:title="@string/drawer_hidden_items_title" />
     </PreferenceCategory>
 
     <PreferenceCategory android:title="@string/settings_behavior_title">

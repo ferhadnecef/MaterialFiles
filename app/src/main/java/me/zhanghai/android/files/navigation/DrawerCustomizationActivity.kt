@@ -63,6 +63,80 @@ class DrawerEditorPreferenceFragment : PreferenceFragmentCompat() {
                 showSectionOrderDialog()
                 true
             }
+        val hiddenPref = findPreference<androidx.preference.Preference>("drawer_hidden_items_btn")
+        hiddenPref?.setOnPreferenceClickListener {
+            showHiddenItemsDialog()
+            true
+        }
+        me.zhanghai.android.files.settings.Settings.DRAWER_HIDDEN_KEYS.observe(this) {
+            hiddenPref?.summary = getString(
+                R.string.drawer_hidden_items_summary,
+                DrawerHiddenHelper.getHiddenEntries().size
+            )
+        }
+    }
+
+    private fun showHiddenItemsDialog() {
+        val ctx = requireContext()
+        val entries = DrawerHiddenHelper.getHiddenEntries().toMutableList()
+        if (entries.isEmpty()) {
+            com.google.android.material.dialog.MaterialAlertDialogBuilder(ctx)
+                .setTitle(R.string.drawer_hidden_items_title)
+                .setMessage(R.string.drawer_hidden_items_empty)
+                .setPositiveButton(android.R.string.ok, null)
+                .show()
+            return
+        }
+        val listLayout = android.widget.LinearLayout(ctx).apply {
+            orientation = android.widget.LinearLayout.VERTICAL
+            val pad = (16 * resources.displayMetrics.density).toInt()
+            setPadding(pad, pad / 2, pad, pad / 2)
+        }
+        lateinit var dialog: androidx.appcompat.app.AlertDialog
+        lateinit var rebuild: () -> Unit
+        rebuild = {
+            listLayout.removeAllViews()
+            if (entries.isEmpty()) {
+                dialog.dismiss()
+            } else {
+                entries.forEach { (key, label) ->
+                    val row = android.widget.LinearLayout(ctx).apply {
+                        orientation = android.widget.LinearLayout.HORIZONTAL
+                        gravity = android.view.Gravity.CENTER_VERTICAL
+                        val vp = (6 * resources.displayMetrics.density).toInt()
+                        setPadding(0, vp, 0, vp)
+                    }
+                    val tv = android.widget.TextView(ctx).apply {
+                        text = label
+                        textSize = 15f
+                        layoutParams = android.widget.LinearLayout.LayoutParams(
+                            0, android.view.ViewGroup.LayoutParams.WRAP_CONTENT, 1f
+                        )
+                    }
+                    val btn = android.widget.Button(ctx).apply {
+                        setText(R.string.drawer_restore_action)
+                        setOnClickListener {
+                            DrawerHiddenHelper.restore(key)
+                            entries.removeAll { it.first == key }
+                            rebuild()
+                        }
+                    }
+                    row.addView(tv)
+                    row.addView(btn)
+                    listLayout.addView(row)
+                }
+            }
+        }
+        dialog = com.google.android.material.dialog.MaterialAlertDialogBuilder(ctx)
+            .setTitle(R.string.drawer_hidden_items_title)
+            .setView(listLayout)
+            .setPositiveButton(R.string.drawer_restore_all_action) { _, _ ->
+                DrawerHiddenHelper.restoreAll()
+            }
+            .setNegativeButton(android.R.string.cancel, null)
+            .create()
+        rebuild()
+        dialog.show()
     }
 
     private fun showSectionOrderDialog() {

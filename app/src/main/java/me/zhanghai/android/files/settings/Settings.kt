@@ -253,4 +253,10 @@ object Settings {
             R.string.pref_key_drawer_item_order,
             R.string.pref_default_value_empty
         )
+
+    val DRAWER_HIDDEN_KEYS: SettingLiveData<String> =
+        StringSettingLiveData(
+            R.string.pref_key_drawer_hidden_keys,
+            R.string.pref_default_value_empty
+        )
 }
