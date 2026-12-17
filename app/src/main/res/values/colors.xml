@@ -28,7 +28,8 @@
     <color name="color_surface">@color/color_surface_light</color>
 
     <color name="glass_surface">@android:color/transparent</color>
-    <color name="glass_appbar_surface">#66F0F6FC</color>
+    <color name="glass_appbar_surface">#F2F5F7FA</color>
+    <color name="glass_popup_surface">#F5FFFFFF</color>
     <color name="glass_divider">#22000000</color>
     <color name="launcher_icon_bg">#0F1419</color>
 

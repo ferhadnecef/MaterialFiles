@@ -96,9 +96,9 @@
         <item name="colorSurfaceContainerLowest">@color/glass_surface</item>
         <item name="colorSurfaceContainerLow">@color/glass_surface</item>
         <item name="colorSurfaceContainer">@color/glass_surface</item>
-        <item name="colorSurfaceContainerHigh">@color/glass_appbar_surface</item>
-        <item name="colorSurfaceContainerHighest">@color/glass_appbar_surface</item>
-        <item name="colorBackgroundFloating">@color/glass_appbar_surface</item>
+        <item name="colorSurfaceContainerHigh">@color/glass_popup_surface</item>
+        <item name="colorSurfaceContainerHighest">@color/glass_popup_surface</item>
+        <item name="colorBackgroundFloating">@color/glass_popup_surface</item>
         <item name="android:colorBackground">@color/glass_surface</item>
         <item name="colorAppBarSurface">@color/glass_appbar_surface</item>
         <item name="android:windowShowWallpaper">true</item>
