@@ -28,49 +28,41 @@ object GlassThemeHelper {
         window.addFlags(WindowManager.LayoutParams.FLAG_SHOW_WALLPAPER)
 
         val alphaPct = Settings.GLASS_ALPHA.valueCompat.coerceIn(15, 85)
-        // Map slider 15..85 to rich translucent glass tint so it looks great even when OEM blocks wallpaper
         val bgAlpha = (alphaPct * 255) / 100
         val isDark = (activity.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) ==
             Configuration.UI_MODE_NIGHT_YES
         val isLiquid = isLiquidStyle()
 
+        // Neutral deep obsidian / frosted slate matching system dark apps
         val baseGradient = if (isDark) {
             GradientDrawable(
-                GradientDrawable.Orientation.TL_BR,
+                GradientDrawable.Orientation.TOP_BOTTOM,
                 intArrayOf(
-                    Color.argb(bgAlpha, 14, 24, 36),
-                    Color.argb(bgAlpha, 10, 14, 22),
-                    Color.argb(bgAlpha, 18, 28, 34)
+                    Color.argb((bgAlpha + 35).coerceAtMost(245), 14, 15, 18),
+                    Color.argb((bgAlpha + 45).coerceAtMost(250), 6, 7, 9)
                 )
             )
         } else {
             GradientDrawable(
-                GradientDrawable.Orientation.TL_BR,
+                GradientDrawable.Orientation.TOP_BOTTOM,
                 intArrayOf(
-                    Color.argb(bgAlpha, 215, 232, 248),
-                    Color.argb(bgAlpha, 236, 242, 250),
-                    Color.argb(bgAlpha, 220, 238, 240)
+                    Color.argb((bgAlpha + 30).coerceAtMost(245), 242, 244, 248),
+                    Color.argb((bgAlpha + 40).coerceAtMost(250), 232, 235, 240)
                 )
             )
         }
 
-        val glowAlpha = if (isLiquid) (if (isDark) 75 else 110) else (if (isDark) 35 else 55)
-        val glowTop = GradientDrawable(
-            GradientDrawable.Orientation.TOP_BOTTOM,
-            intArrayOf(
-                if (isDark) Color.argb(glowAlpha, 45, 160, 175) else Color.argb(glowAlpha, 255, 255, 255),
-                Color.TRANSPARENT
+        val sheenAlpha = if (isLiquid) (if (isDark) 14 else 55) else 0
+        val glassBg = if (sheenAlpha > 0) {
+            val sheen = GradientDrawable(
+                GradientDrawable.Orientation.TOP_BOTTOM,
+                intArrayOf(Color.argb(sheenAlpha, 255, 255, 255), Color.TRANSPARENT)
             )
-        )
-        val glowBottom = GradientDrawable(
-            GradientDrawable.Orientation.BOTTOM_TOP,
-            intArrayOf(
-                if (isDark) Color.argb(glowAlpha / 2, 190, 145, 65) else Color.argb(glowAlpha / 2, 140, 195, 235),
-                Color.TRANSPARENT
-            )
-        )
+            LayerDrawable(arrayOf(baseGradient, sheen))
+        } else {
+            baseGradient
+        }
 
-        val glassBg = LayerDrawable(arrayOf(baseGradient, glowTop, glowBottom))
         window.setBackgroundDrawable(glassBg)
         window.decorView.post {
             val content = activity.findViewById<ViewGroup>(android.R.id.content)
@@ -78,7 +70,7 @@ object GlassThemeHelper {
         }
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             window.addFlags(WindowManager.LayoutParams.FLAG_BLUR_BEHIND)
-            window.setBackgroundBlurRadius(if (isLiquid) 60 else 32)
+            window.setBackgroundBlurRadius(if (isLiquid) 56 else 32)
         }
     }
 
@@ -101,6 +93,15 @@ object GlassThemeHelper {
         }
     }
 
+    fun applyDrawerGlass(view: View) {
+        if (!isGlassEnabled()) return
+        val ctx = view.context
+        val isDark = (ctx.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) ==
+            Configuration.UI_MODE_NIGHT_YES
+        val bgColor = if (isDark) Color.argb(238, 16, 17, 20) else Color.argb(242, 245, 246, 250)
+        view.setBackgroundColor(bgColor)
+    }
+
     fun applyItemGlass(view: View) {
         if (!isGlassEnabled() || !isLiquidStyle()) return
         val ctx = view.context
@@ -108,13 +109,13 @@ object GlassThemeHelper {
         val isDark = (ctx.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) ==
             Configuration.UI_MODE_NIGHT_YES
         val alphaPct = Settings.GLASS_ALPHA.valueCompat.coerceIn(15, 85)
-        val cardAlpha = ((alphaPct * 0.52f) * 255 / 100).toInt().coerceIn(28, 165)
-        val topCol = if (isDark) Color.argb((cardAlpha + 34).coerceAtMost(255), 255, 255, 255)
-        else Color.argb((cardAlpha + 48).coerceAtMost(255), 255, 255, 255)
-        val botCol = if (isDark) Color.argb(cardAlpha, 20, 28, 40)
-        else Color.argb(cardAlpha, 230, 240, 252)
-        val strokeCol = if (isDark) Color.argb(85, 255, 255, 255)
-        else Color.argb(145, 255, 255, 255)
+        val baseAlpha = (140 + alphaPct).coerceIn(155, 228)
+        val topCol = if (isDark) Color.argb(baseAlpha, 30, 31, 36)
+        else Color.argb(baseAlpha, 255, 255, 255)
+        val botCol = if (isDark) Color.argb(baseAlpha, 22, 23, 27)
+        else Color.argb(baseAlpha, 242, 245, 250)
+        val strokeCol = if (isDark) Color.argb(34, 255, 255, 255)
+        else Color.argb(90, 255, 255, 255)
 
         val bg = GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, intArrayOf(topCol, botCol)).apply {
             cornerRadius = 16f * d
