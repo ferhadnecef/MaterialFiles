@@ -117,6 +117,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_gravity="center"
+                android:gravity="center_vertical"
                 android:orientation="horizontal">
 
                 <ImageButton
@@ -130,12 +131,12 @@
 
                 <ImageButton
                     android:id="@+id/playPauseButton"
-                    android:layout_width="60dp"
-                    android:layout_height="60dp"
+                    android:layout_width="52dp"
+                    android:layout_height="52dp"
                     android:layout_marginHorizontal="20dp"
                     android:background="@drawable/media_play_pause_button_bg"
                     android:contentDescription="@null"
-                    android:padding="16dp"
+                    android:padding="14dp"
                     android:scaleType="centerInside"
                     android:src="@drawable/media_pause_24dp"
                     app:tint="@android:color/white" />
