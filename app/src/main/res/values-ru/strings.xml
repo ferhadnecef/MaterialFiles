@@ -821,4 +821,5 @@
     <string name="text_editor_font_size_increase">Увеличить шрифт</string>
     <string name="text_editor_font_size_decrease">Уменьшить шрифт</string>
     <string name="settings_drawer_dividers_title">Разделители в боковой панели</string>
+    <string name="installed_apps_copied_to_clipboard">Скопировано APK: %1$d — откройте нужную папку и нажмите «Вставить»</string>
 </resources>

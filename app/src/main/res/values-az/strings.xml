@@ -748,4 +748,5 @@
     <string name="text_editor_font_size_increase">Şrifti böyüt</string>
     <string name="text_editor_font_size_decrease">Şrifti kiçilt</string>
     <string name="settings_drawer_dividers_title">Yan paneldə ayırıcı xətlər</string>
+    <string name="installed_apps_copied_to_clipboard">Kopyalandı: %1$d APK — istənilən qovluğa keçib Yapışdır düyməsinə toxunun</string>
 </resources>

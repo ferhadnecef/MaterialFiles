@@ -33,6 +33,9 @@ import me.zhanghai.android.files.coil.AppIconPackageName
 import me.zhanghai.android.files.databinding.InstalledAppItemBinding
 import me.zhanghai.android.files.databinding.InstalledAppsFragmentBinding
 import me.zhanghai.android.files.file.fileProviderUri
+import me.zhanghai.android.files.file.loadFileItem
+import me.zhanghai.android.files.filelist.FileListViewModel
+import me.zhanghai.android.files.filelist.fileItemSetOf
 import me.zhanghai.android.files.util.startActivitySafe
 import java.io.File
 import java.util.concurrent.Executors
@@ -56,9 +59,11 @@ class InstalledAppsFragment : Fragment() {
     private val executor = Executors.newSingleThreadExecutor()
     private val allApps = mutableListOf<AppEntry>()
     private val filteredApps = mutableListOf<AppEntry>()
+    private val selectedPackages = linkedSetOf<String>()
     private lateinit var adapter: AppsAdapter
     private var showSystem = false
     private var searchQuery = ""
+    private var currentMenu: Menu? = null
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -84,6 +89,7 @@ class InstalledAppsFragment : Fragment() {
 
         activity.addMenuProvider(object : MenuProvider {
             override fun onCreateMenu(menu: Menu, menuInflater: MenuInflater) {
+                currentMenu = menu
                 menuInflater.inflate(R.menu.installed_apps, menu)
                 val searchItem = menu.findItem(R.id.action_search)
                 val searchView = searchItem.actionView as SearchView
@@ -97,18 +103,44 @@ class InstalledAppsFragment : Fragment() {
                     }
                 })
                 menu.findItem(R.id.action_show_system).isChecked = showSystem
+                updateSelectionUi()
             }
 
             override fun onMenuItemSelected(menuItem: MenuItem): Boolean {
                 return when (menuItem.itemId) {
                     android.R.id.home -> {
-                        activity.onBackPressedDispatcher.onBackPressed()
+                        if (selectedPackages.isNotEmpty()) {
+                            clearSelection()
+                        } else {
+                            activity.onBackPressedDispatcher.onBackPressed()
+                        }
                         true
                     }
                     R.id.action_show_system -> {
                         showSystem = !menuItem.isChecked
                         menuItem.isChecked = showSystem
                         applyFilter()
+                        true
+                    }
+                    R.id.action_copy_to_clipboard -> {
+                        val selected = filteredApps.filter { it.packageName in selectedPackages }
+                        if (selected.isNotEmpty()) {
+                            copyAppsToPasteClipboard(selected)
+                        }
+                        clearSelection()
+                        true
+                    }
+                    R.id.action_delete_selected -> {
+                        val selected = filteredApps.filter { it.packageName in selectedPackages && !it.isSystem }
+                        clearSelection()
+                        selected.forEach { uninstallApp(it) }
+                        true
+                    }
+                    R.id.action_select_all -> {
+                        selectedPackages.clear()
+                        selectedPackages.addAll(filteredApps.map { it.packageName })
+                        adapter.notifyDataSetChanged()
+                        updateSelectionUi()
                         true
                     }
                     else -> false
@@ -186,14 +218,16 @@ class InstalledAppsFragment : Fragment() {
 
     private fun showAppMenu(anchor: View, app: AppEntry) {
         val popup = PopupMenu(requireContext(), anchor)
-        popup.menu.add(0, 1, 0, R.string.installed_apps_copy_apk)
-        popup.menu.add(0, 2, 1, R.string.installed_apps_share_apk)
+        popup.menu.add(0, 0, 0, R.string.copy)
+        popup.menu.add(0, 1, 1, R.string.installed_apps_copy_apk)
+        popup.menu.add(0, 2, 2, R.string.installed_apps_share_apk)
         if (!app.isSystem) {
-            popup.menu.add(0, 3, 2, R.string.installed_apps_uninstall)
+            popup.menu.add(0, 3, 3, R.string.installed_apps_uninstall)
         }
-        popup.menu.add(0, 4, 3, R.string.installed_apps_app_info)
+        popup.menu.add(0, 4, 4, R.string.installed_apps_app_info)
         popup.setOnMenuItemClickListener { item ->
             when (item.itemId) {
+                0 -> copyAppsToPasteClipboard(listOf(app))
                 1 -> copyApkToDownloads(app)
                 2 -> shareApk(app)
                 3 -> uninstallApp(app)
@@ -202,6 +236,72 @@ class InstalledAppsFragment : Fragment() {
             true
         }
         popup.show()
+    }
+
+    private fun toggleSelection(packageName: String) {
+        if (!selectedPackages.add(packageName)) {
+            selectedPackages.remove(packageName)
+        }
+        adapter.notifyDataSetChanged()
+        updateSelectionUi()
+    }
+
+    private fun clearSelection() {
+        selectedPackages.clear()
+        adapter.notifyDataSetChanged()
+        updateSelectionUi()
+    }
+
+    private fun updateSelectionUi() {
+        val activity = activity as? AppCompatActivity ?: return
+        val inSelection = selectedPackages.isNotEmpty()
+        activity.supportActionBar?.apply {
+            if (inSelection) {
+                title = selectedPackages.size.toString()
+                setHomeAsUpIndicator(R.drawable.close_icon_control_normal_24dp)
+            } else {
+                setTitle(R.string.installed_apps_title)
+                setHomeAsUpIndicator(0)
+            }
+        }
+        currentMenu?.let { menu ->
+            menu.findItem(R.id.action_search)?.isVisible = !inSelection
+            menu.findItem(R.id.action_show_system)?.isVisible = !inSelection
+            menu.findItem(R.id.action_copy_to_clipboard)?.isVisible = inSelection
+            menu.findItem(R.id.action_delete_selected)?.isVisible = inSelection
+            menu.findItem(R.id.action_select_all)?.isVisible = inSelection
+        }
+    }
+
+    private fun copyAppsToPasteClipboard(apps: List<AppEntry>) {
+        executor.execute {
+            try {
+                val items = fileItemSetOf()
+                for (app in apps) {
+                    items.add(Paths.get(app.sourcePath).loadFileItem())
+                }
+                FileListViewModel.addToPasteStateGlobal(true, items)
+                activity?.runOnUiThread {
+                    if (isAdded) {
+                        Toast.makeText(
+                            requireContext(),
+                            getString(R.string.installed_apps_copied_to_clipboard, items.size),
+                            Toast.LENGTH_SHORT
+                        ).show()
+                    }
+                }
+            } catch (e: Exception) {
+                activity?.runOnUiThread {
+                    if (isAdded) {
+                        Toast.makeText(
+                            requireContext(),
+                            getString(R.string.installed_apps_copy_failed, e.localizedMessage ?: ""),
+                            Toast.LENGTH_LONG
+                        ).show()
+                    }
+                }
+            }
+        }
     }
 
     private fun sanitizeFileName(name: String): String =
@@ -316,7 +416,20 @@ class InstalledAppsFragment : Fragment() {
                 sizeStr
             }
             b.systemBadgeText.isVisible = app.isSystem
-            b.root.setOnClickListener { showAppMenu(b.moreButton, app) }
+            val isSelected = app.packageName in selectedPackages
+            b.root.alpha = if (isSelected) 0.7f else 1.0f
+            b.iconImage.setOnClickListener { toggleSelection(app.packageName) }
+            b.root.setOnClickListener {
+                if (selectedPackages.isNotEmpty()) {
+                    toggleSelection(app.packageName)
+                } else {
+                    showAppMenu(b.moreButton, app)
+                }
+            }
+            b.root.setOnLongClickListener {
+                toggleSelection(app.packageName)
+                true
+            }
             b.moreButton.setOnClickListener { showAppMenu(b.moreButton, app) }
         }
     }
