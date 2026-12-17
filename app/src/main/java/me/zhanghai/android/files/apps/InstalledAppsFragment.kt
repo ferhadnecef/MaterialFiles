@@ -116,6 +116,10 @@ class InstalledAppsFragment : Fragment() {
         binding.recyclerView.setItemViewCacheSize(24)
         updateLayoutManager()
         binding.recyclerView.adapter = adapter
+        if (me.zhanghai.android.files.theme.custom.GlassThemeHelper.isGlassEnabled()) {
+            binding.appBarLayout.setBackgroundColor(android.graphics.Color.TRANSPARENT)
+            binding.appBarLayout.outlineProvider = null
+        }
 
         if (isEmbeddedTab) {
             binding.toolbar.setTitle(R.string.installed_apps_title)

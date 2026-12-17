@@ -244,7 +244,8 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
                 requireContext(), R.color.glass_popup_surface
             )
             binding.overlayToolbar.setBackgroundColor(popupColor)
-            binding.appBarLayout.setBackgroundColor(popupColor)
+            binding.appBarLayout.setBackgroundColor(android.graphics.Color.TRANSPARENT)
+            binding.appBarLayout.outlineProvider = null
         }
         binding.breadcrumbLayout.setListener(this)
         if (!(activity.hasSw600Dp && activity.isOrientationLandscape)) {
