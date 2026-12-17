@@ -12,6 +12,7 @@ import android.graphics.Canvas
 import android.graphics.Paint
 import android.graphics.PorterDuff
 import android.graphics.PorterDuffXfermode
+import android.graphics.Rect
 import android.graphics.RectF
 import androidx.core.graphics.drawable.toDrawable
 import coil.ImageLoader
@@ -43,12 +44,16 @@ class AppIconFetcher(
         if (w <= 0 || h <= 0) return src
         val out = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
         val canvas = Canvas(out)
-        val paint = Paint(Paint.ANTI_ALIAS_FLAG)
-        val rect = RectF(0f, 0f, w.toFloat(), h.toFloat())
-        val radius = min(w, h) * 0.22f
-        canvas.drawRoundRect(rect, radius, radius, paint)
+        val paint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
+        val dst = RectF(0f, 0f, w.toFloat(), h.toFloat())
+        val radius = min(w, h) * 0.24f
+        canvas.drawRoundRect(dst, radius, radius, paint)
         paint.xfermode = PorterDuffXfermode(PorterDuff.Mode.SRC_IN)
-        canvas.drawBitmap(src, 0f, 0f, paint)
+        // Crop outer 16% safe-zone padding so adaptive icons don't show a white square border.
+        val padX = (w * 0.16f).toInt()
+        val padY = (h * 0.16f).toInt()
+        val srcRect = Rect(padX, padY, (w - padX).coerceAtLeast(padX + 1), (h - padY).coerceAtLeast(padY + 1))
+        canvas.drawBitmap(src, srcRect, dst, paint)
         return out
     }
 

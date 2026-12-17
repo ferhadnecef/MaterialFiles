@@ -204,8 +204,11 @@ class InstalledAppsFragment : Fragment() {
                 val size = try { File(src).length() } catch (_: Exception) { 0L }
                 val sizeStr = Formatter.formatShortFileSize(ctx, size)
                 val timeStr = formatInstallTime(pkgInfo.lastUpdateTime)
+                val verText = if (ver.isNotBlank()) {
+                    if (ver.startsWith("v", ignoreCase = true)) ver else "v$ver"
+                } else ""
                 val parts = buildList {
-                    if (ver.isNotBlank()) add("v$ver")
+                    if (verText.isNotEmpty()) add(verText)
                     add(sizeStr)
                     if (timeStr.isNotEmpty()) add(timeStr)
                 }
@@ -410,6 +413,14 @@ class InstalledAppsFragment : Fragment() {
         filteredApps.sortWith(if (sortAsc) comparator else comparator.reversed())
         adapter.notifyDataSetChanged()
         binding.emptyText.isVisible = filteredApps.isEmpty() && !binding.progressBar.isVisible
+        if (selectedPackages.isEmpty()) {
+            val sub = if (filteredApps.isNotEmpty()) "${filteredApps.size}" else null
+            if (isEmbeddedTab) {
+                binding.toolbar.subtitle = sub
+            } else {
+                (activity as? AppCompatActivity)?.supportActionBar?.subtitle = sub
+            }
+        }
     }
 
     private fun showAppMenu(anchor: View, app: AppEntry) {
