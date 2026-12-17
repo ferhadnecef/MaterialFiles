@@ -23,6 +23,7 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.PopupMenu
 import android.widget.Toast
+import androidx.activity.OnBackPressedCallback
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.widget.SearchView
@@ -50,6 +51,7 @@ import me.zhanghai.android.files.filelist.FileListActivity
 import me.zhanghai.android.files.filelist.FileListViewModel
 import me.zhanghai.android.files.filelist.PinnedTabsManager
 import me.zhanghai.android.files.filelist.fileItemSetOf
+import me.zhanghai.android.files.util.addOnBackPressedCallback
 import me.zhanghai.android.files.util.startActivitySafe
 import java.io.File
 import java.text.SimpleDateFormat
@@ -115,6 +117,7 @@ class InstalledAppsFragment : Fragment() {
     private var sortAsc = true
     private var searchQuery = ""
     private var currentMenu: Menu? = null
+    private lateinit var onBackPressedCallback: OnBackPressedCallback
     private val isEmbeddedTab: Boolean
         get() = arguments?.getBoolean(ARG_EMBEDDED_TAB, false) == true
 
@@ -128,6 +131,13 @@ class InstalledAppsFragment : Fragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+
+        onBackPressedCallback = object : OnBackPressedCallback(false) {
+            override fun handleOnBackPressed() {
+                clearSelection()
+            }
+        }
+        addOnBackPressedCallback(onBackPressedCallback)
 
         val prefs = PreferenceManager.getDefaultSharedPreferences(requireContext())
         isGridView = prefs.getBoolean(PREF_GRID, false)
@@ -547,6 +557,7 @@ class InstalledAppsFragment : Fragment() {
 
     private fun updateSelectionUi() {
         val inSelection = selectedPackages.isNotEmpty()
+        onBackPressedCallback.isEnabled = inSelection
         if (isEmbeddedTab) {
             if (inSelection) {
                 binding.toolbar.title = selectedPackages.size.toString()
