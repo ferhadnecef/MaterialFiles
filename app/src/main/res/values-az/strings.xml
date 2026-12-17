@@ -762,4 +762,7 @@
     <string name="tab_unpinned">Vərəq ayrıldı</string>
     <string name="open_in_new_tab">Yeni vərəqdə aç</string>
     <string name="installed_apps_launch">Aç</string>
+    <string name="installed_apps_split_apk_warning">Bu proqram bölünmüş APK-lardan istifadə edir; yalnız əsas APK ixrac ediləcək.</string>
+    <string name="glass_slider_decrease">Dəyəri azalt</string>
+    <string name="glass_slider_increase">Dəyəri artır</string>
 </resources>

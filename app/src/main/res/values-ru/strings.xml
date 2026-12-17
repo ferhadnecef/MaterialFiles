@@ -835,4 +835,7 @@
     <string name="tab_unpinned">Вкладка откреплена</string>
     <string name="open_in_new_tab">Открыть в новой вкладке</string>
     <string name="installed_apps_launch">Запустить</string>
+    <string name="installed_apps_split_apk_warning">Это приложение использует раздельные APK; будет экспортирован только базовый APK.</string>
+    <string name="glass_slider_decrease">Уменьшить значение</string>
+    <string name="glass_slider_increase">Увеличить значение</string>
 </resources>

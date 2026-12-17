@@ -52,6 +52,7 @@ import me.zhanghai.android.files.util.startActivitySafe
 import java.io.File
 import java.text.SimpleDateFormat
 import java.util.ArrayDeque
+import java.util.Calendar
 import java.util.Date
 import java.util.concurrent.Executors
 
@@ -221,6 +222,11 @@ class InstalledAppsFragment : Fragment() {
             val timeFmt = SimpleDateFormat("HH:mm", locale)
             val weekdayFmt = SimpleDateFormat("EEEE, HH:mm", locale)
             val dateFmt = SimpleDateFormat("MMM d, HH:mm", locale)
+            val dateFmtYear = SimpleDateFormat("MMM d, yyyy", locale)
+
+            fun sameYear(t1: Long, t2: Long): Boolean =
+                Calendar.getInstance().apply { timeInMillis = t1 }.get(Calendar.YEAR) ==
+                    Calendar.getInstance().apply { timeInMillis = t2 }.get(Calendar.YEAR)
 
             fun formatInstallTime(timeMs: Long): String {
                 if (timeMs <= 0L) return ""
@@ -236,7 +242,8 @@ class InstalledAppsFragment : Fragment() {
                         "$rel, ${timeFmt.format(Date(timeMs))}"
                     }
                     diffMs < 7L * 24L * 3_600_000L -> weekdayFmt.format(Date(timeMs))
-                    else -> dateFmt.format(Date(timeMs))
+                    else -> (if (sameYear(timeMs, nowMs)) dateFmt else dateFmtYear)
+                        .format(Date(timeMs))
                 }
             }
 
@@ -286,11 +293,21 @@ class InstalledAppsFragment : Fragment() {
             cachedApps = list
             activity?.runOnUiThread {
                 if (!isAdded) return@runOnUiThread
+                // Preserve the current scroll position across the refresh so the list does not
+                // jump back to the top after an app is installed, updated or removed.
+                val layoutManager = binding.recyclerView.layoutManager as? LinearLayoutManager
+                val firstVisible = layoutManager?.findFirstVisibleItemPosition()
+                    ?: RecyclerView.NO_POSITION
+                val topView = if (firstVisible >= 0) layoutManager?.findViewByPosition(firstVisible) else null
+                val offset = topView?.top ?: 0
                 binding.progressBar.isVisible = false
                 binding.swipeRefreshLayout.isRefreshing = false
                 allApps.clear()
                 allApps.addAll(list)
                 applyFilter()
+                if (firstVisible != RecyclerView.NO_POSITION) {
+                    layoutManager?.scrollToPositionWithOffset(firstVisible, offset)
+                }
             }
         }
     }

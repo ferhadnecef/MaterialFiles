@@ -97,16 +97,19 @@ class MediaViewerActivity : AppActivity() {
             val pendingIdx = pendingAudioStartIndex
             if (pendingIdx != null && isAudio) {
                 pendingAudioStartIndex = null
-                s.playPlaylist(
-                    playlist.map { MediaPlaybackService.Track(it.uri, it.name, it.mime) },
-                    pendingIdx
-                )
+                val alreadyPlaying = s.isPrepared && s.playlist.isNotEmpty() &&
+                    pendingIdx in s.playlist.indices &&
+                    s.playlist[pendingIdx].uri == playlist[pendingIdx].uri
+                if (alreadyPlaying) {
+                    syncAudioUiFromService(s)
+                } else {
+                    s.playPlaylist(
+                        playlist.map { MediaPlaybackService.Track(it.uri, it.name, it.mime) },
+                        pendingIdx
+                    )
+                }
             } else if (s.isPrepared && s.playlist.isNotEmpty() && isAudio) {
-                isPrepared = true
-                val dur = s.duration()
-                binding.seekBar.max = dur
-                binding.durationText.text = formatTime(dur)
-                updatePlayPauseIcon()
+                syncAudioUiFromService(s)
             }
         }
 
@@ -427,6 +430,18 @@ class MediaViewerActivity : AppActivity() {
             finish()
             return
         }
+        val s = mediaService
+        val target = playlist[currentIndex]
+        if (s != null && s.isPrepared && s.playlist.isNotEmpty() &&
+            s.currentIndex in s.playlist.indices &&
+            s.playlist[s.currentIndex].uri == target.uri
+        ) {
+            if (target.mime.startsWith("audio/")) {
+                syncAudioUiFromService(s)
+            }
+            // For a video that was handed off to the service, onStart() restores the position.
+            return
+        }
         playItemAt(currentIndex)
     }
 
@@ -484,10 +499,34 @@ class MediaViewerActivity : AppActivity() {
             scheme == "https"
     }
 
+    private fun syncAudioUiFromService(s: MediaPlaybackService) {
+        if (playlist.isEmpty()) return
+        val idx = s.currentIndex.coerceIn(0, playlist.lastIndex)
+        currentIndex = idx
+        isAudio = true
+        isPrepared = true
+        val name = s.playlist.getOrNull(idx)?.name ?: playlist[idx].name
+        supportActionBar?.title = name
+        binding.audioTitleText.text = name
+        binding.audioPlaceholder.isVisible = true
+        binding.videoView.isVisible = false
+        videoMediaPlayer = null
+        binding.videoView.stopPlayback()
+        setControlsVisible(true)
+        val dur = s.duration()
+        binding.seekBar.max = dur
+        binding.durationText.text = formatTime(dur)
+        val pos = s.currentPosition()
+        binding.seekBar.progress = pos
+        binding.positionText.text = formatTime(pos)
+        updatePlayPauseIcon()
+    }
+
     private fun playItemAt(index: Int) {
         currentIndex = index.coerceIn(0, playlist.lastIndex)
         val item = playlist[currentIndex]
         isPrepared = false
+        videoLastPos = 0
         isAudio = item.mime.startsWith("audio/")
 
         supportActionBar?.title = item.name
@@ -728,7 +767,9 @@ class MediaViewerActivity : AppActivity() {
             handedOffVideoToService = false
             val s = mediaService
             if (s != null) {
-                pendingVideoSeekMs = s.currentPosition()
+                var seekMs = s.currentPosition()
+                if (seekMs <= 0) seekMs = videoLastPos
+                pendingVideoSeekMs = seekMs
                 val idx = s.currentIndex
                 s.stopPlaybackAndService()
                 playItemAt(idx)
@@ -751,13 +792,16 @@ class MediaViewerActivity : AppActivity() {
         handler.removeCallbacks(progressUpdater)
         if (!isAudio && !isFinishing && userWantsVideoPlaying) {
             binding.videoView.pause()
-            mediaService?.clearExternalSession()
-            handedOffVideoToService = true
-            mediaService?.playPlaylist(
-                playlist.map { MediaPlaybackService.Track(it.uri, it.name, it.mime) },
-                currentIndex,
-                videoLastPos
-            )
+            val s = mediaService
+            if (s != null) {
+                s.clearExternalSession()
+                handedOffVideoToService = true
+                s.playPlaylist(
+                    playlist.map { MediaPlaybackService.Track(it.uri, it.name, it.mime) },
+                    currentIndex,
+                    videoLastPos
+                )
+            }
         }
     }
 

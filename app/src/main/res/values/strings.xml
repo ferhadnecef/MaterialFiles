@@ -805,8 +805,8 @@
         <item>frosted</item>
     </string-array>
     <string name="settings_glass_alpha_title">Opacity</string>
-    <string name="glass_slider_decrease" translatable="false">Decrease value</string>
-    <string name="glass_slider_increase" translatable="false">Increase value</string>
+    <string name="glass_slider_decrease">Decrease value</string>
+    <string name="glass_slider_increase">Increase value</string>
     <string name="settings_backup_restore_category">Backup &amp; Restore</string>
     <string name="settings_export_title">Export settings</string>
     <string name="settings_export_summary">Save all preferences to a JSON file</string>
@@ -849,7 +849,7 @@
     <string name="installed_apps_app_info">App info</string>
     <string name="installed_apps_copied_to">Copied to %s</string>
     <string name="installed_apps_copy_failed">Failed to copy APK: %s</string>
-    <string name="installed_apps_split_apk_warning" translatable="false">This app uses split APKs; only the base APK will be exported.</string>
+    <string name="installed_apps_split_apk_warning">This app uses split APKs; only the base APK will be exported.</string>
     <string name="installed_apps_empty">No apps found</string>
 
     <string name="drawer_editor_title">Edit sidebar</string>
