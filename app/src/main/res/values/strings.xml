@@ -903,4 +903,5 @@
         <item>Large (115%)</item>
         <item>Extra large (130%)</item>
     </string-array>
+    <string name="about_licenses_summary" translatable="false">GNU GPL v3.0</string>
 </resources>
