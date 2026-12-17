@@ -75,6 +75,18 @@ class MediaViewerActivity : AppActivity() {
                 RepeatMode.REPEAT_ALL -> MediaPlaybackService.RepeatMode.REPEAT_ALL
             }
             s.listener = serviceListener
+            if (!isAudio) {
+                s.externalController = videoExternalController
+                val cur = playlist.getOrNull(currentIndex)
+                if (cur != null && isPrepared) {
+                    s.updateExternalSession(
+                        MediaPlaybackService.Track(cur.uri, cur.name, cur.mime),
+                        binding.videoView.isPlaying,
+                        binding.videoView.currentPosition,
+                        binding.videoView.duration.coerceAtLeast(0)
+                    )
+                }
+            }
             serviceBound = true
 
             val pendingIdx = pendingAudioStartIndex
@@ -136,6 +148,64 @@ class MediaViewerActivity : AppActivity() {
                 Toast.makeText(this@MediaViewerActivity, R.string.media_viewer_error, Toast.LENGTH_LONG).show()
             }
         }
+    }
+
+    private val videoExternalController = object : MediaPlaybackService.ExternalController {
+        override fun onPlay() {
+            runOnUiThread {
+                startPlayback()
+                updatePlayPauseIcon()
+            }
+        }
+
+        override fun onPause() {
+            runOnUiThread {
+                pausePlayback()
+                updatePlayPauseIcon()
+            }
+        }
+
+        override fun onSkipToNext() {
+            runOnUiThread {
+                if (playlist.size > 1) playItemAt((currentIndex + 1) % playlist.size)
+            }
+        }
+
+        override fun onSkipToPrevious() {
+            runOnUiThread {
+                if (playlist.size > 1) {
+                    val prev = if (currentIndex > 0) currentIndex - 1 else playlist.lastIndex
+                    playItemAt(prev)
+                } else if (isPrepared) {
+                    seekToPos(0)
+                }
+            }
+        }
+
+        override fun onSeekTo(posMs: Int) {
+            runOnUiThread { seekToPos(posMs) }
+        }
+
+        override fun onStop() {
+            runOnUiThread {
+                mediaService?.clearExternalSession()
+                mediaService?.stopPlaybackAndService()
+                finish()
+            }
+        }
+    }
+
+    private fun syncVideoCapsule() {
+        if (isAudio || !isPrepared) return
+        val cur = playlist.getOrNull(currentIndex) ?: return
+        val s = mediaService ?: return
+        s.externalController = videoExternalController
+        s.updateExternalSession(
+            MediaPlaybackService.Track(cur.uri, cur.name, cur.mime),
+            binding.videoView.isPlaying,
+            binding.videoView.currentPosition,
+            binding.videoView.duration.coerceAtLeast(0)
+        )
     }
 
     private val hideControlsRunnable = Runnable {
@@ -417,6 +487,7 @@ class MediaViewerActivity : AppActivity() {
             }
             binding.videoView.start()
             updatePlayPauseIcon()
+            syncVideoCapsule()
         }
         binding.videoView.setOnCompletionListener { onMediaCompleted() }
         binding.videoView.setOnErrorListener { _, _, _ ->
@@ -554,6 +625,7 @@ class MediaViewerActivity : AppActivity() {
             mediaService?.startPlayback()
         } else {
             binding.videoView.start()
+            syncVideoCapsule()
         }
     }
 
@@ -562,6 +634,7 @@ class MediaViewerActivity : AppActivity() {
             mediaService?.pausePlayback()
         } else {
             binding.videoView.pause()
+            syncVideoCapsule()
         }
     }
 
@@ -570,6 +643,7 @@ class MediaViewerActivity : AppActivity() {
             mediaService?.seekTo(ms)
         } else {
             binding.videoView.seekTo(ms)
+            syncVideoCapsule()
         }
     }
 
@@ -609,6 +683,7 @@ class MediaViewerActivity : AppActivity() {
         if (!isAudio && !isFinishing && binding.videoView.isPlaying) {
             val pos = binding.videoView.currentPosition
             binding.videoView.pause()
+            mediaService?.clearExternalSession()
             handedOffVideoToService = true
             mediaService?.playPlaylist(
                 playlist.map { MediaPlaybackService.Track(it.uri, it.name, it.mime) },

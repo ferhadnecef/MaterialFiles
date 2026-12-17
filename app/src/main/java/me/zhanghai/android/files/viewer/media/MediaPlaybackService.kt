@@ -39,6 +39,15 @@ class MediaPlaybackService : Service() {
         fun onError()
     }
 
+    interface ExternalController {
+        fun onPlay()
+        fun onPause()
+        fun onSkipToNext()
+        fun onSkipToPrevious()
+        fun onSeekTo(posMs: Int)
+        fun onStop()
+    }
+
     inner class LocalBinder : Binder() {
         fun getService(): MediaPlaybackService = this@MediaPlaybackService
     }
@@ -67,6 +76,7 @@ class MediaPlaybackService : Service() {
     var isPrepared: Boolean = false
         private set
     var listener: Listener? = null
+    var externalController: ExternalController? = null
 
     override fun onCreate() {
         super.onCreate()
@@ -75,27 +85,27 @@ class MediaPlaybackService : Service() {
         mediaSession = MediaSession(this, "FilesMediaSession").apply {
             setCallback(object : MediaSession.Callback() {
                 override fun onPlay() {
-                    startPlayback()
+                    externalController?.onPlay() ?: startPlayback()
                 }
 
                 override fun onPause() {
-                    pausePlayback()
+                    externalController?.onPause() ?: pausePlayback()
                 }
 
                 override fun onSkipToNext() {
-                    skipToNext()
+                    externalController?.onSkipToNext() ?: skipToNext()
                 }
 
                 override fun onSkipToPrevious() {
-                    skipToPrevious()
+                    externalController?.onSkipToPrevious() ?: skipToPrevious()
                 }
 
                 override fun onSeekTo(pos: Long) {
-                    seekTo(pos.toInt())
+                    externalController?.onSeekTo(pos.toInt()) ?: seekTo(pos.toInt())
                 }
 
                 override fun onStop() {
-                    stopPlaybackAndService()
+                    externalController?.onStop() ?: stopPlaybackAndService()
                 }
             })
             isActive = true
@@ -106,14 +116,37 @@ class MediaPlaybackService : Service() {
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         when (intent?.action) {
-            ACTION_PREV -> skipToPrevious()
+            ACTION_PREV -> externalController?.onSkipToPrevious() ?: skipToPrevious()
             ACTION_PLAY_PAUSE -> {
-                if (isPlaying()) pausePlayback() else startPlayback()
+                val ext = externalController
+                if (ext != null) {
+                    if (externalPlaying) ext.onPause() else ext.onPlay()
+                } else {
+                    if (isPlaying()) pausePlayback() else startPlayback()
+                }
             }
-            ACTION_NEXT -> skipToNext()
-            ACTION_STOP -> stopPlaybackAndService()
+            ACTION_NEXT -> externalController?.onSkipToNext() ?: skipToNext()
+            ACTION_STOP -> externalController?.onStop() ?: stopPlaybackAndService()
         }
         return START_NOT_STICKY
+    }
+
+    private var externalTrack: Track? = null
+    private var externalPlaying: Boolean = false
+    private var externalPosMs: Int = 0
+    private var externalDurMs: Int = 0
+
+    fun updateExternalSession(track: Track, isPlaying: Boolean, posMs: Int, durMs: Int) {
+        externalTrack = track
+        externalPlaying = isPlaying
+        externalPosMs = posMs
+        externalDurMs = durMs
+        updateNotificationAndSession()
+    }
+
+    fun clearExternalSession() {
+        externalController = null
+        externalTrack = null
     }
 
     override fun onDestroy() {
@@ -257,6 +290,7 @@ class MediaPlaybackService : Service() {
     }
 
     fun stopPlaybackAndService() {
+        clearExternalSession()
         releasePlayer()
         isPrepared = false
         listener?.onPlaybackStateChanged(false)
@@ -288,10 +322,11 @@ class MediaPlaybackService : Service() {
     }
 
     private fun updateNotificationAndSession() {
-        val track = playlist.getOrNull(currentIndex) ?: return
-        val playing = isPlaying()
-        val pos = currentPosition().toLong()
-        val dur = duration().toLong()
+        val extTrack = externalTrack
+        val track = extTrack ?: playlist.getOrNull(currentIndex) ?: return
+        val playing = if (extTrack != null) externalPlaying else isPlaying()
+        val pos = (if (extTrack != null) externalPosMs else currentPosition()).toLong()
+        val dur = (if (extTrack != null) externalDurMs else duration()).toLong()
 
         mediaSession.setMetadata(
             MediaMetadata.Builder()
