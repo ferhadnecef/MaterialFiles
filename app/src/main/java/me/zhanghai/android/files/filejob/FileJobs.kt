@@ -20,6 +20,7 @@ import java.io.IOException
 import java.io.InterruptedIOException
 import java8.nio.file.CopyOption
 import java8.nio.file.DirectoryIteratorException
+import java8.nio.file.DirectoryNotEmptyException
 import java8.nio.file.FileAlreadyExistsException
 import java8.nio.file.FileVisitResult
 import java8.nio.file.FileVisitor
@@ -152,6 +153,10 @@ private fun FileJob.postNotification(
 private const val PROGRESS_INTERVAL_MILLIS = 200L
 
 private const val NOTIFICATION_INTERVAL_MILLIS = 500L
+
+// Number of times to re-walk a directory that gains new files while being deleted (e.g. Android
+// regenerating Pictures/.thumbnails), before giving up and showing an error.
+private const val DELETE_DIRECTORY_RETRY_COUNT = 5
 
 private fun FileJob.showToast(textRes: Int, duration: Int = Toast.LENGTH_SHORT) {
     service.mainExecutorCompat.execute {
@@ -992,6 +997,7 @@ class DeleteFileJob(private val paths: List<Path>) : FileJob() {
 @Throws(IOException::class)
 private fun FileJob.delete(path: Path, transferInfo: TransferInfo?, actionAllInfo: ActionAllInfo) {
     var retry: Boolean
+    var autoRetriesLeft = DELETE_DIRECTORY_RETRY_COUNT
     do {
         retry = false
         try {
@@ -1002,6 +1008,56 @@ private fun FileJob.delete(path: Path, transferInfo: TransferInfo?, actionAllInf
             }
         } catch (e: InterruptedIOException) {
             throw e
+        } catch (e: DirectoryNotEmptyException) {
+            e.printStackTrace()
+            if (autoRetriesLeft > 0 && deleteLateEntries(path, transferInfo)) {
+                --autoRetriesLeft
+                retry = true
+                continue
+            }
+            if (actionAllInfo.skipDeleteError) {
+                if (transferInfo != null) {
+                    transferInfo.skipFileIgnoringSize()
+                    postDeleteNotification(transferInfo, path)
+                }
+                return
+            }
+            val result = showErrorDialog(
+                getString(R.string.file_job_delete_error_title),
+                getString(
+                    R.string.file_job_delete_error_message_format, getFileName(path), e.toString()
+                ),
+                getReadOnlyFileStore(path, e),
+                true,
+                getString(R.string.retry),
+                getString(R.string.skip),
+                getString(android.R.string.cancel)
+            )
+            when (result.action) {
+                FileJobErrorAction.POSITIVE -> {
+                    retry = true
+                    continue
+                }
+                FileJobErrorAction.NEGATIVE -> {
+                    if (result.isAll) {
+                        actionAllInfo.skipDeleteError = true
+                    }
+                    if (transferInfo != null) {
+                        transferInfo.skipFileIgnoringSize()
+                        postDeleteNotification(transferInfo, path)
+                    }
+                    return
+                }
+                FileJobErrorAction.CANCELED -> {
+                    if (transferInfo != null) {
+                        transferInfo.skipFileIgnoringSize()
+                        postDeleteNotification(transferInfo, path)
+                    }
+                    return
+                }
+                FileJobErrorAction.NEUTRAL -> throw InterruptedIOException()
+                else -> throw AssertionError(result.action)
+            }
         } catch (e: IOException) {
             e.printStackTrace()
             if (actionAllInfo.skipDeleteError) {
@@ -1056,6 +1112,58 @@ private fun FileJob.delete(path: Path, transferInfo: TransferInfo?, actionAllInf
             }
         }
     } while (retry)
+}
+
+// A directory may gain new files while it is being deleted (e.g. Android's MediaProvider
+// regenerating Pictures/.thumbnails), which makes directory deletion fail with
+// DirectoryNotEmptyException. Delete any such late entries so the directory can be removed.
+// Returns true if at least one entry was deleted.
+private fun FileJob.deleteLateEntries(root: Path, transferInfo: TransferInfo?): Boolean {
+    var deletedAny = false
+    try {
+        Files.walkFileTree(root, object : SimpleFileVisitor<Path>() {
+            @Throws(IOException::class)
+            override fun visitFile(file: Path, attributes: BasicFileAttributes): FileVisitResult {
+                try {
+                    file.delete()
+                    deletedAny = true
+                    if (transferInfo != null) {
+                        transferInfo.incrementTransferredFileCount()
+                        postDeleteNotification(transferInfo, file)
+                    }
+                } catch (e: IOException) {
+                    // Ignore; the outer delete() will surface a real error if still failing.
+                }
+                return FileVisitResult.CONTINUE
+            }
+
+            @Throws(IOException::class)
+            override fun visitFileFailed(file: Path, exception: IOException): FileVisitResult =
+                FileVisitResult.CONTINUE
+
+            @Throws(IOException::class)
+            override fun postVisitDirectory(
+                directory: Path,
+                exception: IOException?
+            ): FileVisitResult {
+                if (exception != null) {
+                    return FileVisitResult.CONTINUE
+                }
+                try {
+                    if (directory != root) {
+                        directory.delete()
+                        deletedAny = true
+                    }
+                } catch (e: IOException) {
+                    // Ignore; the outer delete() will surface a real error if still failing.
+                }
+                return FileVisitResult.CONTINUE
+            }
+        })
+    } catch (e: IOException) {
+        e.printStackTrace()
+    }
+    return deletedAny
 }
 
 private fun FileJob.postDeleteNotification(transferInfo: TransferInfo, currentPath: Path) {
