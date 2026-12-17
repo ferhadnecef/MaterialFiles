@@ -8,6 +8,7 @@ import android.os.Build
 import android.os.Bundle
 import android.os.Environment
 import android.provider.Settings
+import android.text.format.DateUtils
 import android.text.format.Formatter
 import android.view.LayoutInflater
 import android.view.Menu
@@ -38,6 +39,8 @@ import me.zhanghai.android.files.filelist.FileListViewModel
 import me.zhanghai.android.files.filelist.fileItemSetOf
 import me.zhanghai.android.files.util.startActivitySafe
 import java.io.File
+import java.text.SimpleDateFormat
+import java.util.Date
 import java.util.concurrent.Executors
 
 class InstalledAppsFragment : Fragment() {
@@ -174,6 +177,30 @@ class InstalledAppsFragment : Fragment() {
                 pm.getInstalledPackages(0)
             }
 
+            val nowMs = System.currentTimeMillis()
+            val locale = ctx.resources.configuration.locales[0]
+            val timeFmt = SimpleDateFormat("HH:mm", locale)
+            val weekdayFmt = SimpleDateFormat("EEEE, HH:mm", locale)
+            val dateFmt = SimpleDateFormat("MMM d, HH:mm", locale)
+
+            fun formatInstallTime(timeMs: Long): String {
+                if (timeMs <= 0L) return ""
+                val diffMs = (nowMs - timeMs).coerceAtLeast(0L)
+                return when {
+                    diffMs < 3_600_000L -> DateUtils.getRelativeTimeSpanString(
+                        timeMs, nowMs, DateUtils.MINUTE_IN_MILLIS
+                    ).toString()
+                    diffMs < 24L * 3_600_000L -> {
+                        val rel = DateUtils.getRelativeTimeSpanString(
+                            timeMs, nowMs, DateUtils.HOUR_IN_MILLIS
+                        ).toString()
+                        "$rel, ${timeFmt.format(Date(timeMs))}"
+                    }
+                    diffMs < 7L * 24L * 3_600_000L -> weekdayFmt.format(Date(timeMs))
+                    else -> dateFmt.format(Date(timeMs))
+                }
+            }
+
             fun toEntry(pkgInfo: android.content.pm.PackageInfo): AppEntry? {
                 val info = pkgInfo.applicationInfo ?: return null
                 val src = info.sourceDir ?: return null
@@ -181,7 +208,13 @@ class InstalledAppsFragment : Fragment() {
                 val ver = pkgInfo.versionName ?: ""
                 val size = try { File(src).length() } catch (_: Exception) { 0L }
                 val sizeStr = Formatter.formatShortFileSize(ctx, size)
-                val meta = if (ver.isNotBlank()) "v$ver · $sizeStr" else sizeStr
+                val timeStr = formatInstallTime(pkgInfo.lastUpdateTime)
+                val parts = buildList {
+                    if (ver.isNotBlank()) add("v$ver")
+                    add(sizeStr)
+                    if (timeStr.isNotEmpty()) add(timeStr)
+                }
+                val meta = parts.joinToString(" · ")
                 val isSys = (info.flags and ApplicationInfo.FLAG_SYSTEM) != 0
                 return AppEntry(label, pkgInfo.packageName, ver, src, meta, isSys)
             }
