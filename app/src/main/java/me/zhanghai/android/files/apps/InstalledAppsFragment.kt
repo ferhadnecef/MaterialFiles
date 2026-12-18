@@ -682,7 +682,11 @@ class InstalledAppsFragment : Fragment() {
             try {
                 val items = fileItemSetOf()
                 for (app in apps) {
-                    items.add(Paths.get(stageApkToCache(app, cacheDir).absolutePath).loadFileItem())
+                    val stagedPath = Paths.get(stageApkToCache(app, cacheDir).absolutePath)
+                    // loadFileItem() on the app cache path (/data/user/0/...) fails for the custom
+                    // lstat syscall, so load attributes from the source APK (which works) and only
+                    // replace the path, so pasting still uses the Имя_версия.apk file name.
+                    items.add(Paths.get(app.sourcePath).loadFileItem().copy(path = stagedPath))
                 }
                 FileListViewModel.addToPasteStateGlobal(true, items)
                 activity?.runOnUiThread {
