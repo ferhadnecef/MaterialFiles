@@ -11,6 +11,7 @@ import android.os.CancellationSignal
 import android.os.ParcelFileDescriptor
 import android.os.storage.StorageManager
 import android.provider.DocumentsContract
+import android.provider.DocumentsProvider
 import android.provider.DocumentsContract.Document
 import android.provider.DocumentsContract.Root
 import me.zhanghai.android.files.R
@@ -41,7 +42,7 @@ class LocalDocumentsProvider : DocumentsProvider() {
     override fun queryRoots(projection: Array<out String>?): Cursor {
         val columns = (projection ?: DEFAULT_ROOT_PROJECTION).toList()
         val cursor = MatrixCursor(columns.toTypedArray())
-        val context = context ?: return cursor
+        val context = getContext() ?: return cursor
         for (root in getRoots(context)) {
             cursor.addRow(
                 columns.map { column ->
@@ -152,7 +153,7 @@ class LocalDocumentsProvider : DocumentsProvider() {
     }
 
     private fun resolveRoot(documentId: String): StorageRoot? {
-        val context = context ?: return null
+        val context = getContext() ?: return null
         val rootId = documentId.substringBefore(':', missingDelimiterValue = documentId)
         return getRoots(context).firstOrNull { it.rootId == rootId }
     }
