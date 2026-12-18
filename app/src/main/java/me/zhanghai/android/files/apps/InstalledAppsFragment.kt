@@ -677,21 +677,11 @@ class InstalledAppsFragment : Fragment() {
                 Toast.LENGTH_LONG
             ).show()
         }
-        val ctx = context?.applicationContext ?: return
         executor.execute {
             try {
-                val stageDir = File(ctx.cacheDir, "paste_apks")
-                if (stageDir.exists()) {
-                    stageDir.listFiles()?.forEach { it.delete() }
-                } else {
-                    stageDir.mkdirs()
-                }
                 val items = fileItemSetOf()
                 for (app in apps) {
-                    val verPart = if (app.versionName.isNotBlank()) "_${sanitizeFileName(app.versionName)}" else ""
-                    val staged = uniqueApkFile(stageDir, "${sanitizeFileName(app.label)}$verPart")
-                    File(app.sourcePath).copyTo(staged, overwrite = false)
-                    items.add(Paths.get(staged.absolutePath).loadFileItem())
+                    items.add(Paths.get(app.sourcePath).loadFileItem())
                 }
                 FileListViewModel.addToPasteStateGlobal(true, items)
                 activity?.runOnUiThread {
@@ -787,17 +777,11 @@ class InstalledAppsFragment : Fragment() {
             ).show()
         }
         val chooserTitle = if (apps.size == 1) apps[0].label else getString(R.string.share)
-        val ctx = requireContext().applicationContext
         executor.execute {
             try {
-                val cacheDir = File(ctx.cacheDir, "shared_apks")
-                if (!cacheDir.exists()) cacheDir.mkdirs()
                 val uris = ArrayList<Uri>(apps.size)
                 for (app in apps) {
-                    val verPart = if (app.versionName.isNotBlank()) "_${sanitizeFileName(app.versionName)}" else ""
-                    val cached = uniqueApkFile(cacheDir, "${sanitizeFileName(app.label)}$verPart")
-                    File(app.sourcePath).copyTo(cached, overwrite = false)
-                    uris.add(Paths.get(cached.absolutePath).fileProviderUri)
+                    uris.add(Paths.get(app.sourcePath).fileProviderUri)
                 }
                 val sendIntent = if (uris.size == 1) {
                     Intent(Intent.ACTION_SEND).apply {
