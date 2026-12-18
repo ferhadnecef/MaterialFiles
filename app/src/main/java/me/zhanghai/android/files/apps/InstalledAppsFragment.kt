@@ -677,11 +677,12 @@ class InstalledAppsFragment : Fragment() {
                 Toast.LENGTH_LONG
             ).show()
         }
+        val cacheDir = requireContext().cacheDir
         executor.execute {
             try {
                 val items = fileItemSetOf()
                 for (app in apps) {
-                    items.add(Paths.get(app.sourcePath).loadFileItem())
+                    items.add(Paths.get(stageApkToCache(app, cacheDir).absolutePath).loadFileItem())
                 }
                 FileListViewModel.addToPasteStateGlobal(true, items)
                 activity?.runOnUiThread {
@@ -719,6 +720,13 @@ class InstalledAppsFragment : Fragment() {
             if (!candidate.exists()) return candidate
             index++
         }
+    }
+
+    private fun stageApkToCache(app: AppEntry, cacheDir: File): File {
+        val verPart = if (app.versionName.isNotBlank()) "_${sanitizeFileName(app.versionName)}" else ""
+        val dest = uniqueApkFile(cacheDir, "${sanitizeFileName(app.label)}$verPart")
+        File(app.sourcePath).copyTo(dest, overwrite = false)
+        return dest
     }
 
     private fun warnIfSplitApk(app: AppEntry) {
@@ -777,11 +785,12 @@ class InstalledAppsFragment : Fragment() {
             ).show()
         }
         val chooserTitle = if (apps.size == 1) apps[0].label else getString(R.string.share)
+        val cacheDir = requireContext().cacheDir
         executor.execute {
             try {
                 val uris = ArrayList<Uri>(apps.size)
                 for (app in apps) {
-                    uris.add(Paths.get(app.sourcePath).fileProviderUri)
+                    uris.add(Paths.get(stageApkToCache(app, cacheDir).absolutePath).fileProviderUri)
                 }
                 val sendIntent = if (uris.size == 1) {
                     Intent(Intent.ACTION_SEND).apply {
