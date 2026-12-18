@@ -49,6 +49,7 @@ import me.zhanghai.android.files.file.fileProviderUri
 import me.zhanghai.android.files.file.loadFileItem
 import me.zhanghai.android.files.filelist.FileListActivity
 import me.zhanghai.android.files.filelist.FileListViewModel
+import me.zhanghai.android.files.provider.archive.createArchiveRootPath
 import me.zhanghai.android.files.filelist.PinnedTabsManager
 import me.zhanghai.android.files.filelist.fileItemSetOf
 import me.zhanghai.android.files.util.addOnBackPressedCallback
@@ -574,22 +575,38 @@ class InstalledAppsFragment : Fragment() {
         val popup = PopupMenu(requireContext(), anchor)
         popup.menu.add(0, 0, 0, R.string.installed_apps_launch)
         popup.menu.add(0, 1, 1, R.string.installed_apps_copy_apk)
-        popup.menu.add(0, 2, 2, R.string.share)
+        popup.menu.add(0, 2, 2, R.string.installed_apps_open)
+        popup.menu.add(0, 3, 3, R.string.share)
         if (!app.isSystem) {
-            popup.menu.add(0, 3, 3, R.string.installed_apps_uninstall)
+            popup.menu.add(0, 4, 4, R.string.installed_apps_uninstall)
         }
-        popup.menu.add(0, 4, 4, R.string.installed_apps_app_info)
+        popup.menu.add(0, 5, 5, R.string.installed_apps_app_info)
         popup.setOnMenuItemClickListener { item ->
             when (item.itemId) {
                 0 -> launchApp(app)
                 1 -> copyApkToDownloads(app)
-                2 -> shareApps(listOf(app))
-                3 -> uninstallApps(listOf(app))
-                4 -> openAppInfo(app)
+                2 -> openApkInArchive(app)
+                3 -> shareApps(listOf(app))
+                4 -> uninstallApps(listOf(app))
+                5 -> openAppInfo(app)
             }
             true
         }
         popup.show()
+    }
+
+    private fun openApkInArchive(app: AppEntry) {
+        warnIfSplitApk(app)
+        try {
+            val archiveRoot = Paths.get(app.sourcePath).createArchiveRootPath()
+            startActivitySafe(FileListActivity.createViewIntent(archiveRoot))
+        } catch (e: Exception) {
+            Toast.makeText(
+                requireContext(),
+                getString(R.string.installed_apps_open_failed, e.localizedMessage ?: ""),
+                Toast.LENGTH_LONG
+            ).show()
+        }
     }
 
     private fun launchApp(app: AppEntry) {

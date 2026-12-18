@@ -41,7 +41,7 @@
     <string name="search">Поиск</string>
     <string name="select">Выбрать</string>
     <string name="select_all">Выбрать всё</string>
-    <string name="share">Поделиться</string>
+    <string name="share">Отправить</string>
     <string name="show">Показать</string>
     <string name="skip">Пропустить</string>
     <string name="stop">Остановить</string>
@@ -772,11 +772,13 @@
     <string name="installed_apps_show_system">Системные приложения</string>
     <string name="installed_apps_system_badge">Системное</string>
     <string name="installed_apps_copy_apk">Сохранить</string>
-    <string name="installed_apps_share_apk">Поделиться APK</string>
+    <string name="installed_apps_open">Открыть</string>
+    <string name="installed_apps_share_apk">Отправить APK</string>
     <string name="installed_apps_uninstall">Удалить</string>
     <string name="installed_apps_app_info">О приложении</string>
     <string name="installed_apps_copied_to">Скопировано в %s</string>
     <string name="installed_apps_copy_failed">Не удалось скопировать APK: %s</string>
+    <string name="installed_apps_open_failed">Не удалось открыть APK: %s</string>
     <string name="installed_apps_empty">Приложения не найдены</string>
 
     <string name="drawer_editor_title">Боковая панель</string>
