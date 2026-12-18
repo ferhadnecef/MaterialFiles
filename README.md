@@ -7,7 +7,7 @@
 Лёгкий и быстрый файловый менеджер с открытым исходным кодом для **Android 8.0+ (`arm64-v8a`)** на базе [Material Files](https://github.com/zhanghai/MaterialFiles).
 
 - **Пакет:** `com.ferhad.files` (устанавливается отдельно, не конфликтует с оригиналом)
-- **Обновления через Obtainium:** добавьте `https://github.com/ferhadnecef/MaterialFiles` — релизы подписываются постоянным ключом и ставятся поверх
+- **Обновления через [Obtainium](https://github.com/ImranR98/Obtainium):** добавьте `https://github.com/ferhadnecef/MaterialFiles` — релизы подписываются постоянным ключом и ставятся поверх
 - **Приватность:** полностью вырезаны Firebase Crashlytics, Firebase Analytics и Google Services
 
 ## Скриншоты
