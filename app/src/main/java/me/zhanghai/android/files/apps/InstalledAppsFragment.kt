@@ -677,15 +677,17 @@ class InstalledAppsFragment : Fragment() {
                 Toast.LENGTH_LONG
             ).show()
         }
-        val cacheDir = requireContext().cacheDir
+        // The custom Linux syscall provider cannot access the internal app data directory
+        // (/data/user/0/...), so stage the APK on external storage instead, which the provider
+        // can read when pasting.
+        val cacheDir = requireContext().getExternalCacheDir() ?: requireContext().cacheDir
         executor.execute {
             try {
                 val items = fileItemSetOf()
                 for (app in apps) {
                     val stagedPath = Paths.get(stageApkToCache(app, cacheDir).absolutePath)
-                    // loadFileItem() on the app cache path (/data/user/0/...) fails for the custom
-                    // lstat syscall, so load attributes from the source APK (which works) and only
-                    // replace the path, so pasting still uses the Имя_версия.apk file name.
+                    // Load attributes from the source APK and only replace the path, so pasting
+                    // uses the Имя_версия.apk file name without lstat on the staged file.
                     items.add(Paths.get(app.sourcePath).loadFileItem().copy(path = stagedPath))
                 }
                 FileListViewModel.addToPasteStateGlobal(true, items)
