@@ -117,6 +117,9 @@ class InstalledAppsFragment : Fragment() {
     private var sortAsc = true
     private var searchQuery = ""
     private var currentMenu: Menu? = null
+    private var searchMenuItem: MenuItem? = null
+    private var searchView: SearchView? = null
+    private var isSearchExpanded = false
     private lateinit var onBackPressedCallback: OnBackPressedCallback
     private val isEmbeddedTab: Boolean
         get() = arguments?.getBoolean(ARG_EMBEDDED_TAB, false) == true
@@ -134,7 +137,11 @@ class InstalledAppsFragment : Fragment() {
 
         onBackPressedCallback = object : OnBackPressedCallback(false) {
             override fun handleOnBackPressed() {
-                clearSelection()
+                if (selectedPackages.isNotEmpty()) {
+                    clearSelection()
+                } else {
+                    collapseSearch()
+                }
             }
         }
         addOnBackPressedCallback(onBackPressedCallback)
@@ -168,6 +175,8 @@ class InstalledAppsFragment : Fragment() {
             binding.toolbar.setNavigationOnClickListener {
                 if (selectedPackages.isNotEmpty()) {
                     clearSelection()
+                } else if (isSearchActive) {
+                    collapseSearch()
                 } else {
                     (activity as? FileListActivity)?.openDrawer()
                 }
@@ -329,18 +338,67 @@ class InstalledAppsFragment : Fragment() {
     private fun setupMenu(menu: Menu) {
         currentMenu = menu
         val searchItem = menu.findItem(R.id.action_search)
+        searchMenuItem = searchItem
         val searchView = searchItem.actionView as SearchView
+        this.searchView = searchView
         searchView.queryHint = getString(R.string.installed_apps_search_hint)
         searchView.setOnQueryTextListener(object : SearchView.OnQueryTextListener {
             override fun onQueryTextSubmit(query: String?): Boolean = true
             override fun onQueryTextChange(newText: String?): Boolean {
                 searchQuery = newText.orEmpty().trim()
                 applyFilter()
+                updateBackCallback()
                 return true
             }
         })
+        searchItem.setOnActionExpandListener(object : MenuItem.OnActionExpandListener {
+            override fun onMenuItemActionExpand(item: MenuItem): Boolean {
+                isSearchExpanded = true
+                updateBackCallback()
+                return true
+            }
+
+            override fun onMenuItemActionCollapse(item: MenuItem): Boolean {
+                isSearchExpanded = false
+                clearSearch()
+                return true
+            }
+        })
+        searchView.setOnCloseListener {
+            clearSearch()
+            false
+        }
         updateSortMenuChecks(menu)
         updateSelectionUi()
+    }
+
+    private val isSearchActive: Boolean
+        get() = searchQuery.isNotEmpty() || isSearchExpanded
+
+    private fun collapseSearch() {
+        if (isSearchExpanded) {
+            isSearchExpanded = false
+            val item = searchMenuItem
+            if (item != null && item.isActionViewExpanded) {
+                item.collapseActionView()
+            }
+        }
+        clearSearch()
+    }
+
+    private fun clearSearch() {
+        if (searchQuery.isNotEmpty()) {
+            searchQuery = ""
+            searchView?.setQuery("", false)
+            applyFilter()
+        }
+        updateBackCallback()
+    }
+
+    private fun updateBackCallback() {
+        if (::onBackPressedCallback.isInitialized) {
+            onBackPressedCallback.isEnabled = selectedPackages.isNotEmpty() || isSearchActive
+        }
     }
 
     private fun updateSortMenuChecks(menu: Menu) {
@@ -381,6 +439,8 @@ class InstalledAppsFragment : Fragment() {
             android.R.id.home -> {
                 if (selectedPackages.isNotEmpty()) {
                     clearSelection()
+                } else if (isSearchActive) {
+                    collapseSearch()
                 } else if (!isEmbeddedTab) {
                     requireActivity().onBackPressedDispatcher.onBackPressed()
                 }
@@ -557,7 +617,7 @@ class InstalledAppsFragment : Fragment() {
 
     private fun updateSelectionUi() {
         val inSelection = selectedPackages.isNotEmpty()
-        onBackPressedCallback.isEnabled = inSelection
+        updateBackCallback()
         if (isEmbeddedTab) {
             if (inSelection) {
                 binding.toolbar.title = selectedPackages.size.toString()
