@@ -63,29 +63,5 @@
                 android:fitsSystemWindows="true"
                 tools:listitem="@layout/file_item_list" />
         </androidx.swiperefreshlayout.widget.ThemedSwipeRefreshLayout>
-
-        <TextView
-            android:id="@+id/obtainiumButton"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_gravity="bottom|start"
-            android:layout_marginStart="16dp"
-            android:layout_marginBottom="16dp"
-            android:background="@drawable/obtainium_pill_background"
-            android:clickable="true"
-            android:drawableStart="@drawable/ic_obtainium_download"
-            android:drawablePadding="8dp"
-            android:elevation="6dp"
-            android:focusable="true"
-            android:gravity="center_vertical"
-            android:minHeight="44dp"
-            android:paddingStart="16dp"
-            android:paddingTop="10dp"
-            android:paddingEnd="18dp"
-            android:paddingBottom="10dp"
-            android:text="@string/obtainium_title"
-            android:textColor="@android:color/white"
-            android:textSize="14sp"
-            android:textStyle="bold" />
     </me.zhanghai.android.files.ui.CoordinatorScrollingFrameLayout>
 </merge>

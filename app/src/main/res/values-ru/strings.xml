@@ -812,8 +812,6 @@
     <string name="text_editor_json_invalid">Некорректный JSON: %s</string>
 
     <string name="about_title">О программе</string>
-    <string name="obtainium_title">Obtainium</string>
-    <string name="obtainium_not_installed">Obtainium не установлен</string>
     <string name="about_version_title">Версия</string>
     <string name="about_github_title">Посмотреть на GitHub</string>
     <string name="about_licenses_title">Лицензии</string>

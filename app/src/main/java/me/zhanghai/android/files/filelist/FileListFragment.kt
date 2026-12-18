@@ -6,7 +6,6 @@
 package me.zhanghai.android.files.filelist
 
 import android.app.Activity
-import android.content.ActivityNotFoundException
 import android.content.ClipData
 import android.content.Context
 import android.content.Intent
@@ -249,7 +248,6 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
             binding.appBarLayout.outlineProvider = null
         }
         binding.breadcrumbLayout.setListener(this)
-        binding.obtainiumButton.setOnClickListener { openObtainium() }
         if (!(activity.hasSw600Dp && activity.isOrientationLandscape)) {
             binding.swipeRefreshLayout.setProgressViewEndTarget(
                 true, binding.swipeRefreshLayout.progressViewEndOffset
@@ -917,10 +915,8 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
             if (overlayActionMode.isActive) {
                 overlayActionMode.finish()
             }
-            binding.obtainiumButton.isVisible = viewModel.pickOptions == null
             return
         }
-        binding.obtainiumButton.isVisible = false
         val pickOptions = viewModel.pickOptions
         if (pickOptions != null) {
             overlayActionMode.title = getString(R.string.file_list_select_title_format, files.size)
@@ -1022,16 +1018,6 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
 
     private fun onOverlayActionModeFinished() {
         viewModel.clearSelectedFiles()
-    }
-
-    private fun openObtainium() {
-        val url = "https://github.com/ferhadnecef/MaterialFiles"
-        val uri = Uri.parse("obtainium://add?url=" + Uri.encode(url))
-        try {
-            startActivity(Intent(Intent.ACTION_VIEW, uri))
-        } catch (e: ActivityNotFoundException) {
-            showToast(R.string.obtainium_not_installed)
-        }
     }
 
     private fun confirmReplaceFile(file: FileItem, setFileName: Boolean = true) {
@@ -1847,8 +1833,7 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
         val bottomBarLayout: ViewGroup,
         val bottomToolbar: Toolbar,
         val bottomCreateFileNameEdit: EditText,
-        val speedDialView: SpeedDialView,
-        val obtainiumButton: TextView
+        val speedDialView: SpeedDialView
     ) {
         companion object {
             fun inflate(
@@ -1871,8 +1856,7 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
                     contentBinding.progress, contentBinding.errorText, contentBinding.emptyView,
                     contentBinding.swipeRefreshLayout, contentBinding.recyclerView,
                     bottomBarBinding.bottomBarLayout, bottomBarBinding.bottomToolbar,
-                    bottomBarBinding.bottomCreateFileNameEdit, speedDialBinding.speedDialView,
-                    contentBinding.obtainiumButton
+                    bottomBarBinding.bottomCreateFileNameEdit, speedDialBinding.speedDialView
                 )
             }
         }

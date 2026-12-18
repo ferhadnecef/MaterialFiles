@@ -885,8 +885,6 @@
     <string name="text_editor_json_invalid">Invalid JSON: %s</string>
 
     <string name="about_title">About</string>
-    <string name="obtainium_title">Obtainium</string>
-    <string name="obtainium_not_installed">Obtainium is not installed</string>
     <string name="about_version_title">Version</string>
     <string name="about_github_title">View on GitHub</string>
     <string name="about_licenses_title">Licenses</string>
