@@ -845,6 +845,7 @@
     <string name="installed_apps_system_badge">System</string>
     <string name="installed_apps_copy_apk">Save</string>
     <string name="installed_apps_open">Open</string>
+    <string name="installed_apps_split_badge">Split APK</string>
     <string name="installed_apps_share_apk">Share APK</string>
     <string name="installed_apps_uninstall">Uninstall</string>
     <string name="installed_apps_app_info">App info</string>

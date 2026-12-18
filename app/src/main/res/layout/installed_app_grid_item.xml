@@ -9,11 +9,27 @@
     android:paddingHorizontal="6dp"
     android:paddingVertical="10dp">
 
-    <ImageView
-        android:id="@+id/iconImage"
+    <FrameLayout
         android:layout_width="48dp"
-        android:layout_height="48dp"
-        android:contentDescription="@null" />
+        android:layout_height="48dp">
+
+        <ImageView
+            android:id="@+id/iconImage"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:contentDescription="@null" />
+
+        <ImageView
+            android:id="@+id/splitBadgeImage"
+            android:layout_width="16dp"
+            android:layout_height="16dp"
+            android:layout_gravity="bottom|end"
+            android:background="@drawable/split_badge_background"
+            android:contentDescription="@string/installed_apps_split_badge"
+            android:padding="3dp"
+            android:src="@drawable/ic_split_apk_badge"
+            android:visibility="gone" />
+    </FrameLayout>
 
     <TextView
         android:id="@+id/nameText"

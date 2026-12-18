@@ -892,11 +892,13 @@ class InstalledAppsFragment : Fragment() {
                 b.packageText.text = app.packageName
                 b.metaText.text = app.metaText
                 b.systemBadgeText.isVisible = app.isSystem
+                b.splitBadgeImage.isVisible = app.hasSplits
                 b.moreButton.setOnClickListener { showAppMenu(b.moreButton, app) }
             }
             holder.gridBinding?.let { b ->
                 b.nameText.text = app.label
                 b.metaText.text = app.metaText
+                b.splitBadgeImage.isVisible = app.hasSplits
             }
 
             root.setOnClickListener {

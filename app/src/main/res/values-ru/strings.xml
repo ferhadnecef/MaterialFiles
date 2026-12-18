@@ -773,6 +773,7 @@
     <string name="installed_apps_system_badge">Системное</string>
     <string name="installed_apps_copy_apk">Сохранить</string>
     <string name="installed_apps_open">Открыть</string>
+    <string name="installed_apps_split_badge">Раздельный APK</string>
     <string name="installed_apps_share_apk">Отправить APK</string>
     <string name="installed_apps_uninstall">Удалить</string>
     <string name="installed_apps_app_info">О приложении</string>
