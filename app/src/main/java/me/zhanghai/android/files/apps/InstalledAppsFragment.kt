@@ -575,8 +575,8 @@ class InstalledAppsFragment : Fragment() {
         val popup = PopupMenu(requireContext(), anchor)
         popup.menu.add(0, 0, 0, R.string.installed_apps_launch)
         popup.menu.add(0, 1, 1, R.string.installed_apps_copy_apk)
-        popup.menu.add(0, 2, 2, R.string.installed_apps_open)
-        popup.menu.add(0, 3, 3, R.string.share)
+        popup.menu.add(0, 2, 2, R.string.share)
+        popup.menu.add(0, 3, 3, R.string.installed_apps_open)
         if (!app.isSystem) {
             popup.menu.add(0, 4, 4, R.string.installed_apps_uninstall)
         }
@@ -585,8 +585,8 @@ class InstalledAppsFragment : Fragment() {
             when (item.itemId) {
                 0 -> launchApp(app)
                 1 -> copyApkToDownloads(app)
-                2 -> openApkInArchive(app)
-                3 -> shareApps(listOf(app))
+                2 -> shareApps(listOf(app))
+                3 -> openApkInArchive(app)
                 4 -> uninstallApps(listOf(app))
                 5 -> openAppInfo(app)
             }

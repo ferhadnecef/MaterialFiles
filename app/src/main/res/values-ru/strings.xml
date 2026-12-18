@@ -776,7 +776,7 @@
     <string name="installed_apps_split_badge">Раздельный APK</string>
     <string name="installed_apps_share_apk">Отправить APK</string>
     <string name="installed_apps_uninstall">Удалить</string>
-    <string name="installed_apps_app_info">О приложении</string>
+    <string name="installed_apps_app_info">О программе</string>
     <string name="installed_apps_copied_to">Скопировано в %s</string>
     <string name="installed_apps_copy_failed">Не удалось скопировать APK: %s</string>
     <string name="installed_apps_open_failed">Не удалось открыть APK: %s</string>
