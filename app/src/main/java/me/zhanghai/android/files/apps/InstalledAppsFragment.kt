@@ -52,6 +52,7 @@ import me.zhanghai.android.files.filelist.FileListViewModel
 import me.zhanghai.android.files.provider.archive.createArchiveRootPath
 import me.zhanghai.android.files.filelist.PinnedTabsManager
 import me.zhanghai.android.files.filelist.fileItemSetOf
+import me.zhanghai.android.files.ui.CapsuleItemHelper
 import me.zhanghai.android.files.util.addOnBackPressedCallback
 import me.zhanghai.android.files.util.startActivitySafe
 import java.io.File
@@ -161,6 +162,9 @@ class InstalledAppsFragment : Fragment() {
         binding.recyclerView.setItemViewCacheSize(24)
         updateLayoutManager()
         binding.recyclerView.adapter = adapter
+        if (isEmbeddedTab) {
+            CapsuleItemHelper.applyTabListTopPadding(binding.recyclerView)
+        }
         binding.swipeRefreshLayout.setOnRefreshListener { loadApps() }
         if (me.zhanghai.android.files.theme.custom.GlassThemeHelper.isGlassEnabled()) {
             binding.appBarLayout.setBackgroundColor(android.graphics.Color.TRANSPARENT)
@@ -866,11 +870,16 @@ class InstalledAppsFragment : Fragment() {
 
         override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ViewHolder {
             val inflater = LayoutInflater.from(parent.context)
-            return if (viewType == 1) {
+            val holder = if (viewType == 1) {
                 ViewHolder(null, InstalledAppGridItemBinding.inflate(inflater, parent, false))
             } else {
                 ViewHolder(InstalledAppItemBinding.inflate(inflater, parent, false), null)
             }
+            CapsuleItemHelper.applyMargins(holder.itemView)
+            if (viewType == 0) {
+                CapsuleItemHelper.applyHeight(holder.itemView)
+            }
+            return holder
         }
 
         override fun getItemCount(): Int = filteredApps.size

@@ -33,6 +33,7 @@ import me.zhanghai.android.files.databinding.NavigationDividerItemBinding
 import me.zhanghai.android.files.databinding.NavigationItemBinding
 import me.zhanghai.android.files.theme.custom.GlassThemeHelper
 import me.zhanghai.android.files.ui.AutoMirrorDrawable
+import me.zhanghai.android.files.ui.CapsuleItemHelper
 import me.zhanghai.android.files.ui.SimpleAdapter
 import me.zhanghai.android.files.util.getColorStateListByAttr
 import me.zhanghai.android.files.util.layoutInflater
@@ -168,16 +169,9 @@ class NavigationListAdapter(
                 ItemHolder(
                     NavigationItemBinding.inflate(parent.context.layoutInflater, parent, false)
                 ).apply {
-                    val context = binding.root.context
-                    val isGlass = GlassThemeHelper.isGlassEnabled()
-                    if (isGlass) {
-                        val d = context.resources.displayMetrics.density
-                        (binding.itemLayout.layoutParams as? ViewGroup.MarginLayoutParams)
-                            ?.setMargins(
-                                (8 * d).toInt(), (3 * d).toInt(), (8 * d).toInt(),
-                                (3 * d).toInt()
-                            )
-                    } else {
+                    CapsuleItemHelper.applyMargins(binding.itemLayout)
+                    CapsuleItemHelper.applyHeight(binding.itemLayout)
+                    if (!GlassThemeHelper.isGlassEnabled()) {
                         binding.itemLayout.background =
                             viewAttributes.itemBackground?.constantState?.newDrawable()
                     }

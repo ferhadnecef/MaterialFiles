@@ -37,6 +37,7 @@ import me.zhanghai.android.files.provider.common.isEncrypted
 import me.zhanghai.android.files.provider.linux.isLinuxPath
 import me.zhanghai.android.files.settings.Settings
 import me.zhanghai.android.files.ui.AnimatedListAdapter
+import me.zhanghai.android.files.ui.CapsuleItemHelper
 import me.zhanghai.android.files.ui.CheckableForegroundLinearLayout
 import me.zhanghai.android.files.ui.CheckableItemBackground
 import me.zhanghai.android.files.util.isMaterial3Theme
@@ -202,10 +203,10 @@ class FileListAdapter(
                         context.getDrawableCompat(R.drawable.file_item_grid_foreground_material3)
                 }
                 if (GlassThemeHelper.isGlassEnabled()) {
-                    val d = context.resources.displayMetrics.density
-                    (layoutParams as? ViewGroup.MarginLayoutParams)?.setMargins(
-                        (8 * d).toInt(), (3 * d).toInt(), (8 * d).toInt(), (3 * d).toInt()
-                    )
+                    CapsuleItemHelper.applyMargins(this)
+                    if (viewType == FileViewType.LIST) {
+                        CapsuleItemHelper.applyHeight(this)
+                    }
                     GlassThemeHelper.applyItemGlass(this)
                 } else {
                     background = if (viewType == FileViewType.GRID && isMaterial3Theme) {
@@ -394,10 +395,6 @@ class FileListAdapter(
                     listener.showCreateArchiveDialog(file)
                     true
                 }
-                R.id.action_share -> {
-                    listener.shareFile(file)
-                    true
-                }
                 R.id.action_copy_path -> {
                     listener.copyPath(file)
                     true
@@ -515,7 +512,6 @@ class FileListAdapter(
         fun showRenameFileDialog(file: FileItem)
         fun extractFile(file: FileItem)
         fun showCreateArchiveDialog(file: FileItem)
-        fun shareFile(file: FileItem)
         fun copyPath(file: FileItem)
         fun addBookmark(file: FileItem)
         fun openInNewTab(file: FileItem)

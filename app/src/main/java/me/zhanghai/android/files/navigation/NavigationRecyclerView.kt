@@ -15,6 +15,7 @@ import androidx.core.graphics.withSave
 import androidx.core.view.updatePadding
 import androidx.recyclerview.widget.RecyclerView
 import me.zhanghai.android.files.R
+import me.zhanghai.android.files.theme.custom.GlassThemeHelper
 import me.zhanghai.android.files.util.activity
 import me.zhanghai.android.files.util.displayWidth
 import me.zhanghai.android.files.util.getDimensionPixelSize
@@ -45,7 +46,7 @@ class NavigationRecyclerView : RecyclerView {
     ) : super(context, attrs, defStyleAttr)
 
     init {
-        updatePadding(top = verticalPadding, bottom = verticalPadding)
+        updatePadding(bottom = verticalPadding)
         fitsSystemWindows = true
         setWillNotDraw(false)
     }
@@ -75,8 +76,13 @@ class NavigationRecyclerView : RecyclerView {
         val paddingLeft = if (isLayoutDirectionRtl) 0 else insetStart
         val paddingRight = if (isLayoutDirectionRtl) insetStart else 0
         insetTop = insets.systemWindowInsetTop
+        val topPadding = if (GlassThemeHelper.isGlassEnabled()) {
+            insetTop
+        } else {
+            verticalPadding + insetTop
+        }
         setPadding(
-            paddingLeft, verticalPadding + insetTop, paddingRight,
+            paddingLeft, topPadding, paddingRight,
             verticalPadding + insets.systemWindowInsetBottom
         )
         requestLayout()
@@ -89,7 +95,9 @@ class NavigationRecyclerView : RecyclerView {
     override fun draw(canvas: Canvas) {
         super.draw(canvas)
 
-        if (context.activity!!.window.statusBarColor == Color.TRANSPARENT) {
+        if (!GlassThemeHelper.isGlassEnabled() &&
+            context.activity!!.window.statusBarColor == Color.TRANSPARENT
+        ) {
             canvas.withSave {
                 canvas.translate(scrollX.toFloat(), scrollY.toFloat())
                 scrim.setBounds(0, 0, width, insetTop)
