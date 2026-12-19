@@ -201,7 +201,7 @@ class FileListAdapter(
                     foregroundCompat =
                         context.getDrawableCompat(R.drawable.file_item_grid_foreground_material3)
                 }
-                if (GlassThemeHelper.isGlassEnabled() && GlassThemeHelper.isLiquidStyle()) {
+                if (GlassThemeHelper.isGlassEnabled()) {
                     val d = context.resources.displayMetrics.density
                     (layoutParams as? ViewGroup.MarginLayoutParams)?.setMargins(
                         (8 * d).toInt(), (3 * d).toInt(), (8 * d).toInt(), (3 * d).toInt()

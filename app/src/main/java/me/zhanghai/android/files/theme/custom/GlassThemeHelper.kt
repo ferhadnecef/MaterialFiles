@@ -106,18 +106,20 @@ object GlassThemeHelper {
 
     private var itemBgState: Drawable.ConstantState? = null
     private var itemBgDark: Boolean = false
+    private var itemBgLiquid: Boolean = false
     private var itemBgAlpha: Int = -1
     private var itemBgDensity: Float = -1f
 
     fun applyItemGlass(view: View) {
-        if (!isGlassEnabled() || !isLiquidStyle()) return
+        if (!isGlassEnabled()) return
         val ctx = view.context
         val d = ctx.resources.displayMetrics.density
         val isDark = (ctx.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) ==
             Configuration.UI_MODE_NIGHT_YES
+        val isLiquid = isLiquidStyle()
         val alphaPct = Settings.GLASS_ALPHA.valueCompat.coerceIn(15, 85)
-        if (itemBgState == null || itemBgDark != isDark || itemBgAlpha != alphaPct ||
-            itemBgDensity != d
+        if (itemBgState == null || itemBgDark != isDark || itemBgLiquid != isLiquid ||
+            itemBgAlpha != alphaPct || itemBgDensity != d
         ) {
             val baseAlpha = (140 + alphaPct).coerceIn(155, 228)
             val topCol = if (isDark) Color.argb(baseAlpha, 30, 31, 36)
@@ -127,13 +129,21 @@ object GlassThemeHelper {
             val strokeCol = if (isDark) Color.argb(34, 255, 255, 255)
             else Color.argb(90, 255, 255, 255)
 
-            itemBgState = GradientDrawable(
-                GradientDrawable.Orientation.TOP_BOTTOM, intArrayOf(topCol, botCol)
-            ).apply {
+            val bg = if (isLiquid) {
+                GradientDrawable(
+                    GradientDrawable.Orientation.TOP_BOTTOM, intArrayOf(topCol, botCol)
+                )
+            } else {
+                val matteCol = if (isDark) Color.argb(baseAlpha, 26, 27, 31)
+                else Color.argb(baseAlpha, 248, 249, 252)
+                GradientDrawable().apply { setColor(matteCol) }
+            }
+            itemBgState = bg.apply {
                 cornerRadius = 16f * d
                 setStroke((1f * d).toInt().coerceAtLeast(1), strokeCol)
             }.constantState
             itemBgDark = isDark
+            itemBgLiquid = isLiquid
             itemBgAlpha = alphaPct
             itemBgDensity = d
         }

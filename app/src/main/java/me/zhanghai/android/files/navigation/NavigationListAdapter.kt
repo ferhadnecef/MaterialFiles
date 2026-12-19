@@ -169,8 +169,7 @@ class NavigationListAdapter(
                     NavigationItemBinding.inflate(parent.context.layoutInflater, parent, false)
                 ).apply {
                     val context = binding.root.context
-                    val isGlass = GlassThemeHelper.isGlassEnabled() &&
-                        GlassThemeHelper.isLiquidStyle()
+                    val isGlass = GlassThemeHelper.isGlassEnabled()
                     if (isGlass) {
                         val d = context.resources.displayMetrics.density
                         (binding.itemLayout.layoutParams as? ViewGroup.MarginLayoutParams)

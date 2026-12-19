@@ -689,7 +689,7 @@
         <item>На основе времени</item>
         <item>На основе энергосберегающего режима</item>
     </string-array>
-    <string name="settings_black_night_mode">Ночная тема</string>
+    <string name="settings_black_night_mode">Чёрный фон в ночном режиме</string>
     <string name="settings_file_list_animation_title">Анимация списка файлов</string>
     <string name="settings_file_name_ellipsize_title">Отображение длинных имен файлов</string>
     <string-array name="settings_file_name_ellipsize_entries">

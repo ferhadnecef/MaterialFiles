@@ -59,7 +59,7 @@ abstract class PreferenceFragmentCompat : TakisoftPreferenceFragmentCompat() {
                 R.dimen.two_line_list_item_height
             )
         }
-        if (GlassThemeHelper.isGlassEnabled() && GlassThemeHelper.isLiquidStyle()) {
+        if (GlassThemeHelper.isGlassEnabled()) {
             GlassThemeHelper.applyItemGlass(view)
             view.foregroundCompat = context.getDrawableByAttr(
                 android.R.attr.selectableItemBackground

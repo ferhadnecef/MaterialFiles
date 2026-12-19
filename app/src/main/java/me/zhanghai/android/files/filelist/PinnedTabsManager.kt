@@ -34,6 +34,10 @@ object PinnedTabsManager {
 
     fun ensureLoaded(context: Context) {
         if (initialized) return
+        reload(context)
+    }
+
+    fun reload(context: Context) {
         initialized = true
         val prefs = PreferenceManager.getDefaultSharedPreferences(context.applicationContext)
         val raw = prefs.getString(PREF_KEY, null)
