@@ -1,6 +1,6 @@
 # Файлы (Material Files Fork)
 
-[![Android CI](https://github.com/ferhadnecef/MaterialFiles/actions/workflows/android.yml/badge.svg)](https://github.com/ferhadnecef/MaterialFiles/actions)
+[![Android CI](https://github.com/ferhadnecef/MaterialFiles/actions/workflows/android.yml/badge.svg)](https://github.com/ferhadnecef/MaterialFiles/actions) [![Obtainium](https://img.shields.io/badge/Obtainium-8250df?style=flat)](https://apps.obtainium.imranr.dev/redirect?r=obtainium://app/%7B%22id%22%3A%22com.ferhad.files%22%2C%22url%22%3A%22https%3A%2F%2Fgithub.com%2Fferhadnecef%2FMaterialFiles%22%2C%22author%22%3A%22ferhadnecef%22%2C%22name%22%3A%22MaterialFiles%22%7D)
 [![GitHub release](https://img.shields.io/github/v/release/ferhadnecef/MaterialFiles)](https://github.com/ferhadnecef/MaterialFiles/releases)
 [![License](https://img.shields.io/github/license/ferhadnecef/MaterialFiles?color=blue)](LICENSE)
 
