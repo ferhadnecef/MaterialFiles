@@ -47,6 +47,9 @@ class MediaViewerActivity : AppActivity() {
         const val EXTRA_PLAYLIST_MIMES = "extra_playlist_mimes"
         const val EXTRA_PLAYLIST_INDEX = "extra_playlist_index"
         const val EXTRA_FROM_NOTIFICATION = "extra_from_notification"
+        private const val STATE_CURRENT_INDEX = "state_current_index"
+        private const val STATE_VIDEO_POSITION = "state_video_position"
+        private const val STATE_REPEAT_MODE = "state_repeat_mode"
     }
 
     private enum class RepeatMode { NO_REPEAT, REPEAT_ONE, REPEAT_ALL }
@@ -64,6 +67,7 @@ class MediaViewerActivity : AppActivity() {
     private var serviceBound = false
     private var pendingAudioStartIndex: Int? = null
     private var videoMediaPlayer: MediaPlayer? = null
+    private var currentVideoUri: Uri? = null
     private var isAudio = false
     private var isUserSeeking = false
     private var isPrepared = false
@@ -269,6 +273,17 @@ class MediaViewerActivity : AppActivity() {
             finish()
             return
         }
+        var restoredVideoPosition = 0
+        if (savedInstanceState != null) {
+            val savedIndex = savedInstanceState.getInt(STATE_CURRENT_INDEX, currentIndex)
+            currentIndex = savedIndex.coerceIn(0, playlist.lastIndex)
+            restoredVideoPosition = savedInstanceState
+                .getInt(STATE_VIDEO_POSITION, 0)
+                .coerceAtLeast(0)
+            val savedRepeatMode = savedInstanceState.getString(STATE_REPEAT_MODE)
+            repeatMode = RepeatMode.values().firstOrNull { it.name == savedRepeatMode }
+                ?: repeatMode
+        }
 
         val prefs = PreferenceManager.getDefaultSharedPreferences(this)
         appVolume = prefs.getFloat("media_player_volume", 1.0f).coerceIn(0f, 1f)
@@ -426,7 +441,7 @@ class MediaViewerActivity : AppActivity() {
         })
 
         updateRepeatButton()
-        playItemAt(currentIndex)
+        playItemAt(currentIndex, restoredVideoPosition)
     }
 
     override fun onNewIntent(intent: Intent) {
@@ -440,14 +455,25 @@ class MediaViewerActivity : AppActivity() {
         }
         val s = mediaService
         val target = playlist[currentIndex]
+        val isVideo = !target.mime.startsWith("audio/")
+        if (isVideo) {
+            if (currentVideoUri == target.uri) {
+                // Already playing/restoring this video (including a service handoff); don't
+                // restart it from the beginning.
+                return
+            }
+            if (handedOffVideoToService) {
+                handedOffVideoToService = false
+                s?.stopPlaybackAndService()
+            }
+            playItemAt(currentIndex)
+            return
+        }
         if (s != null && s.isPrepared && s.playlist.isNotEmpty() &&
             s.currentIndex in s.playlist.indices &&
             s.playlist[s.currentIndex].uri == target.uri
         ) {
-            if (target.mime.startsWith("audio/")) {
-                syncAudioUiFromService(s)
-            }
-            // For a video that was handed off to the service, onStart() restores the position.
+            syncAudioUiFromService(s)
             return
         }
         playItemAt(currentIndex)
@@ -571,6 +597,7 @@ class MediaViewerActivity : AppActivity() {
         binding.audioPlaceholder.isVisible = true
         binding.videoView.isVisible = false
         videoMediaPlayer = null
+        currentVideoUri = null
         binding.videoView.stopPlayback()
         setControlsVisible(true)
         val dur = s.duration()
@@ -582,12 +609,14 @@ class MediaViewerActivity : AppActivity() {
         updatePlayPauseIcon()
     }
 
-    private fun playItemAt(index: Int) {
+    private fun playItemAt(index: Int, startPositionMs: Int = 0) {
         currentIndex = index.coerceIn(0, playlist.lastIndex)
         val item = playlist[currentIndex]
         isPrepared = false
         videoLastPos = 0
         isAudio = item.mime.startsWith("audio/")
+        pendingVideoSeekMs = if (isAudio) 0 else startPositionMs.coerceAtLeast(0)
+        currentVideoUri = if (isAudio) null else item.uri
 
         supportActionBar?.title = item.name
         binding.audioTitleText.text = item.name
@@ -652,6 +681,7 @@ class MediaViewerActivity : AppActivity() {
         when (repeatMode) {
             RepeatMode.NO_REPEAT -> {
                 userWantsVideoPlaying = false
+                currentVideoUri = null
                 updatePlayPauseIcon()
                 setControlsVisible(true)
             }
@@ -825,18 +855,31 @@ class MediaViewerActivity : AppActivity() {
         super.onStart()
         handler.removeCallbacks(progressUpdater)
         handler.post(progressUpdater)
+    }
+
+    override fun onResume() {
+        super.onResume()
         if (!isAudio && handedOffVideoToService) {
             handedOffVideoToService = false
             val s = mediaService
-            if (s != null) {
-                var seekMs = s.currentPosition()
-                if (seekMs <= 0) seekMs = videoLastPos
-                pendingVideoSeekMs = seekMs
-                val idx = s.currentIndex
-                s.stopPlaybackAndService()
-                playItemAt(idx)
-            }
+            val servicePos = s?.currentPosition() ?: 0
+            val seekMs = if (servicePos > 0) servicePos else videoLastPos
+            val idx = s?.currentIndex ?: currentIndex
+            s?.stopPlaybackAndService()
+            playItemAt(idx, seekMs)
         }
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putInt(STATE_CURRENT_INDEX, currentIndex)
+        outState.putString(STATE_REPEAT_MODE, repeatMode.name)
+        val pos = if (!isAudio && isPrepared) {
+            binding.videoView.currentPosition.takeIf { it > 0 } ?: videoLastPos
+        } else {
+            videoLastPos
+        }
+        outState.putInt(STATE_VIDEO_POSITION, pos)
     }
 
     override fun onPause() {
