@@ -4,6 +4,8 @@ import android.content.Context
 import android.content.Intent
 import android.os.Bundle
 import android.view.KeyEvent
+import android.view.MotionEvent
+import android.view.ViewConfiguration
 import androidx.activity.result.contract.ActivityResultContract
 import androidx.core.view.GravityCompat
 import androidx.fragment.app.Fragment
@@ -30,6 +32,73 @@ class FileListActivity : AppActivity(), NavigationFragment.Listener {
     private lateinit var navigationFragment: NavigationFragment
     private var currentPinnedTabs: List<PinnedTabsManager.PinnedTab> = emptyList()
     private val currentPathLiveData = MutableLiveData<Path>()
+
+    private var drawerSwipeTracking = false
+    private var drawerSwipeTriggered = false
+    private var drawerSwipePointerId = MotionEvent.INVALID_POINTER_ID
+    private var drawerSwipeDownX = 0f
+    private var drawerSwipeDownY = 0f
+    private val drawerSwipeTouchSlop by lazy {
+        ViewConfiguration.get(this).scaledTouchSlop
+    }
+
+    override fun dispatchTouchEvent(ev: MotionEvent): Boolean {
+        handleDrawerSwipe(ev)
+        return super.dispatchTouchEvent(ev)
+    }
+
+    private fun handleDrawerSwipe(ev: MotionEvent) {
+        when (ev.actionMasked) {
+            MotionEvent.ACTION_DOWN -> {
+                drawerSwipeTracking = false
+                drawerSwipeTriggered = false
+                drawerSwipePointerId = MotionEvent.INVALID_POINTER_ID
+                if (binding.drawerLayout.isDrawerOpen(GravityCompat.START)) {
+                    return
+                }
+                val width = binding.drawerLayout.width
+                val height = binding.drawerLayout.height
+                if (width == 0 || height == 0) {
+                    return
+                }
+                val x = ev.x
+                val y = ev.y
+                if (x <= width * DRAWER_SWIPE_MAX_START_X_FRACTION &&
+                    y <= height * DRAWER_SWIPE_MAX_START_Y_FRACTION
+                ) {
+                    drawerSwipeTracking = true
+                    drawerSwipePointerId = ev.getPointerId(0)
+                    drawerSwipeDownX = x
+                    drawerSwipeDownY = y
+                    // Prevent the pager from consuming this gesture as a tab switch.
+                    binding.viewPager.isUserInputEnabled = false
+                }
+            }
+            MotionEvent.ACTION_MOVE -> {
+                if (!drawerSwipeTracking || drawerSwipeTriggered) {
+                    return
+                }
+                val pointerIndex = ev.findPointerIndex(drawerSwipePointerId)
+                if (pointerIndex < 0) {
+                    return
+                }
+                val dx = ev.getX(pointerIndex) - drawerSwipeDownX
+                val dy = ev.getY(pointerIndex) - drawerSwipeDownY
+                if (dx > drawerSwipeTouchSlop * 2 && dx > kotlin.math.abs(dy) * 1.5f) {
+                    drawerSwipeTriggered = true
+                    openDrawer()
+                }
+            }
+            MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
+                if (drawerSwipeTracking) {
+                    binding.viewPager.isUserInputEnabled = currentPinnedTabs.isNotEmpty()
+                }
+                drawerSwipeTracking = false
+                drawerSwipeTriggered = false
+                drawerSwipePointerId = MotionEvent.INVALID_POINTER_ID
+            }
+        }
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -168,6 +237,9 @@ class FileListActivity : AppActivity(), NavigationFragment.Listener {
     }
 
     companion object {
+        private const val DRAWER_SWIPE_MAX_START_X_FRACTION = 0.25f
+        private const val DRAWER_SWIPE_MAX_START_Y_FRACTION = 0.5f
+
         fun createViewIntent(path: Path): Intent =
             FileListActivity::class.createIntent()
                 .setAction(Intent.ACTION_VIEW)
