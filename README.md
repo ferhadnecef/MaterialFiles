@@ -16,8 +16,8 @@
   <img src="docs/screenshots/1.jpg" width="18%" alt="Список файлов" />
   <img src="docs/screenshots/2.jpg" width="18%" alt="Боковая панель" />
   <img src="docs/screenshots/3.jpg" width="18%" alt="Настройки темы" />
-  <img src="docs/screenshots/5.jpg" width="18%" alt="Настройки поведения" />
   <img src="docs/screenshots/4.jpg" width="18%" alt="Резервная копия" />
+  <img src="docs/screenshots/5.jpg" width="18%" alt="Настройки поведения" />
 </p>
 
 ## Что добавлено в этом форке
