@@ -11,6 +11,8 @@
     android:id="@+id/itemLayout"
     android:layout_width="match_parent"
     android:layout_height="@dimen/two_line_list_item_height"
+    android:layout_marginHorizontal="8dp"
+    android:layout_marginVertical="3dp"
     android:gravity="center_vertical"
     android:orientation="horizontal">
 
