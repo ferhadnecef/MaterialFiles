@@ -212,12 +212,6 @@ object Settings {
             R.string.pref_default_value_drawer_section_order
         )
 
-    val FILE_LIST_DIVIDERS: SettingLiveData<Boolean> =
-        BooleanSettingLiveData(
-            R.string.pref_key_file_list_dividers,
-            R.bool.pref_default_value_file_list_dividers
-        )
-
     val DRAWER_SHOW_INSTALLED_APPS: SettingLiveData<Boolean> =
         BooleanSettingLiveData(
             R.string.pref_key_drawer_show_installed_apps,
@@ -252,12 +246,6 @@ object Settings {
         IntegerSettingLiveData(
             R.string.pref_key_text_editor_font_size,
             R.integer.pref_default_value_text_editor_font_size
-        )
-
-    val DRAWER_DIVIDERS: SettingLiveData<Boolean> =
-        BooleanSettingLiveData(
-            R.string.pref_key_drawer_dividers,
-            R.bool.pref_default_value_drawer_dividers
         )
 
     val FONT_SCALE_PCT: SettingLiveData<Int> =

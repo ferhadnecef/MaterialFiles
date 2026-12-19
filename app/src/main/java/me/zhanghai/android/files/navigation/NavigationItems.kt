@@ -98,7 +98,6 @@ val navigationItems: List<NavigationItem?>
                 }
                 val sectionItems = rawItems.filter { it.stableKey !in hiddenKeys }
                 if (sectionItems.isNotEmpty()) {
-                    if (isNotEmpty()) add(null)
                     addAll(sectionItems)
                 }
             }

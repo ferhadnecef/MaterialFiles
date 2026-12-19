@@ -74,16 +74,6 @@
             app:stepValue="5" />
 
         <SwitchPreferenceCompat
-            android:key="@string/pref_key_file_list_dividers"
-            android:title="@string/settings_file_list_dividers_title"
-            android:defaultValue="@bool/pref_default_value_file_list_dividers" />
-
-        <SwitchPreferenceCompat
-            android:key="@string/pref_key_drawer_dividers"
-            android:title="@string/settings_drawer_dividers_title"
-            android:defaultValue="@bool/pref_default_value_drawer_dividers" />
-
-        <SwitchPreferenceCompat
             android:key="@string/pref_key_file_list_animation"
             android:title="@string/settings_file_list_animation_title"
             android:defaultValue="@bool/pref_default_value_file_list_animation" />

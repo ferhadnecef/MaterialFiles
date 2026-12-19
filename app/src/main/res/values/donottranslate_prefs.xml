@@ -91,8 +91,6 @@
     <string name="pref_key_pinned_paths">key_pinned_paths</string>
     <string name="pref_key_drawer_section_order">key_drawer_section_order</string>
     <string name="pref_default_value_drawer_section_order">storages,standard,bookmarks,menu</string>
-    <string name="pref_key_file_list_dividers">key_file_list_dividers</string>
-    <bool name="pref_default_value_file_list_dividers">false</bool>
     <string name="pref_key_drawer_show_installed_apps">key_drawer_show_installed_apps</string>
     <bool name="pref_default_value_drawer_show_installed_apps">true</bool>
     <string name="pref_key_drawer_show_ftp_server">key_drawer_show_ftp_server</string>
@@ -107,8 +105,6 @@
     <string name="pref_key_drawer_hidden_keys">key_drawer_hidden_keys</string>
     <string name="pref_key_text_editor_font_size">key_text_editor_font_size</string>
     <integer name="pref_default_value_text_editor_font_size">14</integer>
-    <string name="pref_key_drawer_dividers">key_drawer_dividers</string>
-    <bool name="pref_default_value_drawer_dividers">false</bool>
     <string name="pref_key_font_scale_pct">key_font_scale_pct</string>
     <integer name="pref_default_value_font_scale_pct">100</integer>
 </resources>

@@ -182,7 +182,6 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
     private lateinit var layoutManager: GridLayoutManager
 
     private lateinit var adapter: FileListAdapter
-    private var dividerDecoration: FileListDividerItemDecoration? = null
 
     private val debouncedSearchRunnable = DebouncedRunnable(Handler(Looper.getMainLooper()), 1000) {
         if (!isResumed || !viewModel.isSearchViewExpanded) {
@@ -391,7 +390,6 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
         viewModel.selectedFilesLiveData.observe(viewLifecycleOwner) { onSelectedFilesChanged(it) }
         viewModel.pasteStateLiveData.observe(viewLifecycleOwner) { onPasteStateChanged(it) }
         Settings.FILE_NAME_ELLIPSIZE.observe(viewLifecycleOwner) { onFileNameEllipsizeChanged(it) }
-        Settings.FILE_LIST_DIVIDERS.observe(viewLifecycleOwner) { onFileListDividersChanged(it) }
         viewModel.fileListLiveData.observe(viewLifecycleOwner) { onFileListChanged(it) }
         Settings.FILE_LIST_SHOW_HIDDEN_FILES.observe(viewLifecycleOwner) {
             onShowHiddenFilesChanged(it)
@@ -1245,20 +1243,6 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
 
     private fun onFileNameEllipsizeChanged(fileNameEllipsize: TextUtils.TruncateAt) {
         adapter.nameEllipsize = fileNameEllipsize
-    }
-
-    private fun onFileListDividersChanged(showDividers: Boolean) {
-        val existing = dividerDecoration
-        if (showDividers) {
-            if (existing == null) {
-                val deco = FileListDividerItemDecoration(requireContext())
-                dividerDecoration = deco
-                binding.recyclerView.addItemDecoration(deco)
-            }
-        } else if (existing != null) {
-            binding.recyclerView.removeItemDecoration(existing)
-            dividerDecoration = null
-        }
     }
 
     override fun clearSelectedFiles() {

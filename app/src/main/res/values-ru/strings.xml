@@ -760,7 +760,6 @@
     <string name="drawer_hidden_items_empty">Скрытых вкладок нет</string>
     <string name="drawer_restore_action">Вернуть</string>
     <string name="drawer_restore_all_action">Вернуть все</string>
-    <string name="settings_file_list_dividers_title">Разделители в списке файлов</string>
     <string name="settings_drawer_customize_title">Настроить боковую панель</string>
     <string name="settings_drawer_customize_summary">Скрытие и добавление вкладок панели</string>
 
@@ -823,7 +822,6 @@
     <string name="storage_primary_name">Внутренняя память</string>
     <string name="text_editor_font_size_increase">Увеличить шрифт</string>
     <string name="text_editor_font_size_decrease">Уменьшить шрифт</string>
-    <string name="settings_drawer_dividers_title">Разделители в боковой панели</string>
     <string name="installed_apps_copied_to_clipboard">Скопировано APK: %1$d — откройте нужную папку и нажмите «Вставить»</string>
     <string name="settings_font_scale_title">Размер шрифта</string>
     <string name="media_viewer_notification_channel">Воспроизведение медиа</string>

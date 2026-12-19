@@ -31,6 +31,7 @@ import me.zhanghai.android.files.compat.setTextAppearanceCompat
 import me.zhanghai.android.files.compat.use
 import me.zhanghai.android.files.databinding.NavigationDividerItemBinding
 import me.zhanghai.android.files.databinding.NavigationItemBinding
+import me.zhanghai.android.files.theme.custom.GlassThemeHelper
 import me.zhanghai.android.files.ui.AutoMirrorDrawable
 import me.zhanghai.android.files.ui.SimpleAdapter
 import me.zhanghai.android.files.util.getColorStateListByAttr
@@ -167,37 +168,23 @@ class NavigationListAdapter(
                 ItemHolder(
                     NavigationItemBinding.inflate(parent.context.layoutInflater, parent, false)
                 ).apply {
-                    binding.itemLayout.updatePaddingRelative(
-                        viewAttributes.itemHorizontalPadding,
-                        viewAttributes.itemVerticalPadding,
-                        viewAttributes.itemHorizontalPadding,
-                        viewAttributes.itemVerticalPadding
-                    )
-                    binding.itemLayout.background =
-                        viewAttributes.itemBackground?.constantState?.newDrawable()
+                    val context = binding.root.context
+                    val isGlass = GlassThemeHelper.isGlassEnabled() &&
+                        GlassThemeHelper.isLiquidStyle()
+                    if (isGlass) {
+                        val d = context.resources.displayMetrics.density
+                        (binding.itemLayout.layoutParams as? ViewGroup.MarginLayoutParams)
+                            ?.setMargins(
+                                (8 * d).toInt(), (3 * d).toInt(), (8 * d).toInt(),
+                                (3 * d).toInt()
+                            )
+                    } else {
+                        binding.itemLayout.background =
+                            viewAttributes.itemBackground?.constantState?.newDrawable()
+                    }
                     binding.itemLayout.foregroundCompat =
                         viewAttributes.itemForeground?.constantState?.newDrawable()
-                    binding.iconImage.updateLayoutParams {
-                        width = viewAttributes.itemIconSize
-                        height = viewAttributes.itemIconSize
-                    }
                     binding.iconImage.imageTintList = viewAttributes.itemIconTint
-                    binding.textLayout.updateLayoutParams<ViewGroup.MarginLayoutParams> {
-                        marginStart = viewAttributes.itemIconPadding
-                    }
-                    if (viewAttributes.itemTextAppearance != ResourcesCompat.ID_NULL) {
-                        binding.titleText.setTextAppearanceCompat(viewAttributes.itemTextAppearance)
-                    }
-                    binding.titleText.setTextColor(viewAttributes.itemTextColor)
-                    if (viewAttributes.itemSubtitleTextAppearance != ResourcesCompat.ID_NULL) {
-                        binding.subtitleText.setTextAppearanceCompat(
-                            viewAttributes.itemSubtitleTextAppearance
-                        )
-                    }
-                    binding.subtitleText.setTextSize(
-                        TypedValue.COMPLEX_UNIT_PX, viewAttributes.itemSubtitleTextSize
-                    )
-                    binding.subtitleText.setTextColor(viewAttributes.itemSubtitleTextColor)
                 }
             ViewType.DIVIDER ->
                 DividerHolder(
@@ -250,6 +237,7 @@ class NavigationListAdapter(
                 if (payloads.isNotEmpty()) {
                     return
                 }
+                GlassThemeHelper.applyItemGlass(binding.itemLayout)
                 binding.itemLayout.setOnClickListener {
                     if (isDragMode) {
                         isDragMode = false

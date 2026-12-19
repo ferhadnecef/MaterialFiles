@@ -832,7 +832,6 @@
     <string name="drawer_hidden_items_empty">No hidden items</string>
     <string name="drawer_restore_action">Restore</string>
     <string name="drawer_restore_all_action">Restore all</string>
-    <string name="settings_file_list_dividers_title">Show list dividers</string>
     <string name="settings_drawer_customize_title">Customize navigation drawer</string>
     <string name="settings_drawer_customize_summary">Show, hide, or configure sidebar tabs</string>
 
@@ -899,7 +898,6 @@
     <string name="storage_primary_name">Internal storage</string>
     <string name="text_editor_font_size_increase">Increase font size</string>
     <string name="text_editor_font_size_decrease">Decrease font size</string>
-    <string name="settings_drawer_dividers_title">Show sidebar dividers</string>
     <string name="installed_apps_copied_to_clipboard">Copied %1$d APK(s) — open any folder and tap Paste</string>
     <string name="settings_font_scale_title">Font size</string>
     <string name="about_licenses_summary" translatable="false">GNU GPL v3.0</string>

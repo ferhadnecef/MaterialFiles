@@ -10,22 +10,25 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:id="@+id/itemLayout"
     android:layout_width="match_parent"
-    android:layout_height="56dp"
+    android:layout_height="@dimen/two_line_list_item_height"
     android:gravity="center_vertical"
     android:orientation="horizontal">
 
     <ImageView
         android:id="@+id/iconImage"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
+        android:layout_width="@dimen/touch_target_size"
+        android:layout_height="@dimen/touch_target_size"
+        android:layout_marginStart="@dimen/screen_edge_margin_minus_4dp"
+        android:layout_marginEnd="@dimen/screen_edge_margin_minus_4dp"
         android:duplicateParentState="true"
-        android:scaleType="centerCrop" />
+        android:padding="@dimen/touch_target_icon_padding"
+        android:scaleType="fitCenter" />
 
     <LinearLayout
         android:id="@+id/textLayout"
         android:layout_width="0dp"
-        android:layout_weight="1"
         android:layout_height="wrap_content"
+        android:layout_weight="1"
         android:duplicateParentState="true"
         android:orientation="vertical">
 
@@ -35,7 +38,9 @@
             android:layout_height="wrap_content"
             android:duplicateParentState="true"
             android:ellipsize="end"
-            android:maxLines="1" />
+            android:maxLines="1"
+            android:textAppearance="?textAppearanceListItem"
+            android:textColor="?android:textColorPrimary" />
 
         <me.zhanghai.android.files.ui.AutoGoneTextView
             android:id="@+id/subtitleText"
@@ -43,7 +48,9 @@
             android:layout_height="wrap_content"
             android:duplicateParentState="true"
             android:ellipsize="end"
-            android:maxLines="1" />
+            android:maxLines="1"
+            android:textAppearance="?textAppearanceListItemSecondary"
+            android:textColor="?android:textColorSecondary" />
     </LinearLayout>
 
     <ImageView
@@ -51,6 +58,7 @@
         android:layout_width="24dp"
         android:layout_height="24dp"
         android:layout_marginStart="8dp"
+        android:layout_marginEnd="@dimen/screen_edge_margin_minus_4dp"
         android:contentDescription="@null"
         android:visibility="gone"
         app:srcCompat="@drawable/drag_handle_icon_white_24dp"
