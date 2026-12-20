@@ -25,6 +25,7 @@
         android:ellipsize="end"
         android:maxLines="1"
         android:textAppearance="@style/TextAppearance.Design.Tab"
+        android:textSize="13sp"
         app:textAllCaps="false" />
 
     <ImageView
