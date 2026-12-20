@@ -277,16 +277,15 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
 
         val viewLifecycleOwner = viewLifecycleOwner
         addOnBackPressedCallback(
-            object : OnBackPressedCallback(false) {
+            object : OnBackPressedCallback(true) {
                 override fun handleOnBackPressed() {
-                    viewModel.navigateUp()
-                }
-            }
-                .also { callback ->
-                    viewModel.breadcrumbLiveData.observe(viewLifecycleOwner) {
-                        callback.isEnabled = viewModel.canNavigateUpBreadcrumb
+                    if (viewModel.canNavigateUpBreadcrumb) {
+                        viewModel.navigateUp()
+                    } else {
+                        requireActivity().finish()
                     }
                 }
+            }
         )
         addOnBackPressedCallback(
             object : OnBackPressedCallback(false) {
