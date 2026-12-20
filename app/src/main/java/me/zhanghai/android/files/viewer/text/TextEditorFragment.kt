@@ -17,6 +17,7 @@ import android.view.ViewGroup
 import androidx.activity.OnBackPressedCallback
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.children
+import androidx.core.view.isVisible
 import androidx.core.widget.doAfterTextChanged
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.lifecycleScope
@@ -75,6 +76,7 @@ class TextEditorFragment : Fragment(), ConfirmReloadDialogFragment.Listener,
             addOnBackPressedCallback(onBackPressedCallback)
 
             launch { viewModel.encoding.collect { onEncodingChanged(it) } }
+            launch { viewModel.isReadOnly.collect { onReadOnlyChanged(it) } }
             launch { viewModel.textState.collect { onTextStateChanged(it) } }
             launch { viewModel.isTextChanged.collect { onIsTextChangedChanged(it) } }
             launch { viewModel.writeFileState.collect { onWriteFileStateChanged(it) } }
@@ -113,6 +115,9 @@ class TextEditorFragment : Fragment(), ConfirmReloadDialogFragment.Listener,
         // Manually save and restore state in view model to avoid TransactionTooLargeException.
         binding.textEdit.isSaveEnabled = false
         binding.textEdit.textSize = Settings.TEXT_EDITOR_FONT_SIZE.valueCompat.coerceIn(10, 32).toFloat()
+        binding.textWebView.settings.javaScriptEnabled = false
+        binding.textWebView.settings.builtInZoomControls = true
+        binding.textWebView.settings.displayZoomControls = false
         val textEditSavedState = viewModel.removeEditTextSavedState()
         if (textEditSavedState != null) {
             binding.textEdit.onRestoreInstanceState(textEditSavedState)
@@ -137,6 +142,11 @@ class TextEditorFragment : Fragment(), ConfirmReloadDialogFragment.Listener,
         viewModel.setEditTextSavedState(binding.textEdit.onSaveInstanceState())
     }
 
+    override fun onDestroyView() {
+        binding.textWebView.destroy()
+        super.onDestroyView()
+    }
+
     override fun onCreateOptionsMenu(menu: Menu, inflater: MenuInflater) {
         super.onCreateOptionsMenu(menu, inflater)
 
@@ -148,6 +158,7 @@ class TextEditorFragment : Fragment(), ConfirmReloadDialogFragment.Listener,
 
         updateSaveMenuItem()
         updateEncodingMenuItems()
+        onReadOnlyChanged(viewModel.isReadOnly.value)
     }
 
     override fun onOptionsItemSelected(item: MenuItem): Boolean =
@@ -212,13 +223,21 @@ class TextEditorFragment : Fragment(), ConfirmReloadDialogFragment.Listener,
                 binding.progress.fadeInUnsafe()
                 binding.errorText.fadeOutUnsafe()
                 binding.textEdit.fadeOutUnsafe()
+                binding.textWebView.isVisible = false
             }
             is DataState.Success -> {
                 binding.progress.fadeOutUnsafe()
                 binding.errorText.fadeOutUnsafe()
-                binding.textEdit.fadeInUnsafe()
-                if (!viewModel.isTextChanged.value) {
-                    setText(state.data)
+                if (viewModel.isReadOnly.value) {
+                    binding.textEdit.fadeOutUnsafe()
+                    binding.textWebView.isVisible = true
+                    renderReadOnly(state.data)
+                } else {
+                    binding.textWebView.isVisible = false
+                    binding.textEdit.fadeInUnsafe()
+                    if (!viewModel.isTextChanged.value) {
+                        setText(state.data)
+                    }
                 }
             }
             is DataState.Error -> {
@@ -227,6 +246,7 @@ class TextEditorFragment : Fragment(), ConfirmReloadDialogFragment.Listener,
                 binding.errorText.fadeInUnsafe()
                 binding.errorText.text = state.throwable.toString()
                 binding.textEdit.fadeOutUnsafe()
+                binding.textWebView.isVisible = false
             }
         }
     }
@@ -241,6 +261,45 @@ class TextEditorFragment : Fragment(), ConfirmReloadDialogFragment.Listener,
             isSettingText = false
         }
         viewModel.isTextChanged.value = false
+    }
+
+    private fun onReadOnlyChanged(readOnly: Boolean) {
+        if (this::menuBinding.isInitialized) {
+            menuBinding.saveItem.isVisible = !readOnly
+            menuBinding.menu.findItem(R.id.action_format_json).isVisible = !readOnly
+            menuBinding.menu.findItem(R.id.action_font_size_increase).isVisible = !readOnly
+            menuBinding.menu.findItem(R.id.action_font_size_decrease).isVisible = !readOnly
+        }
+    }
+
+    private fun renderReadOnly(text: String) {
+        val escaped = text
+            .replace("&", "&amp;")
+            .replace("<", "&lt;")
+            .replace(">", "&gt;")
+        val html = """<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+html, body { margin: 0; padding: 0; }
+body { padding: 12px; }
+pre {
+    white-space: pre-wrap;
+    word-wrap: break-word;
+    font-family: sans-serif;
+    font-size: 16px;
+    line-height: 1.7;
+    direction: auto;
+}
+</style>
+</head>
+<body>
+<pre>$escaped</pre>
+</body>
+</html>"""
+        binding.textWebView.loadDataWithBaseURL(null, html, "text/html", "utf-8", null)
     }
 
     private fun onIsTextChangedChanged(changed: Boolean) {
@@ -318,6 +377,7 @@ class TextEditorFragment : Fragment(), ConfirmReloadDialogFragment.Listener,
             return
         }
         menuBinding.saveItem.isEnabled = viewModel.writeFileState.value.isReady
+            && !viewModel.isReadOnly.value
     }
 
     @Parcelize

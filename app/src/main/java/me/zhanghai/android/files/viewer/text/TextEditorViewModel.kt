@@ -39,6 +39,9 @@ class TextEditorViewModel(file: Path) : ViewModel() {
     private val _file = MutableStateFlow(file)
     val file = _file.asStateFlow()
 
+    private val _isReadOnly = MutableStateFlow(false)
+    val isReadOnly = _isReadOnly.asStateFlow()
+
     private val _bytesState = MutableStateFlow<DataState<ByteArray>>(DataState.Loading())
 
     private var loadJob: Job? = null
@@ -80,6 +83,7 @@ class TextEditorViewModel(file: Path) : ViewModel() {
                 if (size > MAX_FILE_SIZE) {
                     throw IOException("File size $size is too large")
                 }
+                _isReadOnly.value = size > READ_ONLY_FILE_SIZE
                 file.readAllBytes()
             }
             currentCoroutineContext().ensureActive()
@@ -174,6 +178,7 @@ class TextEditorViewModel(file: Path) : ViewModel() {
     }
 
     companion object {
-        private const val MAX_FILE_SIZE = 8 * 1024 * 1024.toLong()
+        private const val MAX_FILE_SIZE = 16 * 1024 * 1024.toLong()
+        private const val READ_ONLY_FILE_SIZE = 512 * 1024.toLong()
     }
 }

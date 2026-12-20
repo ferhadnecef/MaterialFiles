@@ -51,6 +51,13 @@
             android:visibility="gone"
             app:drawableTopCompat="@drawable/error_icon_240dp" />
 
+        <WebView
+            android:id="@+id/textWebView"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:background="@android:color/white"
+            android:visibility="gone" />
+
         <!-- TODO: Use a WebView for large amount of text. -->
         <me.zhanghai.android.fastscroll.FastScrollNestedScrollView
             android:id="@+id/scrollView"
