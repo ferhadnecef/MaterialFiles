@@ -60,11 +60,13 @@ class HtmlViewerActivity : AppActivity() {
         binding.webView.webViewClient = WebViewClient()
         binding.webView.webChromeClient = WebChromeClient()
         binding.webView.settings.apply {
-            // Local HTML is rendered without scripting or cross-origin file access. File access
-            // itself must stay enabled for loading a local file:// page; content:// URIs are read
-            // by us and rendered as data because WebView fails to load them directly.
-            javaScriptEnabled = false
-            domStorageEnabled = false
+            // Scripting is enabled so JS-rendered local documents display their content, but
+            // cross-origin file access stays disabled so a page cannot read or exfiltrate other
+            // files. File access itself must stay enabled for loading a local file:// page;
+            // content:// URIs are read by us and rendered as data because WebView fails to load
+            // them directly.
+            javaScriptEnabled = true
+            domStorageEnabled = true
             allowFileAccess = true
             allowContentAccess = true
             allowFileAccessFromFileURLs = false
