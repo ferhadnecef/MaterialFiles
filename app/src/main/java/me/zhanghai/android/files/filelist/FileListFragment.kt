@@ -279,9 +279,7 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
         addOnBackPressedCallback(
             object : OnBackPressedCallback(true) {
                 override fun handleOnBackPressed() {
-                    if (viewModel.canNavigateUpBreadcrumb) {
-                        viewModel.navigateUp()
-                    } else {
+                    if (!viewModel.canNavigateUpBreadcrumb || !viewModel.navigateUp()) {
                         requireActivity().finish()
                     }
                 }
