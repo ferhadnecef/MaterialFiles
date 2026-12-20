@@ -60,11 +60,12 @@ class HtmlViewerActivity : AppActivity() {
         binding.webView.webViewClient = WebViewClient()
         binding.webView.webChromeClient = WebChromeClient()
         binding.webView.settings.apply {
-            // Local HTML is rendered from an isolated source without scripting or file access, so
-            // a page cannot read or exfiltrate other files.
+            // Local HTML is rendered without scripting or cross-origin file access. File access
+            // itself must stay enabled for loading a local file:// page; content:// URIs are read
+            // by us and rendered as data because WebView fails to load them directly.
             javaScriptEnabled = false
             domStorageEnabled = false
-            allowFileAccess = false
+            allowFileAccess = true
             allowContentAccess = true
             allowFileAccessFromFileURLs = false
             allowUniversalAccessFromFileURLs = false
@@ -72,13 +73,30 @@ class HtmlViewerActivity : AppActivity() {
             displayZoomControls = false
         }
 
-        // Prefer the granted content:// URI over a raw file:// path; fall back to the path only
-        // when no data URI was provided.
-        val uri = htmlUri ?: htmlPath?.takeIf { it.isLinuxPath }?.toFile()?.let { Uri.fromFile(it) }
+        val path = htmlPath
+        if (path != null && path.isLinuxPath) {
+            binding.webView.loadUrl(Uri.fromFile(path.toFile()).toString())
+            return
+        }
+        val uri = htmlUri ?: path?.let { if (it.isLinuxPath) Uri.fromFile(it.toFile()) else null }
         if (uri == null) {
             return
         }
-        binding.webView.loadUrl(uri.toString())
+        if (uri.scheme == "file") {
+            binding.webView.loadUrl(uri.toString())
+        } else {
+            // WebView cannot reliably load content:// URIs (ERR_FILE_NOT_FOUND), so read the
+            // document ourselves and render it as data.
+            executor.execute {
+                val content = readHtmlSource()
+                runOnUiThread {
+                    if (isFinishing || isDestroyed) return@runOnUiThread
+                    binding.webView.loadDataWithBaseURL(
+                        null, content, "text/html", "utf-8", null
+                    )
+                }
+            }
+        }
     }
 
     private fun loadSourceLazily() {
@@ -96,11 +114,11 @@ class HtmlViewerActivity : AppActivity() {
 
     private fun readHtmlSource(): String {
         val input = try {
-            val uri = htmlUri
-            if (uri != null) {
-                contentResolver.openInputStream(uri)
+            val path = htmlPath
+            if (path != null && path.isLinuxPath) {
+                path.toFile().inputStream()
             } else {
-                htmlPath?.takeIf { it.isLinuxPath }?.toFile()?.inputStream()
+                htmlUri?.let { contentResolver.openInputStream(it) }
             }
         } catch (_: Exception) {
             null
