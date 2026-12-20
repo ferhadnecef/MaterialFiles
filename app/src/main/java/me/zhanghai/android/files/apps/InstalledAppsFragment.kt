@@ -565,14 +565,6 @@ class InstalledAppsFragment : Fragment() {
         filteredApps.sortWith(if (sortAsc) comparator else comparator.reversed())
         adapter.notifyDataSetChanged()
         binding.emptyText.isVisible = filteredApps.isEmpty() && !binding.progressBar.isVisible
-        if (selectedPackages.isEmpty()) {
-            val sub = if (filteredApps.isNotEmpty()) "${filteredApps.size}" else null
-            if (isEmbeddedTab) {
-                binding.toolbar.subtitle = sub
-            } else {
-                (activity as? AppCompatActivity)?.supportActionBar?.subtitle = sub
-            }
-        }
     }
 
     private fun showAppMenu(anchor: View, app: AppEntry) {

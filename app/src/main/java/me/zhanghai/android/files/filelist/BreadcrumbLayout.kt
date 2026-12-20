@@ -137,6 +137,9 @@ class BreadcrumbLayout : HorizontalScrollView {
             isScrollToSelectedItemPending = true
             return
         }
+        if (data.paths.isEmpty()) {
+            return
+        }
         val selectedItemView = itemsLayout.getChildAt(data.selectedIndex)
         val scrollX = if (layoutDirection == View.LAYOUT_DIRECTION_LTR) {
             selectedItemView.left - itemsLayout.paddingStart

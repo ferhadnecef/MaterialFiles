@@ -25,21 +25,17 @@ class BreadcrumbLiveData(
         val trailData = trailLiveData.valueCompat
         val paths = mutableListOf<Path>()
         val nameProducers = mutableListOf<(Context) -> String>()
-        var selectedIndex = trailData.currentIndex
         for (path in trailData.trail) {
             val navigationRoot = navigationRootMap[path]
-            val itemCount = nameProducers.size
-            if (navigationRoot != null && selectedIndex >= itemCount) {
-                selectedIndex -= itemCount
+            if (navigationRoot != null) {
+                // Корень показывается ведущей иконкой, поэтому сам корень в крошки не добавляем.
                 paths.clear()
-                paths.add(navigationRoot.path)
                 nameProducers.clear()
-                nameProducers.add { navigationRoot.getName(it) }
             } else {
                 paths.add(path)
                 nameProducers.add { path.name }
             }
         }
-        value = BreadcrumbData(paths, nameProducers, selectedIndex)
+        value = BreadcrumbData(paths, nameProducers, (paths.size - 1).coerceAtLeast(0))
     }
 }
