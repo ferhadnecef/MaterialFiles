@@ -23,14 +23,14 @@
         <FrameLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginBottom="-1mm"
+            android:layout_marginBottom="-2mm"
             app:layout_scrollFlags="@integer/file_list_toolbar_scroll_flags">
 
             <me.zhanghai.android.files.ui.CrossfadeSubtitleToolbar
                 android:id="@+id/toolbar"
                 android:layout_width="match_parent"
                 android:layout_height="?actionBarSize"
-                android:layout_marginBottom="1mm"
+                android:layout_marginBottom="2mm"
                 android:paddingStart="@dimen/file_list_toolbar_padding_start"
                 android:paddingEnd="@dimen/file_list_toolbar_padding_end_with_overflow"
                 app:navigationIcon="@drawable/menu_icon_control_normal_24dp"
@@ -72,7 +72,7 @@
                 android:layout_height="match_parent"
                 android:paddingStart="@dimen/file_list_toolbar_padding_start"
                 android:paddingEnd="@dimen/file_list_toolbar_padding_end_with_overflow"
-                android:paddingBottom="1mm"
+                android:paddingBottom="2mm"
                 android:background="?colorAppBarSurface"
                 android:visibility="gone"
                 app:navigationIcon="@drawable/close_icon_control_normal_24dp"
