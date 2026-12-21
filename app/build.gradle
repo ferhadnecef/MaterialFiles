@@ -21,6 +21,7 @@ android {
         ndk {
             abiFilters 'arm64-v8a'
         }
+        resourceConfigurations += ['en', 'ru', 'ar', 'az', 'tr']
         // Not supporting the ACCESS_LOCAL_NETWORK runtime permission yet.
         //noinspection OldTargetApi
         targetSdk 36
@@ -78,6 +79,9 @@ android {
                     // https://github.com/kotlin/kotlinx.coroutines#avoiding-including-the-debug-infrastructure-in-the-resulting-apk
                     '/DebugProbesKt.bin',
                     '/META-INF/DEPENDENCIES',
+                    '/META-INF/*.version',
+                    '/META-INF/*.kotlin_module',
+                    '/META-INF/INDEX.LIST',
             ]
         }
     }
