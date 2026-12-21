@@ -100,6 +100,9 @@ class TextEditorViewModel(file: Path) : ViewModel() {
     private val _textState = MutableStateFlow<DataState<String>>(DataState.Loading())
     val textState = _textState.asStateFlow()
 
+    private val _readOnlyChunks = MutableStateFlow<List<String>>(emptyList())
+    val readOnlyChunks = _readOnlyChunks.asStateFlow()
+
     init {
         viewModelScope.launch {
             _bytesState.combine(encoding) { bytesState, encoding -> bytesState to encoding }
@@ -112,7 +115,15 @@ class TextEditorViewModel(file: Path) : ViewModel() {
                                 val text = withContext(Dispatchers.Default) {
                                     String(bytesState.data, encoding)
                                 }
+                                val chunks = if (_isReadOnly.value) {
+                                    withContext(Dispatchers.Default) {
+                                        splitIntoChunks(text)
+                                    }
+                                } else {
+                                    emptyList()
+                                }
                                 currentCoroutineContext().ensureActive()
+                                _readOnlyChunks.value = chunks
                                 _textState.value = DataState.Success(text)
                             } catch (e: CancellationException) {
                                 e.printStackTrace()
@@ -177,8 +188,27 @@ class TextEditorViewModel(file: Path) : ViewModel() {
         return savedState
     }
 
+    private fun splitIntoChunks(text: String): List<String> {
+        val result = ArrayList<String>()
+        val len = text.length
+        var start = 0
+        while (start < len) {
+            var lines = 0
+            var pos = start
+            while (pos < len && lines < 45 && pos - start < 4096) {
+                if (text[pos] == '\n') lines++
+                pos++
+            }
+            // Don't leave trailing newline duplicated if splitting at newline
+            val end = if (pos > start && pos <= len && text[pos - 1] == '\n') pos - 1 else pos
+            result.add(text.substring(start, end))
+            start = pos
+        }
+        return result
+    }
+
     companion object {
-        private const val MAX_FILE_SIZE = 16 * 1024 * 1024.toLong()
+        private const val MAX_FILE_SIZE = 32 * 1024 * 1024.toLong()
         private const val READ_ONLY_FILE_SIZE = 512 * 1024.toLong()
     }
 }

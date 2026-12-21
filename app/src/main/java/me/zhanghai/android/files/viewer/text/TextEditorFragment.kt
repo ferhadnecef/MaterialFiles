@@ -14,6 +14,7 @@ import android.view.MenuItem
 import android.view.SubMenu
 import android.view.View
 import android.view.ViewGroup
+import android.widget.TextView
 import androidx.activity.OnBackPressedCallback
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.children
@@ -21,6 +22,8 @@ import androidx.core.view.isVisible
 import androidx.core.widget.doAfterTextChanged
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.lifecycleScope
+import androidx.recyclerview.widget.LinearLayoutManager
+import androidx.recyclerview.widget.RecyclerView
 import java8.nio.file.Path
 import kotlinx.coroutines.launch
 import kotlinx.parcelize.Parcelize
@@ -56,6 +59,8 @@ class TextEditorFragment : Fragment(), ConfirmReloadDialogFragment.Listener,
     private lateinit var onBackPressedCallback: OnBackPressedCallback
 
     private var isSettingText = false
+
+    private val readOnlyAdapter = ReadOnlyTextAdapter()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -112,12 +117,14 @@ class TextEditorFragment : Fragment(), ConfirmReloadDialogFragment.Listener,
         // TODO: Move reload-prevent here so that we can also handle save-as, etc. Or maybe just get
         //  rid of the mPathLiveData in TextEditorViewModel.
         ThemedFastScroller.create(binding.scrollView)
+        ThemedFastScroller.create(binding.readOnlyRecyclerView)
+        binding.readOnlyRecyclerView.layoutManager = LinearLayoutManager(requireContext())
+        binding.readOnlyRecyclerView.adapter = readOnlyAdapter
         // Manually save and restore state in view model to avoid TransactionTooLargeException.
         binding.textEdit.isSaveEnabled = false
-        binding.textEdit.textSize = Settings.TEXT_EDITOR_FONT_SIZE.valueCompat.coerceIn(10, 32).toFloat()
-        binding.textWebView.settings.javaScriptEnabled = false
-        binding.textWebView.settings.builtInZoomControls = true
-        binding.textWebView.settings.displayZoomControls = false
+        val fontSize = Settings.TEXT_EDITOR_FONT_SIZE.valueCompat.coerceIn(10, 32).toFloat()
+        binding.textEdit.textSize = fontSize
+        readOnlyAdapter.fontSize = fontSize
         val textEditSavedState = viewModel.removeEditTextSavedState()
         if (textEditSavedState != null) {
             binding.textEdit.onRestoreInstanceState(textEditSavedState)
@@ -143,7 +150,7 @@ class TextEditorFragment : Fragment(), ConfirmReloadDialogFragment.Listener,
     }
 
     override fun onDestroyView() {
-        binding.textWebView.destroy()
+        binding.readOnlyRecyclerView.adapter = null
         super.onDestroyView()
     }
 
@@ -223,17 +230,17 @@ class TextEditorFragment : Fragment(), ConfirmReloadDialogFragment.Listener,
                 binding.progress.fadeInUnsafe()
                 binding.errorText.fadeOutUnsafe()
                 binding.textEdit.fadeOutUnsafe()
-                binding.textWebView.isVisible = false
+                binding.readOnlyRecyclerView.isVisible = false
             }
             is DataState.Success -> {
                 binding.progress.fadeOutUnsafe()
                 binding.errorText.fadeOutUnsafe()
                 if (viewModel.isReadOnly.value) {
                     binding.textEdit.fadeOutUnsafe()
-                    binding.textWebView.isVisible = true
-                    renderReadOnly(state.data)
+                    binding.readOnlyRecyclerView.isVisible = true
+                    readOnlyAdapter.submitChunks(viewModel.readOnlyChunks.value)
                 } else {
-                    binding.textWebView.isVisible = false
+                    binding.readOnlyRecyclerView.isVisible = false
                     binding.textEdit.fadeInUnsafe()
                     if (!viewModel.isTextChanged.value) {
                         setText(state.data)
@@ -246,7 +253,7 @@ class TextEditorFragment : Fragment(), ConfirmReloadDialogFragment.Listener,
                 binding.errorText.fadeInUnsafe()
                 binding.errorText.text = state.throwable.toString()
                 binding.textEdit.fadeOutUnsafe()
-                binding.textWebView.isVisible = false
+                binding.readOnlyRecyclerView.isVisible = false
             }
         }
     }
@@ -267,39 +274,7 @@ class TextEditorFragment : Fragment(), ConfirmReloadDialogFragment.Listener,
         if (this::menuBinding.isInitialized) {
             menuBinding.saveItem.isVisible = !readOnly
             menuBinding.menu.findItem(R.id.action_format_json).isVisible = !readOnly
-            menuBinding.menu.findItem(R.id.action_font_size_increase).isVisible = !readOnly
-            menuBinding.menu.findItem(R.id.action_font_size_decrease).isVisible = !readOnly
         }
-    }
-
-    private fun renderReadOnly(text: String) {
-        val escaped = text
-            .replace("&", "&amp;")
-            .replace("<", "&lt;")
-            .replace(">", "&gt;")
-        val html = """<!DOCTYPE html>
-<html>
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<style>
-html, body { margin: 0; padding: 0; }
-body { padding: 12px; }
-pre {
-    white-space: pre-wrap;
-    word-wrap: break-word;
-    font-family: sans-serif;
-    font-size: 16px;
-    line-height: 1.7;
-    direction: auto;
-}
-</style>
-</head>
-<body>
-<pre>$escaped</pre>
-</body>
-</html>"""
-        binding.textWebView.loadDataWithBaseURL(null, html, "text/html", "utf-8", null)
     }
 
     private fun onIsTextChangedChanged(changed: Boolean) {
@@ -369,6 +344,7 @@ pre {
         val next = (Settings.TEXT_EDITOR_FONT_SIZE.valueCompat + delta).coerceIn(10, 32)
         Settings.TEXT_EDITOR_FONT_SIZE.putValue(next)
         binding.textEdit.textSize = next.toFloat()
+        readOnlyAdapter.fontSize = next.toFloat()
         showToast("${next} sp")
     }
 
@@ -401,5 +377,42 @@ pre {
                 return MenuBinding(menu, menu.findItem(R.id.action_save), encodingSubMenu)
             }
         }
+    }
+
+    private class ReadOnlyTextAdapter : RecyclerView.Adapter<ReadOnlyTextAdapter.ViewHolder>() {
+        private var chunks: List<String> = emptyList()
+
+        var fontSize: Float = 14f
+            set(value) {
+                if (field != value) {
+                    field = value
+                    notifyDataSetChanged()
+                }
+            }
+
+        fun submitChunks(newChunks: List<String>) {
+            chunks = newChunks
+            notifyDataSetChanged()
+        }
+
+        override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ViewHolder {
+            val tv = TextView(parent.context).apply {
+                layoutParams = RecyclerView.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT,
+                    ViewGroup.LayoutParams.WRAP_CONTENT
+                )
+                setTextIsSelectable(true)
+            }
+            return ViewHolder(tv)
+        }
+
+        override fun onBindViewHolder(holder: ViewHolder, position: Int) {
+            holder.textView.textSize = fontSize
+            holder.textView.text = chunks[position]
+        }
+
+        override fun getItemCount(): Int = chunks.size
+
+        class ViewHolder(val textView: TextView) : RecyclerView.ViewHolder(textView)
     }
 }

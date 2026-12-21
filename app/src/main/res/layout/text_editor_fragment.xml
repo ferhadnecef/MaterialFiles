@@ -51,11 +51,12 @@
             android:visibility="gone"
             app:drawableTopCompat="@drawable/error_icon_240dp" />
 
-        <WebView
-            android:id="@+id/textWebView"
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/readOnlyRecyclerView"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
-            android:background="@android:color/white"
+            android:padding="@dimen/screen_edge_margin"
+            android:clipToPadding="false"
             android:visibility="gone" />
 
         <!-- TODO: Use a WebView for large amount of text. -->
