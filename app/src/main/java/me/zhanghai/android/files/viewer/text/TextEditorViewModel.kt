@@ -207,8 +207,19 @@ class TextEditorViewModel(file: Path) : ViewModel() {
         return result
     }
 
+    fun updateChunk(index: Int, newText: String) {
+        val current = _readOnlyChunks.value
+        if (index !in current.indices || current[index] == newText) return
+        val updated = current.toMutableList()
+        updated[index] = newText
+        _readOnlyChunks.value = updated
+        isTextChanged.value = true
+    }
+
+    fun getChunkedText(): String = _readOnlyChunks.value.joinToString("\n")
+
     companion object {
         private const val MAX_FILE_SIZE = 32 * 1024 * 1024.toLong()
-        private const val READ_ONLY_FILE_SIZE = 512 * 1024.toLong()
+        private const val READ_ONLY_FILE_SIZE = 2 * 1024 * 1024.toLong()
     }
 }

@@ -14,9 +14,11 @@ import android.view.MenuItem
 import android.view.SubMenu
 import android.view.View
 import android.view.ViewGroup
+import android.widget.EditText
 import android.widget.TextView
 import androidx.activity.OnBackPressedCallback
 import androidx.appcompat.app.AppCompatActivity
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import androidx.core.view.children
 import androidx.core.view.isVisible
 import androidx.core.widget.doAfterTextChanged
@@ -60,7 +62,9 @@ class TextEditorFragment : Fragment(), ConfirmReloadDialogFragment.Listener,
 
     private var isSettingText = false
 
-    private val readOnlyAdapter = ReadOnlyTextAdapter()
+    private val readOnlyAdapter = ReadOnlyTextAdapter { position, chunkText ->
+        showEditChunkDialog(position, chunkText)
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -83,6 +87,7 @@ class TextEditorFragment : Fragment(), ConfirmReloadDialogFragment.Listener,
             launch { viewModel.encoding.collect { onEncodingChanged(it) } }
             launch { viewModel.isReadOnly.collect { onReadOnlyChanged(it) } }
             launch { viewModel.textState.collect { onTextStateChanged(it) } }
+            launch { viewModel.readOnlyChunks.collect { if (viewModel.isReadOnly.value) readOnlyAdapter.submitChunks(it) } }
             launch { viewModel.isTextChanged.collect { onIsTextChangedChanged(it) } }
             launch { viewModel.writeFileState.collect { onWriteFileStateChanged(it) } }
         }
@@ -272,9 +277,31 @@ class TextEditorFragment : Fragment(), ConfirmReloadDialogFragment.Listener,
 
     private fun onReadOnlyChanged(readOnly: Boolean) {
         if (this::menuBinding.isInitialized) {
-            menuBinding.saveItem.isVisible = !readOnly
+            menuBinding.saveItem.isVisible = true
             menuBinding.menu.findItem(R.id.action_format_json).isVisible = !readOnly
+            updateSaveMenuItem()
         }
+    }
+
+    private fun showEditChunkDialog(position: Int, chunkText: String) {
+        val ctx = requireContext()
+        val input = EditText(ctx).apply {
+            setText(chunkText)
+            textSize = Settings.TEXT_EDITOR_FONT_SIZE.valueCompat.coerceIn(10, 32).toFloat()
+            inputType = android.text.InputType.TYPE_CLASS_TEXT or
+                android.text.InputType.TYPE_TEXT_FLAG_MULTI_LINE or
+                android.text.InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS
+            val pad = (16 * resources.displayMetrics.density).toInt()
+            setPadding(pad, pad, pad, pad)
+        }
+        MaterialAlertDialogBuilder(ctx)
+            .setTitle(getString(R.string.text_editor_title_format, viewModel.file.value.fileName.toString()))
+            .setView(input)
+            .setNegativeButton(android.R.string.cancel, null)
+            .setPositiveButton(android.R.string.ok) { _, _ ->
+                viewModel.updateChunk(position, input.text.toString())
+            }
+            .show()
     }
 
     private fun onIsTextChangedChanged(changed: Boolean) {
@@ -323,7 +350,11 @@ class TextEditorFragment : Fragment(), ConfirmReloadDialogFragment.Listener,
     }
 
     private fun save() {
-        val text = binding.textEdit.text.toString()
+        val text = if (viewModel.isReadOnly.value) {
+            viewModel.getChunkedText()
+        } else {
+            binding.textEdit.text.toString()
+        }
         viewModel.writeFile(argsFile, text, requireContext())
     }
 
@@ -353,7 +384,6 @@ class TextEditorFragment : Fragment(), ConfirmReloadDialogFragment.Listener,
             return
         }
         menuBinding.saveItem.isEnabled = viewModel.writeFileState.value.isReady
-            && !viewModel.isReadOnly.value
     }
 
     @Parcelize
@@ -379,7 +409,9 @@ class TextEditorFragment : Fragment(), ConfirmReloadDialogFragment.Listener,
         }
     }
 
-    private class ReadOnlyTextAdapter : RecyclerView.Adapter<ReadOnlyTextAdapter.ViewHolder>() {
+    private class ReadOnlyTextAdapter(
+        private val onChunkClick: (Int, String) -> Unit
+    ) : RecyclerView.Adapter<ReadOnlyTextAdapter.ViewHolder>() {
         private var chunks: List<String> = emptyList()
 
         var fontSize: Float = 14f
@@ -401,7 +433,6 @@ class TextEditorFragment : Fragment(), ConfirmReloadDialogFragment.Listener,
                     ViewGroup.LayoutParams.MATCH_PARENT,
                     ViewGroup.LayoutParams.WRAP_CONTENT
                 )
-                setTextIsSelectable(true)
             }
             return ViewHolder(tv)
         }
@@ -409,6 +440,12 @@ class TextEditorFragment : Fragment(), ConfirmReloadDialogFragment.Listener,
         override fun onBindViewHolder(holder: ViewHolder, position: Int) {
             holder.textView.textSize = fontSize
             holder.textView.text = chunks[position]
+            holder.textView.setOnClickListener {
+                val pos = holder.bindingAdapterPosition
+                if (pos != RecyclerView.NO_POSITION) {
+                    onChunkClick(pos, chunks[pos])
+                }
+            }
         }
 
         override fun getItemCount(): Int = chunks.size
