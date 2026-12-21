@@ -6,7 +6,6 @@
 package me.zhanghai.android.files.viewer.text
 
 import android.content.Context
-import android.os.Parcelable
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import java8.nio.file.Path
@@ -38,9 +37,6 @@ import java.nio.charset.StandardCharsets
 class TextEditorViewModel(file: Path) : ViewModel() {
     private val _file = MutableStateFlow(file)
     val file = _file.asStateFlow()
-
-    private val _isReadOnly = MutableStateFlow(false)
-    val isReadOnly = _isReadOnly.asStateFlow()
 
     private val _bytesState = MutableStateFlow<DataState<ByteArray>>(DataState.Loading())
 
@@ -83,7 +79,6 @@ class TextEditorViewModel(file: Path) : ViewModel() {
                 if (size > MAX_FILE_SIZE) {
                     throw IOException("File size $size is too large")
                 }
-                _isReadOnly.value = size > READ_ONLY_FILE_SIZE
                 file.readAllBytes()
             }
             currentCoroutineContext().ensureActive()
@@ -100,9 +95,6 @@ class TextEditorViewModel(file: Path) : ViewModel() {
     private val _textState = MutableStateFlow<DataState<String>>(DataState.Loading())
     val textState = _textState.asStateFlow()
 
-    private val _readOnlyChunks = MutableStateFlow<List<String>>(emptyList())
-    val readOnlyChunks = _readOnlyChunks.asStateFlow()
-
     init {
         viewModelScope.launch {
             _bytesState.combine(encoding) { bytesState, encoding -> bytesState to encoding }
@@ -115,15 +107,7 @@ class TextEditorViewModel(file: Path) : ViewModel() {
                                 val text = withContext(Dispatchers.Default) {
                                     String(bytesState.data, encoding)
                                 }
-                                val chunks = if (_isReadOnly.value) {
-                                    withContext(Dispatchers.Default) {
-                                        splitIntoChunks(text)
-                                    }
-                                } else {
-                                    emptyList()
-                                }
                                 currentCoroutineContext().ensureActive()
-                                _readOnlyChunks.value = chunks
                                 _textState.value = DataState.Success(text)
                             } catch (e: CancellationException) {
                                 e.printStackTrace()
@@ -161,8 +145,6 @@ class TextEditorViewModel(file: Path) : ViewModel() {
                 _writeFileState.value = if (successful) {
                     ActionState.Success(argument, Unit)
                 } else {
-                    // The error will be toasted by service so we should never show it in UI, but we
-                    // need a non-null value here.
                     ActionState.Error(argument, Throwable())
                 }
             }
@@ -176,50 +158,7 @@ class TextEditorViewModel(file: Path) : ViewModel() {
         }
     }
 
-    private var editTextSavedState: Parcelable? = null
-
-    fun setEditTextSavedState(editTextSavedState: Parcelable?) {
-        this.editTextSavedState = editTextSavedState
-    }
-
-    fun removeEditTextSavedState(): Parcelable? {
-        val savedState = editTextSavedState
-        editTextSavedState = null
-        return savedState
-    }
-
-    private fun splitIntoChunks(text: String): List<String> {
-        val result = ArrayList<String>()
-        val len = text.length
-        var start = 0
-        while (start < len) {
-            var lines = 0
-            var pos = start
-            while (pos < len && lines < 45 && pos - start < 4096) {
-                if (text[pos] == '\n') lines++
-                pos++
-            }
-            // Don't leave trailing newline duplicated if splitting at newline
-            val end = if (pos > start && pos <= len && text[pos - 1] == '\n') pos - 1 else pos
-            result.add(text.substring(start, end))
-            start = pos
-        }
-        return result
-    }
-
-    fun updateChunk(index: Int, newText: String) {
-        val current = _readOnlyChunks.value
-        if (index !in current.indices || current[index] == newText) return
-        val updated = current.toMutableList()
-        updated[index] = newText
-        _readOnlyChunks.value = updated
-        isTextChanged.value = true
-    }
-
-    fun getChunkedText(): String = _readOnlyChunks.value.joinToString("\n")
-
     companion object {
         private const val MAX_FILE_SIZE = 32 * 1024 * 1024.toLong()
-        private const val READ_ONLY_FILE_SIZE = 256 * 1024.toLong()
     }
 }
