@@ -489,6 +489,10 @@
     <string name="ftp_server_writable_title">Yazmaya izin ver</string>
     <string name="settings_title">Ayarlar</string>
     <string name="settings_interface_title">Arayüz</string>
+    <string name="settings_category_glass">Cam efekti</string>
+    <string name="settings_category_text_lists">Metin ve listeler</string>
+    <string name="settings_category_navigation">Klasörler ve kenar çubuğu</string>
+    <string name="settings_category_system">Sistem ve dosyalar</string>
     <string name="settings_theme_color_title">Tema rengi</string>
     <string name="settings_theme_color_summary">Uygulamada en sık görünen renk</string>
     <string name="settings_material_design_3_title">Materyal Tasarım 3</string>

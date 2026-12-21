@@ -734,6 +734,10 @@
     <string name="ftp_server_writable_title">اسمح بالكتابة</string>
     <string name="settings_title">الإعدادات</string>
     <string name="settings_interface_title">واجهة المستخدم</string>
+    <string name="settings_category_glass">تأثير الزجاج</string>
+    <string name="settings_category_text_lists">النص والقوائم</string>
+    <string name="settings_category_navigation">المجلدات واللوحة الجانبية</string>
+    <string name="settings_category_system">النظام والملفات</string>
     <string name="settings_locale_title">لغة</string>
     <string name="settings_theme_color_title">لون السمة</string>
     <string name="settings_theme_color_summary">اللون الذي يظهر بشكل متكرر في التطبيق</string>

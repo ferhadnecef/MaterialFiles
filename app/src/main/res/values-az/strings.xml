@@ -45,6 +45,10 @@
     <string name="file_item_unpinned_toast">Bərkitmə ləğv edildi</string>
     <string name="settings_title">Ayarlar</string>
     <string name="settings_interface_title">İnterfeys</string>
+    <string name="settings_category_glass">Şüşə effekti</string>
+    <string name="settings_category_text_lists">Mətn və siyahılar</string>
+    <string name="settings_category_navigation">Qovluqlar və yan panel</string>
+    <string name="settings_category_system">Sistem və fayllar</string>
     <string name="settings_locale_title">Dil</string>
     <string name="settings_theme_color_title">Tema rəngi</string>
     <string name="settings_theme_color_summary">Tətbiqdəki elementlərin rəngi</string>

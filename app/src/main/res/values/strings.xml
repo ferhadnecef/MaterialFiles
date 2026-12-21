@@ -740,6 +740,10 @@
 
     <string name="settings_title">Settings</string>
     <string name="settings_interface_title">Interface</string>
+    <string name="settings_category_glass">Glass effect</string>
+    <string name="settings_category_text_lists">Text &amp; lists</string>
+    <string name="settings_category_navigation">Folders &amp; sidebar</string>
+    <string name="settings_category_system">System &amp; files</string>
     <string name="settings_locale_title">Language</string>
     <string name="settings_theme_color_title">Theme color</string>
     <string name="settings_theme_color_summary">Color that appears most frequently in the app</string>

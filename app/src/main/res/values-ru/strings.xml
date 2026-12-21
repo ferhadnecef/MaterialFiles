@@ -677,6 +677,10 @@
     <string name="ftp_server_writable_title">Разрешить запись</string>
     <string name="settings_title">Настройки</string>
     <string name="settings_interface_title">Интерфейс</string>
+    <string name="settings_category_glass">Эффект стекла</string>
+    <string name="settings_category_text_lists">Текст и списки</string>
+    <string name="settings_category_navigation">Папки и боковая панель</string>
+    <string name="settings_category_system">Система и файлы</string>
     <string name="settings_locale_title">Язык</string>
     <string name="settings_theme_color_title">Цвет темы</string>
     <string name="settings_theme_color_summary">Цвет для элементов в приложении</string>
