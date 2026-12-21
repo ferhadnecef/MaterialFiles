@@ -70,8 +70,7 @@ jobs:
         name: Файлы v1.7.5 (build ${{ github.run_number }})
         files: app-release.apk
         make_latest: true
-        generate_release_notes: true
+        generate_release_notes: false
         body: |
           ### Изменения в этой сборке
-          - Иконки приложений на устройствах с неадаптивными иконками (Honor/MagicOS) теперь показываются в полный размер, как в системном лаунчере, без белой рамки по краям.
-          - Исправлена ошибка «Directory not empty» при удалении нескольких папок с фотографиями: если Android в это время пересоздаёт файлы миниатюр (`.thumbnails`), приложение само удаляет их и повторяет попытку.
+          ${{ github.event.head_commit.message }}
