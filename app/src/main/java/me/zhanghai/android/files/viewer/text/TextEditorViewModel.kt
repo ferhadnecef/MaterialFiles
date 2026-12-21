@@ -220,6 +220,6 @@ class TextEditorViewModel(file: Path) : ViewModel() {
 
     companion object {
         private const val MAX_FILE_SIZE = 32 * 1024 * 1024.toLong()
-        private const val READ_ONLY_FILE_SIZE = 2 * 1024 * 1024.toLong()
+        private const val READ_ONLY_FILE_SIZE = 256 * 1024.toLong()
     }
 }
