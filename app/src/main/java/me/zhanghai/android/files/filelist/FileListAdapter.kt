@@ -32,6 +32,7 @@ import me.zhanghai.android.files.theme.custom.GlassThemeHelper
 import me.zhanghai.android.files.file.formatShort
 import me.zhanghai.android.files.file.iconRes
 import me.zhanghai.android.files.file.isApk
+import me.zhanghai.android.files.file.isAudio
 import me.zhanghai.android.files.provider.archive.isArchivePath
 import me.zhanghai.android.files.provider.common.isEncrypted
 import me.zhanghai.android.files.provider.linux.isLinuxPath
@@ -361,6 +362,8 @@ class FileListAdapter(
         menu.findItem(R.id.action_extract).isVisible = file.isArchiveFile
         menu.findItem(R.id.action_archive).isVisible = !isArchivePath
         menu.findItem(R.id.action_add_bookmark).isVisible = isDirectory
+        menu.findItem(R.id.action_edit_tags).isVisible =
+            !isReadOnly && file.mimeType.isAudio && path.isLinuxPath
         menu.findItem(R.id.action_toggle_pin).apply {
             isVisible = isDirectory
             setTitle(if (isPinned) R.string.file_item_unpin else R.string.file_item_pin)
@@ -413,6 +416,10 @@ class FileListAdapter(
                 }
                 R.id.action_create_shortcut -> {
                     listener.createShortcut(file)
+                    true
+                }
+                R.id.action_edit_tags -> {
+                    listener.showEditAudioTagsDialog(file)
                     true
                 }
                 R.id.action_properties -> {
@@ -517,6 +524,7 @@ class FileListAdapter(
         fun openInNewTab(file: FileItem)
         fun togglePin(file: FileItem)
         fun createShortcut(file: FileItem)
+        fun showEditAudioTagsDialog(file: FileItem)
         fun showPropertiesDialog(file: FileItem)
     }
 }

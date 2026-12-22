@@ -375,6 +375,9 @@
     <string name="file_item_action_open_with">Открыть с помощью</string>
     <string name="file_item_action_extract">Извлечь</string>
     <string name="file_item_action_archive">Сжать</string>
+    <string name="file_item_action_edit_tags">Изменить теги</string>
+    <string name="audio_tags_from_filename">Из имени файла</string>
+    <string name="audio_tags_saved">Теги сохранены</string>
     <string name="file_item_action_properties">Свойства</string>
 
     <string name="file_properties_title_format">Свойства “%1$s”</string>

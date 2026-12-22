@@ -5,6 +5,7 @@
 
 package me.zhanghai.android.files.fileproperties.audio
 
+import android.os.Bundle
 import java8.nio.file.Path
 import kotlinx.parcelize.Parcelize
 import kotlinx.parcelize.WriteWith
@@ -13,6 +14,7 @@ import me.zhanghai.android.files.file.FileItem
 import me.zhanghai.android.files.file.format
 import me.zhanghai.android.files.file.isAudio
 import me.zhanghai.android.files.fileproperties.FilePropertiesTabFragment
+import me.zhanghai.android.files.provider.linux.isLinuxPath
 import me.zhanghai.android.files.util.ParcelableArgs
 import me.zhanghai.android.files.util.ParcelableParceler
 import me.zhanghai.android.files.util.Stateful
@@ -24,6 +26,14 @@ class FilePropertiesAudioTabFragment : FilePropertiesTabFragment() {
     private val args by args<Args>()
 
     private val viewModel by viewModels { { FilePropertiesAudioTabViewModel(args.path) } }
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+
+        childFragmentManager.setFragmentResultListener(
+            EditAudioTagsDialogFragment.REQUEST_KEY_SAVED, this
+        ) { _, _ -> refresh() }
+    }
 
     override fun onResume() {
         super.onResume()
@@ -80,6 +90,14 @@ class FilePropertiesAudioTabFragment : FilePropertiesTabFragment() {
                         R.string.file_properties_audio_sample_rate_format, audioInfo.sampleRate
                     )
                 )
+            }
+            if (args.path.isLinuxPath) {
+                addItemView(
+                    R.string.file_item_action_edit_tags,
+                    getString(R.string.file_item_action_edit_tags)
+                ) {
+                    EditAudioTagsDialogFragment.show(args.path, this@FilePropertiesAudioTabFragment)
+                }
             }
         }
     }

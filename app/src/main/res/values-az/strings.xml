@@ -316,6 +316,9 @@
     <string name="file_list_paste_extract_title_format">Çıxarılır: %1$,d</string>
     <string name="file_list_paste_action_extract_here">Buraya çıxar</string>
     <string name="file_item_description_separator">    </string>
+    <string name="file_item_action_edit_tags">Teqləri redaktə et</string>
+    <string name="audio_tags_from_filename">Fayl adından</string>
+    <string name="audio_tags_saved">Teqlər yadda saxlanıldı</string>
     <string name="file_item_action_properties">Xüsusiyyətlər</string>
     <string name="file_properties_title_format">“%1$s” xüsusiyyətləri</string>
     <string name="file_properties_basic">Əsas</string>

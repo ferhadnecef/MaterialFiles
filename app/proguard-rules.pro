@@ -55,3 +55,8 @@
 
 # SMBJ-RPC
 -dontwarn java.rmi.UnmarshalException
+
+# JAudioTagger
+-dontwarn java.awt.**
+-dontwarn javax.imageio.**
+-dontwarn org.jaudiotagger.**

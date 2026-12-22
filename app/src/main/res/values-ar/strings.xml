@@ -428,6 +428,9 @@
     <string name="file_item_action_open_with">افتح بـ</string>
     <string name="file_item_action_extract">استخرِج</string>
     <string name="file_item_action_archive">اضغط</string>
+    <string name="file_item_action_edit_tags">تعديل الوسوم</string>
+    <string name="audio_tags_from_filename">من اسم الملف</string>
+    <string name="audio_tags_saved">تم حفظ الوسوم</string>
     <string name="file_item_action_properties">الخصائص</string>
 
     <string name="file_properties_title_format">”%1$s“ خصائص</string>
