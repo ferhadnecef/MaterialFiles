@@ -160,6 +160,7 @@ object GlassThemeHelper {
 
             itemBgState = StateListDrawable().apply {
                 addState(intArrayOf(android.R.attr.state_checked), checkedBg)
+                addState(intArrayOf(android.R.attr.state_activated), checkedBg.constantState!!.newDrawable())
                 addState(intArrayOf(), normalBg)
             }.constantState
             itemBgDark = isDark

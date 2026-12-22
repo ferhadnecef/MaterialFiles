@@ -871,6 +871,13 @@ class InstalledAppsFragment : Fragment() {
             if (viewType == 0) {
                 CapsuleItemHelper.applyHeight(holder.itemView)
             }
+            if (me.zhanghai.android.files.theme.custom.GlassThemeHelper.isGlassEnabled()) {
+                me.zhanghai.android.files.theme.custom.GlassThemeHelper.applyItemGlass(holder.itemView)
+            } else {
+                holder.itemView.background = me.zhanghai.android.files.ui.CheckableItemBackground.create(
+                    0f, 0f, holder.itemView.context
+                )
+            }
             return holder
         }
 
@@ -880,8 +887,7 @@ class InstalledAppsFragment : Fragment() {
             val app = filteredApps[position]
             val isSelected = app.packageName in selectedPackages
             val root = holder.itemView
-            me.zhanghai.android.files.theme.custom.GlassThemeHelper.applyItemGlass(root)
-            root.alpha = if (isSelected) 0.7f else 1.0f
+            root.isActivated = isSelected
             val iconView = holder.listBinding?.iconImage ?: holder.gridBinding!!.iconImage
             iconView.dispose()
             iconView.load(AppIconLargePackageName(app.packageName))

@@ -44,6 +44,7 @@ object CheckableItemBackground {
                 setStroke(2 * context.dpToDimensionPixelOffset(insetDp), Color.TRANSPARENT)
             }
             addState(intArrayOf(android.R.attr.state_checked), checkedDrawable)
+            addState(intArrayOf(android.R.attr.state_activated), checkedDrawable.constantState!!.newDrawable())
             addState(intArrayOf(), ColorDrawable(Color.TRANSPARENT))
         }
 }
