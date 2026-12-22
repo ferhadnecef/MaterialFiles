@@ -319,6 +319,7 @@
     <string name="file_item_action_edit_tags">Teqləri redaktə et</string>
     <string name="audio_tags_from_filename">Fayl adından</string>
     <string name="audio_tags_clear_all">Təmizlə</string>
+    <string name="audio_tags_comment">Şərh</string>
     <string name="audio_tags_saved">Teqlər yadda saxlanıldı</string>
     <string name="file_item_action_properties">Xüsusiyyətlər</string>
     <string name="file_properties_title_format">“%1$s” xüsusiyyətləri</string>

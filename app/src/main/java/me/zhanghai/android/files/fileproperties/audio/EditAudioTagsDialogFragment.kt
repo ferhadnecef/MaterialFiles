@@ -28,6 +28,7 @@ import kotlinx.parcelize.WriteWith
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.compat.use
 import me.zhanghai.android.files.file.MimeType
+import me.zhanghai.android.files.file.guessFromPath
 import me.zhanghai.android.files.file.isAudio
 import me.zhanghai.android.files.file.isImage
 import me.zhanghai.android.files.file.isPdf
@@ -103,19 +104,19 @@ class EditAudioTagsDialogFragment : AppCompatDialogFragment() {
                 R.string.file_properties_image_description,
                 R.string.file_properties_image_artist,
                 R.string.file_properties_image_copyright,
-                R.string.file_properties_image_user_comment
+                R.string.audio_tags_comment
             )
             Kind.PDF -> listOf(
                 R.string.file_properties_media_title,
                 R.string.file_properties_image_artist,
                 R.string.file_properties_image_description,
-                R.string.file_properties_image_user_comment
+                R.string.audio_tags_comment
             )
             Kind.OOXML -> listOf(
                 R.string.file_properties_media_title,
                 R.string.file_properties_image_artist,
                 R.string.file_properties_image_description,
-                R.string.file_properties_image_user_comment
+                R.string.audio_tags_comment
             )
         }
         field1 = addField(hints[0])

@@ -331,6 +331,7 @@
     <string name="file_item_action_edit_tags">Edit tags</string>
     <string name="audio_tags_from_filename">From filename</string>
     <string name="audio_tags_clear_all">Clear</string>
+    <string name="audio_tags_comment">Comment</string>
     <string name="audio_tags_saved">Tags saved</string>
     <string name="file_item_action_properties">Properties</string>
 
