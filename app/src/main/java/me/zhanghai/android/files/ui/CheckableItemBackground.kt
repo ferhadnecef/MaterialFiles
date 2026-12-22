@@ -40,7 +40,7 @@ object CheckableItemBackground {
             val checkedDrawable = GradientDrawable().apply {
                 cornerRadius = context.dpToDimension(cornerSizeDp)
                 val primaryColor = context.getColorByAttr(androidx.appcompat.R.attr.colorPrimary)
-                setColor(primaryColor.asColor().withModulatedAlpha(0.12f).value)
+                setColor(primaryColor.asColor().withModulatedAlpha(0.22f).value)
                 setStroke(2 * context.dpToDimensionPixelOffset(insetDp), Color.TRANSPARENT)
             }
             addState(intArrayOf(android.R.attr.state_checked), checkedDrawable)

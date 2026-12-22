@@ -7,11 +7,14 @@ import android.graphics.drawable.ColorDrawable
 import android.graphics.drawable.Drawable
 import android.graphics.drawable.GradientDrawable
 import android.graphics.drawable.LayerDrawable
+import android.graphics.drawable.StateListDrawable
 import android.os.Build
 import android.view.View
 import android.view.ViewGroup
 import android.view.WindowManager
+import androidx.core.graphics.ColorUtils
 import me.zhanghai.android.files.settings.Settings
+import me.zhanghai.android.files.util.getColorByAttr
 import me.zhanghai.android.files.util.valueCompat
 
 object GlassThemeHelper {
@@ -105,6 +108,7 @@ object GlassThemeHelper {
     private var itemBgLiquid: Boolean = false
     private var itemBgAlpha: Int = -1
     private var itemBgDensity: Float = -1f
+    private var itemBgPrimary: Int = 0
 
     fun applyItemGlass(view: View) {
         if (!isGlassEnabled()) return
@@ -114,8 +118,9 @@ object GlassThemeHelper {
             Configuration.UI_MODE_NIGHT_YES
         val isLiquid = isLiquidStyle()
         val alphaPct = Settings.GLASS_ALPHA.valueCompat.coerceIn(15, 85)
+        val primaryColor = ctx.getColorByAttr(androidx.appcompat.R.attr.colorPrimary)
         if (itemBgState == null || itemBgDark != isDark || itemBgLiquid != isLiquid ||
-            itemBgAlpha != alphaPct || itemBgDensity != d
+            itemBgAlpha != alphaPct || itemBgDensity != d || itemBgPrimary != primaryColor
         ) {
             val baseAlpha = (140 + alphaPct).coerceIn(155, 228)
             val topCol = if (isDark) Color.argb(baseAlpha, 30, 31, 36)
@@ -125,7 +130,7 @@ object GlassThemeHelper {
             val strokeCol = if (isDark) Color.argb(34, 255, 255, 255)
             else Color.argb(90, 255, 255, 255)
 
-            val bg = if (isLiquid) {
+            val normalBg = (if (isLiquid) {
                 GradientDrawable(
                     GradientDrawable.Orientation.TOP_BOTTOM, intArrayOf(topCol, botCol)
                 )
@@ -133,15 +138,35 @@ object GlassThemeHelper {
                 val matteCol = if (isDark) Color.argb(baseAlpha, 26, 27, 31)
                 else Color.argb(baseAlpha, 248, 249, 252)
                 GradientDrawable().apply { setColor(matteCol) }
-            }
-            itemBgState = bg.apply {
+            }).apply {
                 cornerRadius = 16f * d
                 setStroke((1f * d).toInt().coerceAtLeast(1), strokeCol)
+            }
+
+            val checkedFill = ColorUtils.setAlphaComponent(
+                ColorUtils.blendARGB(
+                    if (isDark) Color.rgb(26, 27, 31) else Color.rgb(248, 249, 252),
+                    primaryColor,
+                    0.32f
+                ),
+                (baseAlpha + 24).coerceAtMost(245)
+            )
+            val checkedStroke = ColorUtils.setAlphaComponent(primaryColor, 220)
+            val checkedBg = GradientDrawable().apply {
+                setColor(checkedFill)
+                cornerRadius = 16f * d
+                setStroke((1.5f * d).toInt().coerceAtLeast(2), checkedStroke)
+            }
+
+            itemBgState = StateListDrawable().apply {
+                addState(intArrayOf(android.R.attr.state_checked), checkedBg)
+                addState(intArrayOf(), normalBg)
             }.constantState
             itemBgDark = isDark
             itemBgLiquid = isLiquid
             itemBgAlpha = alphaPct
             itemBgDensity = d
+            itemBgPrimary = primaryColor
         }
         // A Drawable can only be attached to one view, so allocate a fresh instance per view from
         // the cached ConstantState instead of re-building the gradient every bind.
