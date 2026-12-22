@@ -56,7 +56,8 @@
 # SMBJ-RPC
 -dontwarn java.rmi.UnmarshalException
 
-# JAudioTagger
+# JAudioTagger & PDFBox
 -dontwarn java.awt.**
 -dontwarn javax.imageio.**
 -dontwarn org.jaudiotagger.**
+-dontwarn com.tom_roush.pdfbox.**

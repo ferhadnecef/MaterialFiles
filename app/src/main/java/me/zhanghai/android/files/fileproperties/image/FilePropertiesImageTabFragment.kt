@@ -7,6 +7,7 @@ package me.zhanghai.android.files.fileproperties.image
 
 import android.content.Intent
 import android.location.Geocoder
+import android.os.Bundle
 import androidx.lifecycle.lifecycleScope
 import java8.nio.file.Path
 import kotlinx.coroutines.Job
@@ -21,6 +22,8 @@ import me.zhanghai.android.files.file.formatLong
 import me.zhanghai.android.files.file.isImage
 import me.zhanghai.android.files.filelist.name
 import me.zhanghai.android.files.fileproperties.FilePropertiesTabFragment
+import me.zhanghai.android.files.fileproperties.audio.EditAudioTagsDialogFragment
+import me.zhanghai.android.files.provider.linux.isLinuxPath
 import me.zhanghai.android.files.util.ParcelableArgs
 import me.zhanghai.android.files.util.ParcelableParceler
 import me.zhanghai.android.files.util.Stateful
@@ -42,6 +45,14 @@ class FilePropertiesImageTabFragment : FilePropertiesTabFragment() {
     }
 
     private var addressJob: Job? = null
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+
+        childFragmentManager.setFragmentResultListener(
+            EditAudioTagsDialogFragment.REQUEST_KEY_SAVED, this
+        ) { _, _ -> refresh() }
+    }
 
     override fun onResume() {
         super.onResume()
@@ -159,6 +170,14 @@ class FilePropertiesImageTabFragment : FilePropertiesTabFragment() {
                 }
                 if (exifInfo.copyright != null) {
                     addItemView(R.string.file_properties_image_copyright, exifInfo.copyright)
+                }
+            }
+            if (args.path.isLinuxPath) {
+                addItemView(
+                    R.string.file_item_action_edit_tags,
+                    getString(R.string.file_item_action_edit_tags)
+                ) {
+                    EditAudioTagsDialogFragment.show(args.path, this@FilePropertiesImageTabFragment)
                 }
             }
         }

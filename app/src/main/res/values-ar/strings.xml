@@ -430,6 +430,7 @@
     <string name="file_item_action_archive">اضغط</string>
     <string name="file_item_action_edit_tags">تعديل الوسوم</string>
     <string name="audio_tags_from_filename">من اسم الملف</string>
+    <string name="audio_tags_clear_all">مسح</string>
     <string name="audio_tags_saved">تم حفظ الوسوم</string>
     <string name="file_item_action_properties">الخصائص</string>
 

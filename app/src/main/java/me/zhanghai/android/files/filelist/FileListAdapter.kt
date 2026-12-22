@@ -33,6 +33,7 @@ import me.zhanghai.android.files.file.formatShort
 import me.zhanghai.android.files.file.iconRes
 import me.zhanghai.android.files.file.isApk
 import me.zhanghai.android.files.file.isAudio
+import me.zhanghai.android.files.fileproperties.audio.EditAudioTagsDialogFragment
 import me.zhanghai.android.files.provider.archive.isArchivePath
 import me.zhanghai.android.files.provider.common.isEncrypted
 import me.zhanghai.android.files.provider.linux.isLinuxPath
@@ -363,7 +364,7 @@ class FileListAdapter(
         menu.findItem(R.id.action_archive).isVisible = !isArchivePath
         menu.findItem(R.id.action_add_bookmark).isVisible = isDirectory
         menu.findItem(R.id.action_edit_tags).isVisible =
-            !isReadOnly && file.mimeType.isAudio && path.isLinuxPath
+            !isReadOnly && EditAudioTagsDialogFragment.isSupported(file.mimeType, path)
         menu.findItem(R.id.action_toggle_pin).apply {
             isVisible = isDirectory
             setTitle(if (isPinned) R.string.file_item_unpin else R.string.file_item_pin)

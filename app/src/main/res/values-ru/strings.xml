@@ -377,6 +377,7 @@
     <string name="file_item_action_archive">Сжать</string>
     <string name="file_item_action_edit_tags">Изменить теги</string>
     <string name="audio_tags_from_filename">Из имени файла</string>
+    <string name="audio_tags_clear_all">Очистить</string>
     <string name="audio_tags_saved">Теги сохранены</string>
     <string name="file_item_action_properties">Свойства</string>
 
