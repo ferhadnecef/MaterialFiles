@@ -198,4 +198,10 @@ class HtmlViewerActivity : AppActivity() {
             else -> super.onOptionsItemSelected(item)
         }
     }
+
+    override fun onDestroy() {
+        executor.shutdownNow()
+        binding.webView.destroy()
+        super.onDestroy()
+    }
 }

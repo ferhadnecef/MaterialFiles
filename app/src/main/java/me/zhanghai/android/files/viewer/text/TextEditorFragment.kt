@@ -6,6 +6,7 @@
 package me.zhanghai.android.files.viewer.text
 
 import android.content.Intent
+import android.content.res.Configuration
 import android.graphics.Color
 import android.os.Bundle
 import android.util.TypedValue
@@ -18,13 +19,16 @@ import android.view.View
 import android.view.ViewGroup
 import androidx.activity.OnBackPressedCallback
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.content.ContextCompat
 import androidx.core.view.children
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.lifecycleScope
 import io.github.rosemoe.sora.event.ContentChangeEvent
 import io.github.rosemoe.sora.widget.schemes.EditorColorScheme
 import java8.nio.file.Path
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import kotlinx.parcelize.Parcelize
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.databinding.TextEditorFragmentBinding
@@ -57,6 +61,7 @@ class TextEditorFragment : Fragment(), ConfirmReloadDialogFragment.Listener,
     private lateinit var onBackPressedCallback: OnBackPressedCallback
 
     private var isSettingText = false
+    private var lastAppliedText: String? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -69,16 +74,16 @@ class TextEditorFragment : Fragment(), ConfirmReloadDialogFragment.Listener,
                     ConfirmCloseDialogFragment.show(this@TextEditorFragment)
                 }
             }
-            launch {
-                viewModel.isTextChanged.collect {
-                    onBackPressedCallback.isEnabled = viewModel.isTextChanged.value
-                }
-            }
             addOnBackPressedCallback(onBackPressedCallback)
 
             launch { viewModel.encoding.collect { onEncodingChanged(it) } }
             launch { viewModel.textState.collect { onTextStateChanged(it) } }
-            launch { viewModel.isTextChanged.collect { onIsTextChangedChanged(it) } }
+            launch {
+                viewModel.isTextChanged.collect { changed ->
+                    onBackPressedCallback.isEnabled = changed
+                    onIsTextChangedChanged(changed)
+                }
+            }
             launch { viewModel.writeFileState.collect { onWriteFileStateChanged(it) } }
         }
     }
@@ -122,25 +127,33 @@ class TextEditorFragment : Fragment(), ConfirmReloadDialogFragment.Listener,
         }
     }
 
-    private fun createThemedColorScheme(): EditorColorScheme {
+    private fun resolveThemeColor(attr: Int, fallback: Int): Int {
         val ctx = requireContext()
         val tv = TypedValue()
-        val bg = if (ctx.theme.resolveAttribute(android.R.attr.windowBackground, tv, true) && tv.type in TypedValue.TYPE_FIRST_COLOR_INT..TypedValue.TYPE_LAST_COLOR_INT) {
-            tv.data
-        } else {
-            Color.TRANSPARENT
+        if (!ctx.theme.resolveAttribute(attr, tv, true)) return fallback
+        if (tv.type in TypedValue.TYPE_FIRST_COLOR_INT..TypedValue.TYPE_LAST_COLOR_INT) {
+            return tv.data
         }
-        val fg = if (ctx.theme.resolveAttribute(android.R.attr.textColorPrimary, tv, true) && tv.type in TypedValue.TYPE_FIRST_COLOR_INT..TypedValue.TYPE_LAST_COLOR_INT) {
-            tv.data
-        } else {
-            Color.WHITE
+        if (tv.resourceId != 0) {
+            ContextCompat.getColorStateList(ctx, tv.resourceId)?.let { return it.defaultColor }
+            runCatching { return ContextCompat.getColor(ctx, tv.resourceId) }
         }
-        val accent = if (ctx.theme.resolveAttribute(androidx.appcompat.R.attr.colorAccent, tv, true) && tv.type in TypedValue.TYPE_FIRST_COLOR_INT..TypedValue.TYPE_LAST_COLOR_INT) {
-            tv.data
+        return fallback
+    }
+
+    private fun createThemedColorScheme(): EditorColorScheme {
+        val bg = resolveThemeColor(android.R.attr.windowBackground, Color.TRANSPARENT)
+        val isDark = if (Color.alpha(bg) == 0) {
+            (resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) ==
+                Configuration.UI_MODE_NIGHT_YES
         } else {
-            0xFF52B79C.toInt()
+            (Color.red(bg) * 0.299 + Color.green(bg) * 0.587 + Color.blue(bg) * 0.114) < 128
         }
-        val isDark = (Color.red(bg) * 0.299 + Color.green(bg) * 0.587 + Color.blue(bg) * 0.114) < 128
+        val fg = resolveThemeColor(
+            android.R.attr.textColorPrimary,
+            if (isDark) Color.WHITE else Color.BLACK
+        )
+        val accent = resolveThemeColor(androidx.appcompat.R.attr.colorAccent, 0xFF52B79C.toInt())
         return EditorColorScheme().apply {
             setColor(EditorColorScheme.WHOLE_BACKGROUND, if (Settings.GLASS_THEME.valueCompat) Color.TRANSPARENT else bg)
             setColor(EditorColorScheme.TEXT_NORMAL, fg)
@@ -193,6 +206,8 @@ class TextEditorFragment : Fragment(), ConfirmReloadDialogFragment.Listener,
                 true
             }
             Menu.FIRST -> {
+                lastAppliedText = null
+                viewModel.isTextChanged.value = false
                 viewModel.encoding.value = Charset.forName(item.titleCondensed!!.toString())
                 true
             }
@@ -253,7 +268,8 @@ class TextEditorFragment : Fragment(), ConfirmReloadDialogFragment.Listener,
 
     private fun setText(text: String?) {
         val next = text ?: ""
-        if (binding.codeEditor.text.toString() != next) {
+        if (lastAppliedText !== next) {
+            lastAppliedText = next
             isSettingText = true
             binding.codeEditor.setText(next)
             isSettingText = false
@@ -280,16 +296,22 @@ class TextEditorFragment : Fragment(), ConfirmReloadDialogFragment.Listener,
     private fun formatJson() {
         val raw = binding.codeEditor.text.toString().trim()
         if (raw.isEmpty()) return
-        try {
-            val formatted = if (raw.startsWith("[")) {
-                org.json.JSONArray(raw).toString(2)
-            } else {
-                org.json.JSONObject(raw).toString(2)
+        viewLifecycleOwner.lifecycleScope.launch {
+            try {
+                val formatted = withContext(Dispatchers.Default) {
+                    if (raw.startsWith("[")) {
+                        org.json.JSONArray(raw).toString(2)
+                    } else {
+                        org.json.JSONObject(raw).toString(2)
+                    }
+                }
+                if (!isAdded) return@launch
+                binding.codeEditor.setText(formatted)
+                showToast(R.string.text_editor_json_formatted)
+            } catch (e: Exception) {
+                if (!isAdded) return@launch
+                showToast(getString(R.string.text_editor_json_invalid, e.localizedMessage ?: ""))
             }
-            binding.codeEditor.setText(formatted)
-            showToast(R.string.text_editor_json_formatted)
-        } catch (e: Exception) {
-            showToast(getString(R.string.text_editor_json_invalid, e.localizedMessage ?: ""))
         }
     }
 
@@ -302,6 +324,7 @@ class TextEditorFragment : Fragment(), ConfirmReloadDialogFragment.Listener,
     }
 
     override fun reload() {
+        lastAppliedText = null
         viewModel.isTextChanged.value = false
         viewModel.reload()
     }
