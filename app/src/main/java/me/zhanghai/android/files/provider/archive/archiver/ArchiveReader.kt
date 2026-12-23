@@ -18,10 +18,12 @@ import me.zhanghai.android.files.provider.common.PosixFileMode
 import me.zhanghai.android.files.provider.common.PosixFileType
 import me.zhanghai.android.files.provider.common.newByteChannel
 import me.zhanghai.android.files.provider.common.newInputStream
+import me.zhanghai.android.files.provider.linux.isLinuxPath
 import me.zhanghai.android.files.provider.root.isRunningAsRoot
 import me.zhanghai.android.files.provider.root.rootContext
 import me.zhanghai.android.files.settings.Settings
 import me.zhanghai.android.files.util.valueCompat
+import me.zhanghai.android.libarchive.ArchiveException
 import java.io.Closeable
 import java.io.IOException
 import java.io.InputStream
@@ -91,12 +93,20 @@ object ArchiveReader {
     @Throws(IOException::class)
     private fun readEntries(file: Path, passwords: List<String>): List<ReadArchive.Entry> {
         val charset = archiveFileNameCharset
-        val (archive, closeable) = openArchive(file, passwords)
-        return closeable.use {
-            buildList {
-                while (true) {
-                    this += archive.readEntry(charset) ?: break
+        return try {
+            val (archive, closeable) = openArchive(file, passwords)
+            closeable.use {
+                buildList {
+                    while (true) {
+                        this += archive.readEntry(charset) ?: break
+                    }
                 }
+            }
+        } catch (e: ArchiveException) {
+            if (file.isLinuxPath && file.fileName.toString().endsWith(".rar", ignoreCase = true)) {
+                UnrarNative.readEntries(file.toFile().path, passwords)
+            } else {
+                throw e
             }
         }
     }
@@ -104,25 +114,33 @@ object ArchiveReader {
     @Throws(IOException::class)
     fun newInputStream(file: Path, passwords: List<String>, entry: ReadArchive.Entry): InputStream? {
         val charset = archiveFileNameCharset
-        val (archive, closeable) = openArchive(file, passwords)
-        var successful = false
         return try {
-            while (true) {
-                val currentEntry = archive.readEntry(charset) ?: break
-                if (currentEntry.name != entry.name) {
-                    continue
+            val (archive, closeable) = openArchive(file, passwords)
+            var successful = false
+            try {
+                while (true) {
+                    val currentEntry = archive.readEntry(charset) ?: break
+                    if (currentEntry.name != entry.name) {
+                        continue
+                    }
+                    successful = true
+                    break
                 }
-                successful = true
-                break
+                if (successful) {
+                    CloseableInputStream(archive.newDataInputStream(), closeable)
+                } else {
+                    null
+                }
+            } finally {
+                if (!successful) {
+                    closeable.close()
+                }
             }
-            if (successful) {
-                CloseableInputStream(archive.newDataInputStream(), closeable)
+        } catch (e: ArchiveException) {
+            if (file.isLinuxPath && file.fileName.toString().endsWith(".rar", ignoreCase = true)) {
+                UnrarNative.newInputStream(file.toFile().path, passwords, entry.name)
             } else {
-                null
-            }
-        } finally {
-            if (!successful) {
-                closeable.close()
+                throw e
             }
         }
     }
