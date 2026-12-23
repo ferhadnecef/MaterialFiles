@@ -3,9 +3,9 @@ package me.zhanghai.android.files.provider.archive.archiver
 import android.os.ParcelFileDescriptor
 import me.zhanghai.android.files.provider.common.PosixFileMode
 import me.zhanghai.android.files.provider.common.PosixFileType
-import org.threeten.bp.Instant
 import java.io.IOException
 import java.io.InputStream
+import java.time.Instant
 
 object UnrarNative {
     init {
