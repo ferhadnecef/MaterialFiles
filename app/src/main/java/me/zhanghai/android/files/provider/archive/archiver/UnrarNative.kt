@@ -6,8 +6,11 @@ import me.zhanghai.android.files.provider.common.PosixFileType
 import java8.nio.file.attribute.FileTime
 import java.io.IOException
 import java.io.InputStream
+import java.util.concurrent.ConcurrentHashMap
 
 object UnrarNative {
+    private val workingPasswords = ConcurrentHashMap<String, String>()
+
     init {
         System.loadLibrary("unrar_jni")
     }
@@ -23,6 +26,11 @@ object UnrarNative {
             val mtimes = ArrayList<Long>()
             val code = nativeListEntries(archivePath, pwd, names, sizes, isDirs, mtimes)
             if (code == 0) {
+                if (pwd != null) {
+                    workingPasswords[archivePath] = pwd
+                } else {
+                    workingPasswords.remove(archivePath)
+                }
                 return List(names.size) { i ->
                     val rawName = names[i].trimEnd('/')
                     val isDir = isDirs[i]
@@ -58,7 +66,7 @@ object UnrarNative {
         val pipe = ParcelFileDescriptor.createPipe()
         val readEnd = pipe[0]
         val writeEnd = pipe[1]
-        val pwd = passwords.firstOrNull()
+        val pwd = workingPasswords[archivePath] ?: passwords.lastOrNull()
         Thread {
             val fd = writeEnd.detachFd()
             try {

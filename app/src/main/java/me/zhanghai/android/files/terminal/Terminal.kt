@@ -52,10 +52,14 @@ object Terminal {
             putExtra(EXTRA_COMMAND_BACKGROUND, false)
         }
         val started = runCatching {
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-                context.startForegroundService(serviceIntent)
-            } else {
+            try {
                 context.startService(serviceIntent)
+            } catch (_: IllegalStateException) {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                    context.startForegroundService(serviceIntent)
+                } else {
+                    return@runCatching false
+                }
             }
             true
         }.getOrDefault(false)

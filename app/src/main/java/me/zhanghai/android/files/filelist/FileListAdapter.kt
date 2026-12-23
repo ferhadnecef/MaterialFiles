@@ -228,7 +228,105 @@ class FileListAdapter(
             }
             popupMenu = PopupMenu(menuButton.context, menuButton)
                 .apply { inflate(R.menu.file_item) }
-            menuButton.setOnClickListener { popupMenu.show() }
+            menuButton.setOnClickListener {
+                boundFile?.let { file ->
+                    bindPopupMenu(this, file)
+                    popupMenu.show()
+                }
+            }
+        }
+    }
+
+    private fun bindPopupMenu(holder: ViewHolder, file: FileItem) {
+        val menu = holder.popupMenu.menu
+        val path = file.path
+        val isDirectory = file.attributes.isDirectory
+        val hasPickOptions = pickOptions != null
+        val isReadOnly = path.fileSystem.isReadOnly
+        val isArchivePath = path.isArchivePath
+        val isPinned = isDirectory && PinnedPathsHelper.isPinned(path)
+        menu.findItem(R.id.action_cut).isVisible = !hasPickOptions && !isReadOnly
+        menu.findItem(R.id.action_copy).apply {
+            isVisible = !hasPickOptions
+            setTitle(if (isArchivePath) R.string.file_item_action_extract else R.string.copy)
+        }
+        menu.findItem(R.id.action_delete).isVisible = !isReadOnly
+        menu.findItem(R.id.action_rename).isVisible = !isReadOnly
+        menu.findItem(R.id.action_extract).isVisible = file.isArchiveFile
+        menu.findItem(R.id.action_archive).isVisible = !isArchivePath
+        menu.findItem(R.id.action_open_in_new_tab)?.isVisible = isDirectory && path.isLinuxPath
+        menu.findItem(R.id.action_open_in_terminal)?.isVisible = isDirectory && path.isLinuxPath
+        menu.findItem(R.id.action_add_bookmark).isVisible = isDirectory
+        menu.findItem(R.id.action_edit_tags).isVisible =
+            !isReadOnly && EditAudioTagsDialogFragment.isSupported(file.mimeType, path)
+        menu.findItem(R.id.action_toggle_pin).apply {
+            isVisible = isDirectory
+            setTitle(if (isPinned) R.string.file_item_unpin else R.string.file_item_pin)
+        }
+        holder.popupMenu.setOnMenuItemClickListener {
+            when (it.itemId) {
+                R.id.action_open_with -> {
+                    listener.openFileWith(file)
+                    true
+                }
+                R.id.action_cut -> {
+                    listener.cutFile(file)
+                    true
+                }
+                R.id.action_copy -> {
+                    listener.copyFile(file)
+                    true
+                }
+                R.id.action_delete -> {
+                    listener.confirmDeleteFile(file)
+                    true
+                }
+                R.id.action_rename -> {
+                    listener.showRenameFileDialog(file)
+                    true
+                }
+                R.id.action_extract -> {
+                    listener.extractFile(file)
+                    true
+                }
+                R.id.action_archive -> {
+                    listener.showCreateArchiveDialog(file)
+                    true
+                }
+                R.id.action_copy_path -> {
+                    listener.copyPath(file)
+                    true
+                }
+                R.id.action_open_in_new_tab -> {
+                    listener.openInNewTab(file)
+                    true
+                }
+                R.id.action_open_in_terminal -> {
+                    listener.openInTerminal(file)
+                    true
+                }
+                R.id.action_add_bookmark -> {
+                    listener.addBookmark(file)
+                    true
+                }
+                R.id.action_toggle_pin -> {
+                    listener.togglePin(file)
+                    true
+                }
+                R.id.action_create_shortcut -> {
+                    listener.createShortcut(file)
+                    true
+                }
+                R.id.action_edit_tags -> {
+                    listener.showEditAudioTagsDialog(file)
+                    true
+                }
+                R.id.action_properties -> {
+                    listener.showPropertiesDialog(file)
+                    true
+                }
+                else -> false
+            }
         }
     }
 
@@ -238,18 +336,12 @@ class FileListAdapter(
 
     override fun onBindViewHolder(holder: ViewHolder, position: Int, payloads: List<Any>) {
         val file = getItem(position)
+        holder.boundFile = file
         val isDirectory = file.attributes.isDirectory
         val isEnabled = isFileSelectable(file) || isDirectory
         holder.itemLayout.isEnabled = isEnabled
         holder.menuButton.isEnabled = isEnabled
-        val menu = holder.popupMenu.menu
         val path = file.path
-        val hasPickOptions = pickOptions != null
-        val isReadOnly = path.fileSystem.isReadOnly
-        menu.findItem(R.id.action_cut).isVisible = !hasPickOptions && !isReadOnly
-        menu.findItem(R.id.action_copy).isVisible = !hasPickOptions
-        menu.findItem(R.id.action_open_in_new_tab)?.isVisible = isDirectory && path.isLinuxPath
-        menu.findItem(R.id.action_open_in_terminal)?.isVisible = isDirectory && path.isLinuxPath
         val checked = file in selectedFiles
         holder.itemLayout.isChecked = checked
         holder.nameText.apply {
@@ -354,86 +446,7 @@ class FileListAdapter(
                 .formatShort(context)
             val size = attributes.fileSize.formatHumanReadable(context)
             val descriptionSeparator = context.getString(R.string.file_item_description_separator)
-            listOf(lastModificationTime, size).joinToString(descriptionSeparator)
-        }
-        val isArchivePath = path.isArchivePath
-        menu.findItem(R.id.action_copy)
-            .setTitle(if (isArchivePath) R.string.file_item_action_extract else R.string.copy)
-        menu.findItem(R.id.action_delete).isVisible = !isReadOnly
-        menu.findItem(R.id.action_rename).isVisible = !isReadOnly
-        menu.findItem(R.id.action_extract).isVisible = file.isArchiveFile
-        menu.findItem(R.id.action_archive).isVisible = !isArchivePath
-        menu.findItem(R.id.action_add_bookmark).isVisible = isDirectory
-        menu.findItem(R.id.action_edit_tags).isVisible =
-            !isReadOnly && EditAudioTagsDialogFragment.isSupported(file.mimeType, path)
-        menu.findItem(R.id.action_toggle_pin).apply {
-            isVisible = isDirectory
-            setTitle(if (isPinned) R.string.file_item_unpin else R.string.file_item_pin)
-        }
-        holder.popupMenu.setOnMenuItemClickListener {
-            when (it.itemId) {
-                R.id.action_open_with -> {
-                    listener.openFileWith(file)
-                    true
-                }
-                R.id.action_cut -> {
-                    listener.cutFile(file)
-                    true
-                }
-                R.id.action_copy -> {
-                    listener.copyFile(file)
-                    true
-                }
-                R.id.action_delete -> {
-                    listener.confirmDeleteFile(file)
-                    true
-                }
-                R.id.action_rename -> {
-                    listener.showRenameFileDialog(file)
-                    true
-                }
-                R.id.action_extract -> {
-                    listener.extractFile(file)
-                    true
-                }
-                R.id.action_archive -> {
-                    listener.showCreateArchiveDialog(file)
-                    true
-                }
-                R.id.action_copy_path -> {
-                    listener.copyPath(file)
-                    true
-                }
-                R.id.action_open_in_new_tab -> {
-                    listener.openInNewTab(file)
-                    true
-                }
-                R.id.action_open_in_terminal -> {
-                    listener.openInTerminal(file)
-                    true
-                }
-                R.id.action_add_bookmark -> {
-                    listener.addBookmark(file)
-                    true
-                }
-                R.id.action_toggle_pin -> {
-                    listener.togglePin(file)
-                    true
-                }
-                R.id.action_create_shortcut -> {
-                    listener.createShortcut(file)
-                    true
-                }
-                R.id.action_edit_tags -> {
-                    listener.showEditAudioTagsDialog(file)
-                    true
-                }
-                R.id.action_properties -> {
-                    listener.showPropertiesDialog(file)
-                    true
-                }
-                else -> false
-            }
+            "$lastModificationTime$descriptionSeparator$size"
         }
     }
 
@@ -511,6 +524,7 @@ class FileListAdapter(
         )
 
         lateinit var popupMenu: PopupMenu
+        var boundFile: FileItem? = null
     }
 
     interface Listener {

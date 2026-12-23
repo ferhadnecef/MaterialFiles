@@ -309,7 +309,7 @@ class EditAudioTagsDialogFragment : AppCompatDialogFragment() {
 
     private fun readPdfTags(appContext: android.content.Context, file: File): List<String> =
         runCatching {
-            PDFBoxResourceLoader.init(appContext)
+            ensurePdfBoxInit(appContext)
             PDDocument.load(file).use { doc ->
                 val info = doc.documentInformation
                 listOf(
@@ -329,7 +329,7 @@ class EditAudioTagsDialogFragment : AppCompatDialogFragment() {
         subject: String,
         keywords: String
     ) {
-        PDFBoxResourceLoader.init(appContext)
+        ensurePdfBoxInit(appContext)
         val tmp = File(file.parentFile, "${file.name}.tmp")
         try {
             PDDocument.load(file).use { doc ->
@@ -448,6 +448,16 @@ class EditAudioTagsDialogFragment : AppCompatDialogFragment() {
 
     companion object {
         const val REQUEST_KEY_SAVED = "edit_audio_tags_saved"
+
+        @Volatile
+        private var pdfBoxInitialized = false
+
+        private fun ensurePdfBoxInit(appContext: android.content.Context) {
+            if (!pdfBoxInitialized) {
+                PDFBoxResourceLoader.init(appContext)
+                pdfBoxInitialized = true
+            }
+        }
 
         private val OOXML_EXTENSIONS = setOf("docx", "xlsx", "pptx")
 
