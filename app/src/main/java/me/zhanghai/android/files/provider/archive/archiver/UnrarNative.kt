@@ -3,9 +3,9 @@ package me.zhanghai.android.files.provider.archive.archiver
 import android.os.ParcelFileDescriptor
 import me.zhanghai.android.files.provider.common.PosixFileMode
 import me.zhanghai.android.files.provider.common.PosixFileType
+import java8.nio.file.attribute.FileTime
 import java.io.IOException
 import java.io.InputStream
-import java.time.Instant
 
 object UnrarNative {
     init {
@@ -26,7 +26,7 @@ object UnrarNative {
                 return List(names.size) { i ->
                     val rawName = names[i].trimEnd('/')
                     val isDir = isDirs[i]
-                    val mtime = mtimes[i].takeIf { it > 0L }?.let { Instant.ofEpochSecond(it, 0) }
+                    val mtime = mtimes[i].takeIf { it > 0L }?.let { FileTime.fromMillis(it * 1000L) }
                     ReadArchive.Entry(
                         rawName,
                         false,
