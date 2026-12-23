@@ -249,6 +249,7 @@ class FileListAdapter(
         menu.findItem(R.id.action_cut).isVisible = !hasPickOptions && !isReadOnly
         menu.findItem(R.id.action_copy).isVisible = !hasPickOptions
         menu.findItem(R.id.action_open_in_new_tab)?.isVisible = isDirectory && path.isLinuxPath
+        menu.findItem(R.id.action_open_in_terminal)?.isVisible = isDirectory && path.isLinuxPath
         val checked = file in selectedFiles
         holder.itemLayout.isChecked = checked
         holder.nameText.apply {
@@ -407,6 +408,10 @@ class FileListAdapter(
                     listener.openInNewTab(file)
                     true
                 }
+                R.id.action_open_in_terminal -> {
+                    listener.openInTerminal(file)
+                    true
+                }
                 R.id.action_add_bookmark -> {
                     listener.addBookmark(file)
                     true
@@ -523,6 +528,7 @@ class FileListAdapter(
         fun copyPath(file: FileItem)
         fun addBookmark(file: FileItem)
         fun openInNewTab(file: FileItem)
+        fun openInTerminal(file: FileItem)
         fun togglePin(file: FileItem)
         fun createShortcut(file: FileItem)
         fun showEditAudioTagsDialog(file: FileItem)

@@ -1462,6 +1462,12 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
         addBookmark(file.path)
     }
 
+    override fun openInTerminal(file: FileItem) {
+        if (file.path.isLinuxPath) {
+            Terminal.open(file.path.toFile().path, requireContext())
+        }
+    }
+
     override fun openInNewTab(file: FileItem) {
         val path = file.path
         if (!PinnedTabsManager.isFolderPinned(requireContext(), path)) {
