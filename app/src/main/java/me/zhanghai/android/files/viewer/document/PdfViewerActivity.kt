@@ -28,7 +28,7 @@ import me.zhanghai.android.files.app.AppActivity
 import me.zhanghai.android.files.databinding.PdfViewerActivityBinding
 import me.zhanghai.android.files.databinding.PdfViewerPageItemBinding
 import me.zhanghai.android.files.file.MimeType
-import me.zhanghai.android.files.filelist.fileProviderUri
+import me.zhanghai.android.files.file.fileProviderUri
 import me.zhanghai.android.files.provider.common.newInputStream
 import me.zhanghai.android.files.provider.linux.isLinuxPath
 import me.zhanghai.android.files.util.createViewIntent
