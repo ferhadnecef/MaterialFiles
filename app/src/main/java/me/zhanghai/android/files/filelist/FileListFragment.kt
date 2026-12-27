@@ -372,6 +372,7 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
         viewModel.breadcrumbLiveData.observe(viewLifecycleOwner) {
             (binding.breadcrumbLayout.parent as? View)?.isVisible = it.paths.isNotEmpty()
             binding.breadcrumbLayout.setData(it)
+            binding.appBarLayout.setExpanded(true, true)
         }
         viewModel.viewTypeLiveData.observe(viewLifecycleOwner) { onViewTypeChanged(it) }
         // Live data only calls observeForever() on its sources when it is active, so we have to
