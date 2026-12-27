@@ -166,6 +166,15 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
         this::onRequestNotificationPermissionInSettingsResult
     )
 
+    private val addFileLauncher = registerForActivityResult(
+        androidx.activity.result.contract.ActivityResultContracts.OpenMultipleDocuments()
+    ) { uris ->
+        if (uris.isNotEmpty()) {
+            val sources = uris.map { java8.nio.file.Paths.get(java.net.URI.create(it.toString())) }
+            FileJobService.copy(sources, currentPath, requireContext())
+        }
+    }
+
     private val args by args<Args>()
     private val argsPath by lazy { args.intent.extraPath }
 
@@ -269,6 +278,7 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
             when (it.id) {
                 R.id.action_create_file -> showCreateFileDialog()
                 R.id.action_create_directory -> showCreateDirectoryDialog()
+                R.id.action_add_file -> addFileLauncher.launch(arrayOf("*/*"))
             }
             // Returning false causes the speed dial to close without animation.
             //return false

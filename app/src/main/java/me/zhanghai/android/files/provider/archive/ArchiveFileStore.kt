@@ -13,14 +13,17 @@ import me.zhanghai.android.files.provider.common.PosixFileStore
 import me.zhanghai.android.files.provider.common.size
 import java.io.IOException
 
-internal class ArchiveFileStore(private val archiveFile: Path) : PosixFileStore() {
+internal class ArchiveFileStore(
+    private val archiveFile: Path,
+    private val fileSystem: ArchiveFileSystem
+) : PosixFileStore() {
     override fun refresh() {}
 
     override fun name(): String = archiveFile.toString()
 
     override fun type(): String = MimeType.guessFromPath(archiveFile.toString()).value
 
-    override fun isReadOnly(): Boolean = true
+    override fun isReadOnly(): Boolean = fileSystem.isReadOnly
 
     @Throws(IOException::class)
     override fun setReadOnly(readOnly: Boolean) {

@@ -29,7 +29,10 @@ internal class ArchiveFileAttributeView(private val path: Path) : PosixFileAttri
         lastAccessTime: FileTime?,
         createTime: FileTime?
     ) {
-        throw UnsupportedOperationException()
+        val fileSystem = path.fileSystem as ArchiveFileSystem
+        if (fileSystem.isReadOnly) {
+            throw UnsupportedOperationException()
+        }
     }
 
     override fun setOwner(owner: PosixUser) {

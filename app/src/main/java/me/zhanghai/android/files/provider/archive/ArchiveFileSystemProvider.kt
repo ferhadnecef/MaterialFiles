@@ -18,6 +18,7 @@ import java8.nio.file.OpenOption
 import java8.nio.file.Path
 import java8.nio.file.Paths
 import java8.nio.file.ProviderMismatchException
+import java8.nio.file.StandardCopyOption
 import java8.nio.file.attribute.BasicFileAttributes
 import java8.nio.file.attribute.FileAttribute
 import java8.nio.file.attribute.FileAttributeView
@@ -38,6 +39,7 @@ import me.zhanghai.android.files.provider.common.toByteString
 import me.zhanghai.android.files.provider.common.toOpenOptions
 import java.io.IOException
 import java.io.InputStream
+import java.io.OutputStream
 import java.net.URI
 
 object ArchiveFileSystemProvider : FileSystemProvider(), PathObservableProvider, Searchable {
@@ -100,6 +102,12 @@ object ArchiveFileSystemProvider : FileSystemProvider(), PathObservableProvider,
         return file.fileSystem.newInputStream(file)
     }
 
+    @Throws(IOException::class)
+    override fun newOutputStream(file: Path, vararg options: OpenOption): OutputStream {
+        file as? ArchivePath ?: throw ProviderMismatchException(file.toString())
+        return file.fileSystem.newOutputStream(file, options.toSet())
+    }
+
     override fun newFileChannel(
         file: Path,
         options: Set<OpenOption>,
@@ -139,7 +147,7 @@ object ArchiveFileSystemProvider : FileSystemProvider(), PathObservableProvider,
     @Throws(IOException::class)
     override fun createDirectory(directory: Path, vararg attributes: FileAttribute<*>) {
         directory as? ArchivePath ?: throw ProviderMismatchException(directory.toString())
-        throw ReadOnlyFileSystemException(directory.toString())
+        directory.fileSystem.createDirectory(directory)
     }
 
     @Throws(IOException::class)
@@ -162,7 +170,7 @@ object ArchiveFileSystemProvider : FileSystemProvider(), PathObservableProvider,
     @Throws(IOException::class)
     override fun delete(path: Path) {
         path as? ArchivePath ?: throw ProviderMismatchException(path.toString())
-        throw ReadOnlyFileSystemException(path.toString())
+        path.fileSystem.delete(path)
     }
 
     @Throws(IOException::class)
@@ -176,14 +184,20 @@ object ArchiveFileSystemProvider : FileSystemProvider(), PathObservableProvider,
     override fun copy(source: Path, target: Path, vararg options: CopyOption) {
         source as? ArchivePath ?: throw ProviderMismatchException(source.toString())
         target as? ArchivePath ?: throw ProviderMismatchException(target.toString())
-        throw ReadOnlyFileSystemException(source.toString(), target.toString(), null)
+        if (source.fileSystem != target.fileSystem) {
+            throw ProviderMismatchException(target.toString())
+        }
+        source.fileSystem.copy(source, target, StandardCopyOption.REPLACE_EXISTING in options)
     }
 
     @Throws(IOException::class)
     override fun move(source: Path, target: Path, vararg options: CopyOption) {
         source as? ArchivePath ?: throw ProviderMismatchException(source.toString())
         target as? ArchivePath ?: throw ProviderMismatchException(target.toString())
-        throw ReadOnlyFileSystemException(source.toString(), target.toString(), null)
+        if (source.fileSystem != target.fileSystem) {
+            throw ProviderMismatchException(target.toString())
+        }
+        source.fileSystem.move(source, target, StandardCopyOption.REPLACE_EXISTING in options)
     }
 
     @Throws(IOException::class)
@@ -209,8 +223,7 @@ object ArchiveFileSystemProvider : FileSystemProvider(), PathObservableProvider,
 
     override fun getFileStore(path: Path): FileStore {
         path as? ArchivePath ?: throw ProviderMismatchException(path.toString())
-        val archiveFile = path.fileSystem.archiveFile
-        return ArchiveFileStore(archiveFile)
+        return ArchiveFileStore(path.fileSystem.archiveFile, path.fileSystem)
     }
 
     @Throws(IOException::class)
@@ -218,7 +231,7 @@ object ArchiveFileSystemProvider : FileSystemProvider(), PathObservableProvider,
         path as? ArchivePath ?: throw ProviderMismatchException(path.toString())
         val accessModes = modes.toAccessModes()
         path.fileSystem.getEntry(path)
-        if (accessModes.write || accessModes.execute) {
+        if ((accessModes.write && path.fileSystem.isReadOnly) || accessModes.execute) {
             throw AccessDeniedException(path.toString())
         }
     }
@@ -277,7 +290,8 @@ object ArchiveFileSystemProvider : FileSystemProvider(), PathObservableProvider,
 
     @Throws(IOException::class)
     override fun observe(path: Path, intervalMillis: Long): PathObservable {
-        throw UnsupportedOperationException()
+        path as? ArchivePath ?: throw ProviderMismatchException(path.toString())
+        return path.fileSystem.observe(intervalMillis)
     }
 
     @Throws(IOException::class)
