@@ -19,11 +19,11 @@ import me.zhanghai.android.files.app.AppActivity
 import me.zhanghai.android.files.databinding.DocumentViewerActivityBinding
 import me.zhanghai.android.files.file.MimeType
 import me.zhanghai.android.files.file.guessFromPath
+import me.zhanghai.android.files.filelist.fileProviderUri
 import me.zhanghai.android.files.provider.common.newInputStream
 import me.zhanghai.android.files.provider.linux.isLinuxPath
 import me.zhanghai.android.files.util.createViewIntent
 import me.zhanghai.android.files.util.extraPath
-import me.zhanghai.android.files.util.fileProviderUri
 import me.zhanghai.android.files.util.startActivitySafe
 import java.io.File
 import java.util.concurrent.Executors
