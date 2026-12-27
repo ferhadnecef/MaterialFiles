@@ -849,4 +849,13 @@
     <string name="installed_apps_split_apk_warning">Это приложение использует раздельные APK; будет экспортирован только базовый APK.</string>
     <string name="glass_slider_decrease">Уменьшить значение</string>
     <string name="glass_slider_increase">Увеличить значение</string>
+    <string name="pdf_viewer_title">Просмотр PDF</string>
+    <string name="pdf_viewer_go_to_page">Перейти к странице</string>
+    <string name="pdf_viewer_invert_colors">Инвертировать цвета</string>
+    <string name="pdf_viewer_page_number_hint">Страница (1–%1$d)</string>
+    <string name="document_viewer_title">Просмотр документа</string>
+    <string name="document_viewer_toc">Оглавление</string>
+    <string name="document_viewer_font_smaller">Уменьшить шрифт</string>
+    <string name="document_viewer_font_larger">Увеличить шрифт</string>
+    <string name="document_viewer_toggle_theme">Сменить тему</string>
 </resources>

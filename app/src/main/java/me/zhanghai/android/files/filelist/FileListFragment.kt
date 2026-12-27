@@ -132,6 +132,8 @@ import me.zhanghai.android.files.util.takeIfNotEmpty
 import me.zhanghai.android.files.util.valueCompat
 import me.zhanghai.android.files.util.viewModels
 import me.zhanghai.android.files.util.withChooser
+import me.zhanghai.android.files.viewer.document.DocumentViewerActivity
+import me.zhanghai.android.files.viewer.document.PdfViewerActivity
 import me.zhanghai.android.files.viewer.html.HtmlViewerActivity
 import me.zhanghai.android.files.viewer.image.ImageViewerActivity
 import me.zhanghai.android.files.viewer.media.MediaViewerActivity
@@ -1345,6 +1347,34 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
                     }
                 }
                 startActivitySafe(mediaIntent)
+                return
+            }
+            if (!withChooser && (mime == "application/pdf" || ext == "pdf")) {
+                val pdfIntent = Intent(requireContext(), PdfViewerActivity::class.java).apply {
+                    setDataAndType(path.fileProviderUri, mimeType.value)
+                    addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                    extraPath = path
+                }
+                startActivitySafe(pdfIntent)
+                return
+            }
+            if (!withChooser && (ext in setOf("epub", "docx", "odt", "fb2", "rtf") ||
+                    mime in setOf(
+                        "application/epub+zip",
+                        "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+                        "application/vnd.oasis.opendocument.text",
+                        "application/rtf",
+                        "text/rtf",
+                        "application/x-fictionbook+xml"
+                    )
+                )
+            ) {
+                val docIntent = Intent(requireContext(), DocumentViewerActivity::class.java).apply {
+                    setDataAndType(path.fileProviderUri, mimeType.value)
+                    addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                    extraPath = path
+                }
+                startActivitySafe(docIntent)
                 return
             }
             if (!withChooser && (mime == "text/html" || mime == "application/xhtml+xml" || ext == "html" || ext == "htm")) {

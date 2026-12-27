@@ -923,4 +923,13 @@
     <string name="tab_unpinned">Tab unpinned</string>
     <string name="open_in_new_tab">Open in new tab</string>
     <string name="installed_apps_launch">Launch</string>
+    <string name="pdf_viewer_title">PDF Viewer</string>
+    <string name="pdf_viewer_go_to_page">Go to page</string>
+    <string name="pdf_viewer_invert_colors">Invert colors</string>
+    <string name="pdf_viewer_page_number_hint">Page (1–%1$d)</string>
+    <string name="document_viewer_title">Document Viewer</string>
+    <string name="document_viewer_toc">Table of contents</string>
+    <string name="document_viewer_font_smaller">Smaller text</string>
+    <string name="document_viewer_font_larger">Larger text</string>
+    <string name="document_viewer_toggle_theme">Switch theme</string>
 </resources>

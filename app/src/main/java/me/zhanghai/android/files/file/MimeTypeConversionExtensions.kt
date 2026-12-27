@@ -49,6 +49,7 @@ private val extensionToMimeTypeOverrideMap = mapOf(
     "s" to "text/x-asm",
     "cs" to "text/x-csharp",
     "azw" to "application/vnd.amazon.ebook",
+    "fb2" to "application/x-fictionbook+xml",
     "hwt" to "application/zip",
     "ibooks" to "application/x-ibooks+zip",
     "msg" to "application/vnd.ms-outlook",
