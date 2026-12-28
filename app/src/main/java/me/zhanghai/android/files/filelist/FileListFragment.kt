@@ -854,17 +854,23 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
     }
 
     private fun pickPaths(paths: LinkedHashSet<Path>) {
+        val isInternalCaller =
+            requireActivity().callingActivity?.packageName == requireContext().packageName
         val intent = Intent().apply {
             val pickOptions = viewModel.pickOptions!!
             if (paths.size == 1) {
                 val path = paths.single()
                 data = path.fileProviderUri
-                extraPath = path
+                if (isInternalCaller) {
+                    extraPath = path
+                }
             } else {
                 val mimeTypes = pickOptions.mimeTypes.map { it.value }
                 val items = paths.map { ClipData.Item(it.fileProviderUri) }
                 clipData = ClipData::class.create(null, mimeTypes, items)
-                extraPathList = paths.toList()
+                if (isInternalCaller) {
+                    extraPathList = paths.toList()
+                }
             }
             var flags = Intent.FLAG_GRANT_READ_URI_PERMISSION
             if (!pickOptions.readOnly) {
