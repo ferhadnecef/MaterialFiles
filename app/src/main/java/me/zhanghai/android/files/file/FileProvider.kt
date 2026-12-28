@@ -114,6 +114,9 @@ class FileProvider : ContentProvider() {
                     values += size
                 }
                 MediaStore.MediaColumns.DATA -> {
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                        continue@loop
+                    }
                     val file = try {
                         path.toFile()
                     } catch (e: UnsupportedOperationException) {
@@ -369,7 +372,6 @@ class FileProvider : ContentProvider() {
         private val DEFAULT_PROJECTION = arrayOf(
             OpenableColumns.DISPLAY_NAME,
             OpenableColumns.SIZE,
-            MediaStore.MediaColumns.DATA,
             DocumentsContract.Document.COLUMN_MIME_TYPE,
             DocumentsContract.Document.COLUMN_LAST_MODIFIED
         )
