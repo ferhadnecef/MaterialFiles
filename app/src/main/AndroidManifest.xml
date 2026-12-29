@@ -120,7 +120,10 @@
                 <category android:name="android.intent.category.OPENABLE" />
                 <data android:mimeType="*/*" />
             </intent-filter>
-            <!-- @see https://android.googlesource.com/platform/packages/apps/DocumentsUI/+/main/AndroidManifest.xml -->
+            <!--
+              ~ Unusable for external callers until FileListActivity returns DocumentsProvider URIs
+              ~ supporting takePersistableUriPermission; LocalDocumentsProvider exposes storage to
+              ~ the system file picker instead.
             <intent-filter>
                 <action android:name="android.intent.action.OPEN_DOCUMENT" />
                 <category android:name="android.intent.category.DEFAULT" />
@@ -133,6 +136,7 @@
                 <category android:name="android.intent.category.OPENABLE" />
                 <data android:mimeType="*/*" />
             </intent-filter>
+            -->
             <!--
               ~ Unusable until we implement DocumentsProvider.
             <intent-filter>
