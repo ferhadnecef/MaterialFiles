@@ -882,6 +882,10 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
             addFlags(flags)
         }
         requireActivity().run {
+            android.util.Log.e(
+                "FileProviderDebug",
+                "pickPaths caller=$callingActivity action=${args.intent.action} data=${intent.data} clip=${intent.clipData} flags=${intent.flags}"
+            )
             setResult(Activity.RESULT_OK, intent)
             finish()
         }

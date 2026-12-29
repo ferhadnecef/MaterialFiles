@@ -92,6 +92,7 @@ class FileProvider : ContentProvider() {
         sortOrder: String?
     ): Cursor? {
         // ContentProvider has already checked granted permissions
+        android.util.Log.e("FileProviderDebug", "query uri=$uri proj=${projection?.joinToString()}")
         val projectionColumns = projection ?: getDefaultProjection()
         val path = uri.fileProviderPath
         val columns = mutableListOf<String>()
@@ -165,7 +166,9 @@ class FileProvider : ContentProvider() {
 
     override fun getType(uri: Uri): String? {
         val path = uri.fileProviderPath
-        return MimeType.guessFromPath(path.toString()).value
+        val type = MimeType.guessFromPath(path.toString()).value
+        android.util.Log.e("FileProviderDebug", "getType uri=$uri type=$type")
+        return type
     }
 
     override fun insert(uri: Uri, values: ContentValues?): Uri? {
@@ -194,8 +197,15 @@ class FileProvider : ContentProvider() {
         // ContentProvider has already checked granted permissions
         val path = uri.fileProviderPath
         val modeBits = ParcelFileDescriptor.parseMode(mode)
-        if (path.canOpenDirectly(modeBits)) {
-            return ParcelFileDescriptor.open(path.toFile(), modeBits)
+        val direct = path.canOpenDirectly(modeBits)
+        android.util.Log.e("FileProviderDebug", "openFile uri=$uri mode=$mode path=$path direct=$direct")
+        if (direct) {
+            return try {
+                ParcelFileDescriptor.open(path.toFile(), modeBits)
+            } catch (e: Exception) {
+                android.util.Log.e("FileProviderDebug", "openFile direct failed", e)
+                throw e
+            }
         }
         val options = modeBits.toOpenOptions()
         val channel = try {

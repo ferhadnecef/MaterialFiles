@@ -117,6 +117,7 @@ class LocalDocumentsProvider : DocumentsProvider() {
             throw SecurityException("LocalDocumentsProvider is read-only")
         }
         val (_, file) = resolveDocument(documentId) ?: throw FileNotFoundException(documentId)
+        android.util.Log.e("FileProviderDebug", "LocalDocs openDocument id=$documentId mode=$mode file=${file.absolutePath}")
         if (file.isDirectory) {
             throw FileNotFoundException(documentId)
         }
