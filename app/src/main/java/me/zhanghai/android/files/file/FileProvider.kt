@@ -115,6 +115,8 @@ class FileProvider : ContentProvider() {
                 }
                 MediaStore.MediaColumns.DATA -> {
                     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                        columns += column
+                        values += null
                         continue@loop
                     }
                     val file = try {
@@ -392,19 +394,22 @@ val Path.fileProviderUri: Uri
                 e.printStackTrace()
             }
         }
-        val uriPath = Uri.encode(toUri().toString())
-        return Uri.Builder()
+        val builder = Uri.Builder()
             .scheme(ContentResolver.SCHEME_CONTENT)
             .authority(BuildConfig.FILE_PROVIDIER_AUTHORITY)
-            .path(uriPath)
-            .build()
+            .appendPath(toUri().toString())
+        fileName?.toString()?.let { builder.appendPath(it) }
+        return builder.build()
     }
 
 private val Uri.fileProviderPath: Path
     get() {
-        // Strip the prepended slash. A slash is always prepended because our Uri path starts with
-        // our URI scheme, which can never start with a slash; but our Uri has an authority so its
-        // path must start with a slash.
-        val uriPath = Uri.decode(path).substring(1)
+        val segments = pathSegments
+        val uriPath = if (segments.size >= 2) {
+            segments[0]
+        } else {
+            // Legacy single-segment format: strip the prepended slash.
+            Uri.decode(path).substring(1)
+        }
         return Paths.get(URI.create(uriPath))
     }
