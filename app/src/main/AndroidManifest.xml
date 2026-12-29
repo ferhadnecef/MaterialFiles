@@ -487,6 +487,7 @@
         <provider
             android:name="me.zhanghai.android.files.documents.LocalDocumentsProvider"
             android:authorities="${applicationId}.documents"
+            android:enabled="false"
             android:exported="true"
             android:grantUriPermissions="true"
             android:permission="android.permission.MANAGE_DOCUMENTS">
